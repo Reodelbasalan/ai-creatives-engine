@@ -546,7 +546,7 @@ function showPage(page){
   const pg=document.getElementById('page-'+page);if(pg)pg.classList.add('active');
   const nv=document.getElementById('nav-'+page);if(nv)nv.classList.add('active');
   try{ localStorage.setItem('ace_last_page',page); }catch(e){}
-  const titles={dashboard:'Dashboard','new-project':'New project','all-projects':'All projects','editor-portal':'My tasks',users:'Team members',analytics:'Analytics',finance:'Sales & Expenses',submission:'Client form',settings:'Settings',chat:'Team chat',profile:'My profile',clients:'Clients','client-dashboard':'My dashboard',activity:'Activity log',attendance:'Attendance',worklog:'Work log',automation:'Automation Pipeline','image-creatives':'⚡ Image Creatives',extensions:'Extensions',social:'Social Posting',brand:'Own Brand Creatives','client-brand':'Client Brand Creatives','call-tracker':'Call Tracker','advertiser-tasks':'Advertiser Tasks','sales-tracker':'Sales & Ads Tracker','creatives-tracking':'Creatives Tracking','client-onboarding':'Client Onboarding','client-creatives':'My Creatives','client-materials':'My Materials','proposal-builder':'Proposal Builder'};
+  const titles={dashboard:'Dashboard','new-project':'New project','all-projects':'All projects','editor-portal':'My tasks',users:'Team members',analytics:'Analytics',finance:'Sales & Expenses',submission:'Client form',settings:'Settings',chat:'Team chat',profile:'My profile',clients:'Clients','client-dashboard':'My dashboard',activity:'Activity log',attendance:'Attendance',worklog:'Work log',automation:'Automation Pipeline','image-creatives':'⚡ Image Creatives',extensions:'Extensions',social:'Social Posting',brand:'Own Brand Creatives','client-brand':'Client Brand Creatives','call-tracker':'Call Tracker','advertiser-tasks':'Advertiser Tasks','sales-tracker':'Sales & Ads Tracker','creatives-tracking':'Creatives Tracking','client-onboarding':'Client Onboarding','client-creatives':'My Creatives','client-materials':'My Materials','proposal-builder':'Proposal Builder','task-scheduler':'Task Scheduler'};
   document.getElementById('topbar-title').textContent=titles[page]||page;
   var tbCenter=document.getElementById('topbar-center');
   if(tbCenter) tbCenter.style.display = (page==='image-creatives') ? 'flex' : 'none';
@@ -575,6 +575,7 @@ function showPage(page){
   if(page==='creatives-tracking'){loadCreativeTrack();}
   if(page==='client-onboarding'){loadClientOnb();}
   if(page==='proposal-builder'){loadProposals();}
+  if(page==='task-scheduler'){loadTaskScheduler();}
   if(page==='client-creatives'){loadClientCreatives();}
   if(page==='client-materials'){loadClientMaterials();}
   if(page==='chat'){loadChat();}
@@ -14842,3 +14843,232 @@ document.addEventListener('scroll',function(e){ if(uiPick && !uiPick.menu.contai
   var run=function(){ el.querySelectorAll('input[type=date],input[type=time]').forEach(uiDateEnhance); };
   run(); new MutationObserver(run).observe(el,{childList:true,subtree:true});
 });
+
+// ============================================================
+// TASK SCHEDULER — weekly planner (Mon–Sun), drag & drop, tags + colors
+// Data: app_settings key "task_scheduler_<userId>" (JSON) + localStorage cache
+// ============================================================
+var TS_COLORS=['#FACC15','#F97316','#EF4444','#EC4899','#A855F7','#3B82F6','#06B6D4','#22C55E','#84CC16','#9CA3AF'];
+var TS_DEFAULT_TAGS=[
+  {id:'client',name:'Client Work',color:'#FACC15'},
+  {id:'content',name:'Content',color:'#EC4899'},
+  {id:'ads',name:'Ads / Meta',color:'#3B82F6'},
+  {id:'sales',name:'Sales / Leads',color:'#22C55E'},
+  {id:'admin',name:'Admin',color:'#9CA3AF'},
+  {id:'personal',name:'Personal',color:'#A855F7'}
+];
+var TS_DAYS=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
+var TS_DAYS_FULL=['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'];
+var tsState={tasks:[],tags:TS_DEFAULT_TAGS.slice()};
+var tsWeekStart=null, tsTagFilter=null, tsDragId=null, tsPickedColor='', tsSaveTimer=null, tsLoadedKey=null;
+
+function tsKey(){ return 'task_scheduler_'+(currentUser&&currentUser.id?currentUser.id:'local'); }
+function tsEsc(s){ return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];}); }
+function tsISO(d){ return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); }
+function tsTodayISO(){ return tsISO(new Date()); }
+function tsParse(iso){ var p=iso.split('-'); return new Date(+p[0],+p[1]-1,+p[2]); }
+function tsMonday(d){ var x=new Date(d.getFullYear(),d.getMonth(),d.getDate()); var wd=(x.getDay()+6)%7; x.setDate(x.getDate()-wd); return x; }
+function tsAddDays(d,n){ var x=new Date(d); x.setDate(x.getDate()+n); return x; }
+function tsUid(){ return 't'+Date.now().toString(36)+Math.random().toString(36).slice(2,7); }
+function tsFmtTime(t){ if(!t) return ''; var p=t.split(':'); var h=+p[0], m=p[1]; var ap=h>=12?'PM':'AM'; h=h%12||12; return h+':'+m+' '+ap; }
+function tsTag(id){ for(var i=0;i<tsState.tags.length;i++){ if(tsState.tags[i].id===id) return tsState.tags[i]; } return null; }
+
+async function loadTaskScheduler(){
+  if(!tsWeekStart) tsWeekStart=tsMonday(new Date());
+  if(tsLoadedKey!==tsKey()){
+    tsState={tasks:[],tags:TS_DEFAULT_TAGS.slice()};
+    try{ var c=localStorage.getItem('ace_'+tsKey()); if(c){ var j=JSON.parse(c); if(j&&j.tasks) tsState=j; } }catch(e){}
+    renderTaskScheduler();
+    try{
+      var{data,error}=await sb.from('app_settings').select('value').eq('key',tsKey()).maybeSingle();
+      if(!error && data && data.value){ var v=JSON.parse(data.value); if(v&&v.tasks){ tsState=v; } }
+    }catch(e){ console.log('TS load:',e); }
+    if(!tsState.tags||!tsState.tags.length) tsState.tags=TS_DEFAULT_TAGS.slice();
+    tsLoadedKey=tsKey();
+  }
+  renderTaskScheduler();
+}
+
+function tsPersist(){
+  try{ localStorage.setItem('ace_'+tsKey(),JSON.stringify(tsState)); }catch(e){}
+  clearTimeout(tsSaveTimer);
+  tsSaveTimer=setTimeout(async function(){
+    try{
+      var{error}=await sb.from('app_settings').upsert({key:tsKey(),value:JSON.stringify(tsState),updated_by:currentUser?.id,updated_at:new Date().toISOString()},{onConflict:'key'});
+      if(error){ console.log('TS save:',error); showNotif('Saved locally lang — cloud sync failed: '+error.message,'error'); }
+    }catch(e){ console.log('TS save:',e); }
+  },600);
+}
+
+function tsShiftWeek(n){ tsWeekStart=tsAddDays(tsWeekStart,7*n); renderTaskScheduler(); }
+function tsGoToday(){ tsWeekStart=tsMonday(new Date()); renderTaskScheduler(); }
+function tsSetFilter(id){ tsTagFilter=(tsTagFilter===id?null:id); renderTaskScheduler(); }
+
+function tsSorted(list){
+  return list.slice().sort(function(a,b){
+    var ta=a.start||'99:99', tb=b.start||'99:99';
+    if(ta!==tb) return ta<tb?-1:1;
+    return (a.order||0)-(b.order||0);
+  });
+}
+
+function renderTaskScheduler(){
+  var board=document.getElementById('ts-board'); if(!board) return;
+  if(!tsWeekStart) tsWeekStart=tsMonday(new Date());
+  var end=tsAddDays(tsWeekStart,6);
+  var opt={month:'short',day:'numeric'};
+  document.getElementById('ts-range').textContent=tsWeekStart.toLocaleDateString('en-US',opt)+' – '+end.toLocaleDateString('en-US',opt)+', '+end.getFullYear();
+
+  // filters
+  var fh='<span style="font-size:11px;color:var(--text3);margin-right:2px">Filter:</span>';
+  fh+='<span class="ts-chip'+(tsTagFilter===null?' on':'')+'" style="'+(tsTagFilter===null?'background:var(--yellow)':'')+'" onclick="tsSetFilter(null)">All</span>';
+  tsState.tags.forEach(function(t){
+    var on=tsTagFilter===t.id;
+    fh+='<span class="ts-chip'+(on?' on':'')+'" style="'+(on?'background:'+t.color:'')+'" onclick="tsSetFilter(\''+t.id+'\')"><span class="ts-dot" style="background:'+t.color+'"></span>'+tsEsc(t.name)+'</span>';
+  });
+  document.getElementById('ts-filters').innerHTML=fh;
+
+  var today=tsTodayISO();
+  var weekIsos=[]; for(var i=0;i<7;i++) weekIsos.push(tsISO(tsAddDays(tsWeekStart,i)));
+  var visible=tsState.tasks.filter(function(t){ return !tsTagFilter||t.tag===tsTagFilter; });
+
+  var weekTasks=tsState.tasks.filter(function(t){ return weekIsos.indexOf(t.date)>=0; });
+  var done=weekTasks.filter(function(t){return t.done;}).length;
+  document.getElementById('ts-stats').innerHTML='This week: <span><b>'+done+'</b>/'+weekTasks.length+' done</span>';
+
+  var html='';
+  weekIsos.forEach(function(iso,i){
+    var d=tsParse(iso);
+    var list=tsSorted(visible.filter(function(t){return t.date===iso;}));
+    html+='<div class="ts-col'+(iso===today?' today':'')+'" data-date="'+iso+'" ondragover="tsDragOver(event)" ondragleave="tsDragLeave(event)" ondrop="tsDrop(event)">'
+      +'<div class="ts-colhead"><div><div class="ts-dayname" title="'+TS_DAYS_FULL[i]+'">'+TS_DAYS_FULL[i]+(iso===today?' • Today':'')+'</div><div class="ts-date">'+d.toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'})+'</div></div><span class="ts-count">'+list.length+'</span></div>'
+      +'<div class="ts-list">'+list.map(tsCardHTML).join('')+'</div>'
+      +'<button class="ts-add" onclick="tsOpenTask(null,\''+iso+'\')">+ Add</button></div>';
+  });
+  var backlog=tsSorted(visible.filter(function(t){return !t.date;}));
+  html+='<div class="ts-col backlog" data-date="" ondragover="tsDragOver(event)" ondragleave="tsDragLeave(event)" ondrop="tsDrop(event)">'
+    +'<div class="ts-colhead"><div><div class="ts-dayname">Backlog</div><div class="ts-date">Wala pang schedule</div></div><span class="ts-count">'+backlog.length+'</span></div>'
+    +'<div class="ts-list">'+backlog.map(tsCardHTML).join('')+'</div>'
+    +'<button class="ts-add" onclick="tsOpenTask(null,\'\')">+ Add</button></div>';
+  board.innerHTML=html;
+}
+
+function tsCardHTML(t){
+  var tag=tsTag(t.tag);
+  var color=t.color||(tag?tag.color:'#FACC15');
+  var time=t.start?(tsFmtTime(t.start)+(t.end?' – '+tsFmtTime(t.end):'')):'';
+  var prio=t.prio==='high'?'<span class="ts-prio">🔥</span>':(t.prio==='low'?'<span class="ts-prio" style="color:var(--text4)">low</span>':'');
+  return '<div class="ts-card'+(t.done?' done':'')+'" draggable="true" data-id="'+t.id+'" style="border-left-color:'+color+';background:linear-gradient(90deg,'+color+'14,var(--bg3) 60%)" ondragstart="tsDragStart(event)" ondragend="tsDragEnd(event)" onclick="tsOpenTask(\''+t.id+'\')">'
+    +(time||prio?'<div class="ts-time">'+(time?'🕒 '+time:'')+prio+'</div>':'')
+    +'<div class="ts-title">'+tsEsc(t.title)+'</div>'
+    +(t.notes?'<div class="ts-notes">'+tsEsc(t.notes)+'</div>':'')
+    +'<div class="ts-cardfoot">'+(tag?'<span class="ts-tag" style="background:'+tag.color+'">'+tsEsc(tag.name)+'</span>':'<span></span>')
+    +'<input type="checkbox" class="ts-check" title="Mark done" '+(t.done?'checked':'')+' onclick="event.stopPropagation()" onchange="tsToggleDone(\''+t.id+'\',this.checked)"></div>'
+    +'</div>';
+}
+
+// ---- drag & drop ----
+function tsDragStart(e){ tsDragId=e.currentTarget.getAttribute('data-id'); e.currentTarget.classList.add('dragging'); try{ e.dataTransfer.setData('text/plain',tsDragId); e.dataTransfer.effectAllowed='move'; }catch(x){} }
+function tsDragEnd(e){ e.currentTarget.classList.remove('dragging'); document.querySelectorAll('#ts-board .ts-col.drag-over').forEach(function(c){c.classList.remove('drag-over');}); }
+function tsDragOver(e){ e.preventDefault(); e.currentTarget.classList.add('drag-over'); }
+function tsDragLeave(e){ if(!e.currentTarget.contains(e.relatedTarget)) e.currentTarget.classList.remove('drag-over'); }
+function tsDrop(e){
+  e.preventDefault();
+  var col=e.currentTarget; col.classList.remove('drag-over');
+  var id=tsDragId||(e.dataTransfer&&e.dataTransfer.getData('text/plain')); tsDragId=null;
+  var t=tsState.tasks.find(function(x){return x.id===id;}); if(!t) return;
+  var newDate=col.getAttribute('data-date')||'';
+  // position inside the column (para sa mga walang oras)
+  var cards=[].slice.call(col.querySelectorAll('.ts-card')).filter(function(c){return c.getAttribute('data-id')!==id;});
+  var idx=cards.length;
+  for(var i=0;i<cards.length;i++){ var r=cards[i].getBoundingClientRect(); if(e.clientY<r.top+r.height/2){ idx=i; break; } }
+  t.date=newDate;
+  cards.forEach(function(c,i){ var o=tsState.tasks.find(function(x){return x.id===c.getAttribute('data-id');}); if(o) o.order=(i>=idx?i+1:i); });
+  t.order=idx;
+  tsPersist(); renderTaskScheduler();
+}
+
+function tsToggleDone(id,val){ var t=tsState.tasks.find(function(x){return x.id===id;}); if(!t) return; t.done=!!val; tsPersist(); renderTaskScheduler(); }
+
+// ---- task modal ----
+function tsRenderSwatches(){
+  document.getElementById('ts-f-colors').innerHTML='<div class="ts-sw'+(!tsPickedColor?' on':'')+'" title="Same as tag" style="background:linear-gradient(135deg,#333 50%,#555 50%)" onclick="tsPickColor(\'\')"></div>'
+    +TS_COLORS.map(function(c){ return '<div class="ts-sw'+(tsPickedColor===c?' on':'')+'" style="background:'+c+'" onclick="tsPickColor(\''+c+'\')"></div>'; }).join('');
+}
+function tsPickColor(c){ tsPickedColor=c; tsRenderSwatches(); }
+function tsOpenTask(id,date){
+  var t=id?tsState.tasks.find(function(x){return x.id===id;}):null;
+  document.getElementById('ts-modal-title').textContent=t?'Edit task':'New task';
+  document.getElementById('ts-f-id').value=t?t.id:'';
+  document.getElementById('ts-f-title').value=t?t.title:'';
+  document.getElementById('ts-f-date').value=t?(t.date||''):(date||'');
+  document.getElementById('ts-f-start').value=t?(t.start||''):'';
+  document.getElementById('ts-f-end').value=t?(t.end||''):'';
+  document.getElementById('ts-f-prio').value=t?(t.prio||''):'';
+  document.getElementById('ts-f-notes').value=t?(t.notes||''):'';
+  document.getElementById('ts-f-done').checked=t?!!t.done:false;
+  document.getElementById('ts-f-tag').innerHTML='<option value="">— No tag —</option>'+tsState.tags.map(function(g){return '<option value="'+g.id+'">'+tsEsc(g.name)+'</option>';}).join('');
+  document.getElementById('ts-f-tag').value=t?(t.tag||''):(tsTagFilter||'');
+  tsPickedColor=t?(t.color||''):'';
+  tsRenderSwatches();
+  document.getElementById('ts-f-del').style.visibility=t?'visible':'hidden';
+  document.getElementById('ts-modal').classList.add('open');
+  setTimeout(function(){document.getElementById('ts-f-title').focus();},50);
+}
+function tsCloseModal(){ document.getElementById('ts-modal').classList.remove('open'); }
+function tsSaveTask(){
+  var title=document.getElementById('ts-f-title').value.trim();
+  if(!title){ showNotif('Lagyan mo ng task name','error'); return; }
+  var id=document.getElementById('ts-f-id').value;
+  var data={
+    title:title,
+    date:document.getElementById('ts-f-date').value||'',
+    start:document.getElementById('ts-f-start').value||'',
+    end:document.getElementById('ts-f-end').value||'',
+    prio:document.getElementById('ts-f-prio').value||'',
+    tag:document.getElementById('ts-f-tag').value||'',
+    color:tsPickedColor||'',
+    notes:document.getElementById('ts-f-notes').value.trim(),
+    done:document.getElementById('ts-f-done').checked
+  };
+  if(id){ var t=tsState.tasks.find(function(x){return x.id===id;}); if(t) Object.assign(t,data); }
+  else { data.id=tsUid(); data.order=999; data.created_at=new Date().toISOString(); tsState.tasks.push(data); }
+  // jump to the week of the task kung ibang linggo
+  if(data.date){ var m=tsMonday(tsParse(data.date)); if(tsISO(m)!==tsISO(tsWeekStart)) tsWeekStart=m; }
+  tsCloseModal(); tsPersist(); renderTaskScheduler();
+  showNotif(id?'Task updated':'Task added','success');
+}
+function tsDeleteTask(){
+  var id=document.getElementById('ts-f-id').value; if(!id) return;
+  if(!confirm('Delete this task?')) return;
+  tsState.tasks=tsState.tasks.filter(function(x){return x.id!==id;});
+  tsCloseModal(); tsPersist(); renderTaskScheduler();
+}
+
+// ---- tags modal ----
+function tsOpenTags(){
+  document.getElementById('ts-taglist').innerHTML=tsState.tags.map(function(g){return tsTagRowHTML(g);}).join('');
+  document.getElementById('ts-tags-modal').classList.add('open');
+}
+function tsTagRowHTML(g){
+  return '<div class="ts-tagrow" data-id="'+tsEsc(g.id)+'"><input type="color" value="'+g.color+'"><input type="text" value="'+tsEsc(g.name)+'" placeholder="Tag name"><button class="ts-btn" style="padding:5px 9px" onclick="this.parentNode.remove()">✕</button></div>';
+}
+function tsAddTagRow(){
+  var wrap=document.createElement('div');
+  wrap.innerHTML=tsTagRowHTML({id:'g'+Date.now().toString(36),name:'',color:TS_COLORS[tsState.tags.length%TS_COLORS.length]});
+  document.getElementById('ts-taglist').appendChild(wrap.firstChild);
+}
+function tsCloseTags(){ document.getElementById('ts-tags-modal').classList.remove('open'); }
+function tsSaveTags(){
+  var rows=document.querySelectorAll('#ts-taglist .ts-tagrow'), tags=[];
+  rows.forEach(function(r){
+    var name=r.querySelector('input[type=text]').value.trim(); if(!name) return;
+    tags.push({id:r.getAttribute('data-id'),name:name,color:r.querySelector('input[type=color]').value});
+  });
+  tsState.tags=tags;
+  var ids=tags.map(function(t){return t.id;});
+  tsState.tasks.forEach(function(t){ if(t.tag&&ids.indexOf(t.tag)<0) t.tag=''; });
+  if(tsTagFilter&&ids.indexOf(tsTagFilter)<0) tsTagFilter=null;
+  tsCloseTags(); tsPersist(); renderTaskScheduler();
+}
+document.addEventListener('keydown',function(e){ if(e.key==='Escape'){ var m=document.getElementById('ts-modal'); if(m&&m.classList.contains('open')) tsCloseModal(); var g=document.getElementById('ts-tags-modal'); if(g&&g.classList.contains('open')) tsCloseTags(); } });

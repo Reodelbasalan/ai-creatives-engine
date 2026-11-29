@@ -1655,6 +1655,10 @@ body {
         My tasks
         <span class="nav-badge" id="tasks-badge" style="display:none">0</span>
       </div>
+      <div class="nav-item admin-only" onclick="showPage('task-scheduler')" id="nav-task-scheduler">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/><path d="M8 14h3M8 17.5h6"/></svg>
+        Task Scheduler
+      </div>
       <div class="nav-section admin-only">Admin</div>
       <div class="nav-item admin-only" onclick="showPage('users')" id="nav-users">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87M16 3.13a4 4 0 010 7.75"/></svg>
@@ -3588,6 +3592,131 @@ Model: Women, 25, white Pinay, professional..." style="min-height:280px;font-siz
           </section>
           <section id="at-board-view" class="atx-board" style="display:none"></section>
 
+        </div>
+      </div>
+
+      <!-- TASK SCHEDULER PAGE (weekly planner) -->
+      <div class="page" id="page-task-scheduler">
+        <style>
+          #page-task-scheduler .ts-top{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:14px}
+          #page-task-scheduler .ts-weeknav{display:flex;align-items:center;gap:6px}
+          #page-task-scheduler .ts-btn{background:var(--bg3);border:1px solid var(--border2);color:var(--text);border-radius:9px;padding:7px 12px;font-size:12.5px;font-weight:600;cursor:pointer;font-family:'Inter',sans-serif;transition:all .15s}
+          #page-task-scheduler .ts-btn:hover{border-color:var(--yellow);color:var(--yellow)}
+          #page-task-scheduler .ts-range{font-size:15px;font-weight:700;color:var(--text);min-width:210px;text-align:center}
+          #page-task-scheduler .ts-filters{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
+          #page-task-scheduler .ts-chip{display:inline-flex;align-items:center;gap:5px;font-size:11.5px;font-weight:600;padding:4px 10px;border-radius:20px;border:1px solid var(--border2);background:var(--bg3);color:var(--text2);cursor:pointer;user-select:none}
+          #page-task-scheduler .ts-chip.on{color:#111;border-color:transparent}
+          #page-task-scheduler .ts-dot{width:8px;height:8px;border-radius:50%;display:inline-block;flex-shrink:0}
+          #page-task-scheduler .ts-stats{display:flex;gap:14px;font-size:12px;color:var(--text3)}
+          #page-task-scheduler .ts-stats b{color:var(--yellow)}
+          #page-task-scheduler .ts-board{display:grid;grid-template-columns:repeat(7,minmax(170px,1fr)) minmax(170px,1fr);gap:10px;overflow-x:auto;padding-bottom:10px}
+          #page-task-scheduler .ts-col{background:var(--bg2);border:1px solid var(--border);border-radius:12px;display:flex;flex-direction:column;min-height:420px;transition:border-color .15s,background .15s}
+          #page-task-scheduler .ts-col.today{border-color:var(--yellow);box-shadow:0 0 0 1px rgba(250,204,21,.15)}
+          #page-task-scheduler .ts-col.drag-over{background:var(--yellow-dim);border-color:var(--yellow)}
+          #page-task-scheduler .ts-col.backlog{background:var(--bg);border-style:dashed}
+          #page-task-scheduler .ts-colhead{padding:10px 12px 8px;border-bottom:1px solid var(--border);display:flex;align-items:flex-start;justify-content:space-between}
+          #page-task-scheduler .ts-dayname{font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.6px;color:var(--text2)}
+          #page-task-scheduler .ts-col.today .ts-dayname{color:var(--yellow)}
+          #page-task-scheduler .ts-date{font-size:11px;color:var(--text3);margin-top:2px}
+          #page-task-scheduler .ts-count{font-size:10px;font-weight:700;background:var(--bg4);color:var(--text2);border-radius:20px;padding:2px 7px}
+          #page-task-scheduler .ts-list{flex:1;padding:8px;display:flex;flex-direction:column;gap:7px}
+          #page-task-scheduler .ts-add{margin:0 8px 8px;background:transparent;border:1px dashed var(--border2);color:var(--text3);border-radius:8px;padding:6px;font-size:12px;cursor:pointer;font-family:'Inter',sans-serif}
+          #page-task-scheduler .ts-add:hover{border-color:var(--yellow);color:var(--yellow)}
+          #page-task-scheduler .ts-card{background:var(--bg3);border:1px solid var(--border2);border-left:3px solid var(--yellow);border-radius:9px;padding:8px 9px;cursor:grab;transition:transform .1s,box-shadow .15s}
+          #page-task-scheduler .ts-card:hover{box-shadow:0 4px 14px rgba(0,0,0,.4);transform:translateY(-1px)}
+          #page-task-scheduler .ts-card.dragging{opacity:.4}
+          #page-task-scheduler .ts-card.done .ts-title{text-decoration:line-through;color:var(--text3)}
+          #page-task-scheduler .ts-card.done{opacity:.65}
+          #page-task-scheduler .ts-time{font-size:10.5px;font-weight:700;color:var(--yellow);margin-bottom:3px;display:flex;align-items:center;gap:5px}
+          #page-task-scheduler .ts-title{font-size:12.5px;font-weight:600;color:var(--text);line-height:1.35;word-break:break-word}
+          #page-task-scheduler .ts-notes{font-size:11px;color:var(--text3);margin-top:3px;white-space:pre-wrap;word-break:break-word;max-height:48px;overflow:hidden}
+          #page-task-scheduler .ts-cardfoot{display:flex;align-items:center;justify-content:space-between;margin-top:6px;gap:6px}
+          #page-task-scheduler .ts-tag{font-size:9.5px;font-weight:700;padding:2px 7px;border-radius:20px;color:#111;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:110px}
+          #page-task-scheduler .ts-check{width:15px;height:15px;accent-color:var(--yellow);cursor:pointer;flex-shrink:0}
+          #page-task-scheduler .ts-prio{font-size:10px}
+          .ts-modal-bg{position:fixed;inset:0;background:rgba(0,0,0,.7);display:none;align-items:center;justify-content:center;z-index:9999;padding:16px}
+          .ts-modal-bg.open{display:flex}
+          .ts-modal{background:var(--bg2);border:1px solid var(--border2);border-radius:14px;width:100%;max-width:440px;padding:18px;max-height:90vh;overflow:auto}
+          .ts-modal h3{margin:0 0 14px;font-size:16px;color:var(--yellow)}
+          .ts-modal label{display:block;font-size:11px;font-weight:600;color:var(--text2);margin:10px 0 4px;text-transform:uppercase;letter-spacing:.4px}
+          .ts-modal input,.ts-modal select,.ts-modal textarea{width:100%;box-sizing:border-box;background:var(--bg3);border:1px solid var(--border2);color:var(--text);border-radius:8px;padding:8px 10px;font-size:13px;font-family:'Inter',sans-serif;outline:none}
+          .ts-modal input:focus,.ts-modal select:focus,.ts-modal textarea:focus{border-color:var(--yellow)}
+          .ts-modal .ts-row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+          .ts-swatches{display:flex;gap:6px;flex-wrap:wrap}
+          .ts-sw{width:22px;height:22px;border-radius:50%;cursor:pointer;border:2px solid transparent}
+          .ts-sw.on{border-color:#fff;box-shadow:0 0 0 2px var(--yellow)}
+          .ts-modal-actions{display:flex;justify-content:space-between;gap:8px;margin-top:16px}
+          .ts-del{background:transparent;border:1px solid #7f1d1d;color:#f87171;border-radius:9px;padding:8px 14px;font-size:13px;cursor:pointer}
+          .ts-taglist .ts-tagrow{display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid var(--border)}
+          .ts-taglist .ts-tagrow input[type=text]{flex:1}
+          .ts-taglist .ts-tagrow input[type=color]{width:34px;height:30px;padding:2px;flex:0 0 34px}
+        </style>
+
+        <div class="ts-top">
+          <div class="ts-weeknav">
+            <button class="ts-btn" onclick="tsShiftWeek(-1)">‹ Prev</button>
+            <div class="ts-range" id="ts-range">—</div>
+            <button class="ts-btn" onclick="tsShiftWeek(1)">Next ›</button>
+            <button class="ts-btn" onclick="tsGoToday()">This week</button>
+          </div>
+          <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+            <div class="ts-stats" id="ts-stats"></div>
+            <button class="ts-btn" onclick="tsOpenTags()">🏷 Tags</button>
+            <button class="yellow-btn" onclick="tsOpenTask(null,tsTodayISO())">+ New task</button>
+          </div>
+        </div>
+        <div class="ts-filters" id="ts-filters"></div>
+        <div class="ts-board" id="ts-board"></div>
+        <div style="font-size:11px;color:var(--text4);margin-top:6px">Tip: i-drag ang card papunta sa ibang araw para i-reschedule. I-drop sa "Backlog" kung wala pang schedule. Click ang card para i-edit.</div>
+
+        <!-- Task modal -->
+        <div class="ts-modal-bg" id="ts-modal" onclick="if(event.target===this)tsCloseModal()">
+          <div class="ts-modal">
+            <h3 id="ts-modal-title">New task</h3>
+            <input type="hidden" id="ts-f-id">
+            <label>Task / Target</label>
+            <input type="text" id="ts-f-title" placeholder="e.g. Gumawa ng 5 UGC scripts for Ideal Beauty">
+            <div class="ts-row">
+              <div><label>Date</label><input type="date" id="ts-f-date"></div>
+              <div><label>Priority</label>
+                <select id="ts-f-prio"><option value="">Normal</option><option value="high">🔥 High</option><option value="low">Low</option></select>
+              </div>
+            </div>
+            <div class="ts-row">
+              <div><label>Start time</label><input type="time" id="ts-f-start"></div>
+              <div><label>End time</label><input type="time" id="ts-f-end"></div>
+            </div>
+            <label>Tag</label>
+            <select id="ts-f-tag"></select>
+            <label>Card color</label>
+            <div class="ts-swatches" id="ts-f-colors"></div>
+            <label>Notes</label>
+            <textarea id="ts-f-notes" rows="3" placeholder="Details, links, target numbers..."></textarea>
+            <label style="display:flex;align-items:center;gap:8px;text-transform:none;font-size:13px;color:var(--text)"><input type="checkbox" id="ts-f-done" style="width:auto;accent-color:var(--yellow)"> Done na</label>
+            <div class="ts-modal-actions">
+              <button class="ts-del" id="ts-f-del" onclick="tsDeleteTask()">Delete</button>
+              <div style="display:flex;gap:8px;margin-left:auto">
+                <button class="ts-btn" onclick="tsCloseModal()">Cancel</button>
+                <button class="yellow-btn" onclick="tsSaveTask()">Save</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Tags modal -->
+        <div class="ts-modal-bg" id="ts-tags-modal" onclick="if(event.target===this)tsCloseTags()">
+          <div class="ts-modal">
+            <h3>Tags &amp; colors</h3>
+            <div class="ts-taglist" id="ts-taglist"></div>
+            <button class="ts-btn" style="margin-top:10px" onclick="tsAddTagRow()">+ Add tag</button>
+            <div class="ts-modal-actions">
+              <span></span>
+              <div style="display:flex;gap:8px">
+                <button class="ts-btn" onclick="tsCloseTags()">Cancel</button>
+                <button class="yellow-btn" onclick="tsSaveTags()">Save tags</button>
+              </div>
+            </div>
+          </div>
         </div>
       </div>
 
