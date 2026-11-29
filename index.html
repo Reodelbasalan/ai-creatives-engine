@@ -3650,6 +3650,42 @@ Model: Women, 25, white Pinay, professional..." style="min-height:280px;font-siz
           .ts-taglist .ts-tagrow{display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid var(--border)}
           .ts-taglist .ts-tagrow input[type=text]{flex:1}
           .ts-taglist .ts-tagrow input[type=color]{width:34px;height:30px;padding:2px;flex:0 0 34px}
+          #page-task-scheduler .ts-card{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;touch-action:manipulation}
+          #page-task-scheduler .ts-strip{display:none;gap:5px;margin-bottom:10px}
+          #page-task-scheduler .ts-strip .ts-sd{flex:1;text-align:center;background:var(--bg3);border:1px solid var(--border2);border-radius:10px;padding:6px 0;cursor:pointer;transition:all .15s}
+          #page-task-scheduler .ts-strip .ts-sd b{display:block;font-size:10px;color:var(--text3);font-weight:700;letter-spacing:.4px}
+          #page-task-scheduler .ts-strip .ts-sd span{display:block;font-size:14px;font-weight:700;color:var(--text)}
+          #page-task-scheduler .ts-strip .ts-sd i{display:block;width:5px;height:5px;border-radius:50%;margin:2px auto 0;background:transparent;font-style:normal}
+          #page-task-scheduler .ts-strip .ts-sd.has i{background:var(--yellow)}
+          #page-task-scheduler .ts-strip .ts-sd.today{border-color:var(--yellow)}
+          #page-task-scheduler .ts-strip .ts-sd.today b{color:var(--yellow)}
+          #page-task-scheduler .ts-strip .ts-sd.cur{background:var(--yellow)}
+          #page-task-scheduler .ts-strip .ts-sd.cur b,#page-task-scheduler .ts-strip .ts-sd.cur span{color:#111}
+          #page-task-scheduler .ts-strip .ts-sd.drag-over{background:var(--yellow-dim);border-color:var(--yellow);transform:scale(1.08)}
+          .ts-ghost{position:fixed;z-index:10000;pointer-events:none;opacity:.92;transform:rotate(2deg) scale(1.03);box-shadow:0 12px 30px rgba(0,0,0,.6);border-radius:9px}
+          .ts-lifting{transform:scale(.97)!important;opacity:.5}
+          @media(max-width:768px){
+            #page-task-scheduler .ts-top{gap:8px}
+            #page-task-scheduler .ts-weeknav{width:100%;justify-content:space-between}
+            #page-task-scheduler .ts-range{min-width:0;font-size:13.5px;flex:1}
+            #page-task-scheduler .ts-top>div:last-child{width:100%;justify-content:space-between}
+            #page-task-scheduler .ts-filters{flex-wrap:nowrap;overflow-x:auto;padding-bottom:4px;-webkit-overflow-scrolling:touch}
+            #page-task-scheduler .ts-chip{flex-shrink:0}
+            #page-task-scheduler .ts-strip{display:flex}
+            #page-task-scheduler .ts-board{display:flex;grid-template-columns:none;overflow-x:auto;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;gap:10px;scrollbar-width:none}
+            #page-task-scheduler .ts-board::-webkit-scrollbar{display:none}
+            #page-task-scheduler .ts-col{flex:0 0 86%;scroll-snap-align:center;min-height:55vh}
+            #page-task-scheduler .ts-card{padding:11px 12px}
+            #page-task-scheduler .ts-title{font-size:14px}
+            #page-task-scheduler .ts-check{width:22px;height:22px}
+            #page-task-scheduler .ts-add{padding:11px;font-size:13px}
+            #page-task-scheduler .ts-btn{padding:8px 11px}
+            .ts-modal-bg{align-items:flex-end;padding:0}
+            .ts-modal{max-width:100%;border-radius:16px 16px 0 0;max-height:88vh;padding-bottom:calc(18px + env(safe-area-inset-bottom))}
+            .ts-modal input,.ts-modal select,.ts-modal textarea{font-size:16px}
+            #ts-tip-desk{display:none}
+          }
+          @media(min-width:769px){ #ts-tip-mob{display:none} }
         </style>
 
         <div class="ts-top">
@@ -3666,8 +3702,10 @@ Model: Women, 25, white Pinay, professional..." style="min-height:280px;font-siz
           </div>
         </div>
         <div class="ts-filters" id="ts-filters"></div>
+        <div class="ts-strip" id="ts-strip"></div>
         <div class="ts-board" id="ts-board"></div>
-        <div style="font-size:11px;color:var(--text4);margin-top:6px">Tip: i-drag ang card papunta sa ibang araw para i-reschedule. I-drop sa "Backlog" kung wala pang schedule. Click ang card para i-edit.</div>
+        <div id="ts-tip-mob" style="font-size:11px;color:var(--text4);margin-top:6px">Tip: i-swipe para lumipat ng araw. Long-press ang card tapos i-drag sa ibang araw o sa day strip sa taas para i-reschedule.</div>
+        <div id="ts-tip-desk" style="font-size:11px;color:var(--text4);margin-top:6px">Tip: i-drag ang card papunta sa ibang araw para i-reschedule. I-drop sa "Backlog" kung wala pang schedule. Click ang card para i-edit.</div>
 
         <!-- Task modal -->
         <div class="ts-modal-bg" id="ts-modal" onclick="if(event.target===this)tsCloseModal()">
