@@ -15176,3 +15176,13 @@ function tsSaveTags(){
   tsCloseTags(); tsPersist(); renderTaskScheduler();
 }
 document.addEventListener('keydown',function(e){ if(e.key==='Escape'){ var m=document.getElementById('ts-modal'); if(m&&m.classList.contains('open')) tsCloseModal(); var g=document.getElementById('ts-tags-modal'); if(g&&g.classList.contains('open')) tsCloseTags(); } });
+
+// ─── MOBILE NAV DRAWER ───
+function mnavToggle(force){
+  var open=typeof force==='boolean'?force:!document.body.classList.contains('mnav-open');
+  document.body.classList.toggle('mnav-open',open);
+}
+document.addEventListener('click',function(e){
+  if(document.body.classList.contains('mnav-open') && e.target.closest('.sidebar-nav .nav-item')) mnavToggle(false);
+});
+document.addEventListener('keydown',function(e){ if(e.key==='Escape') mnavToggle(false); });
