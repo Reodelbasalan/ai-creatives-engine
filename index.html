@@ -376,9 +376,12 @@ body{background:var(--bg);color:var(--text);font-family:'Inter',sans-serif;font-
 .ob-hist-sub{font-size:10.5px;color:#8a8a95;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .fin-split{display:flex;align-items:flex-start;gap:14px;position:relative}
 .fin-split-sep{width:0.5px;align-self:stretch;background:var(--border2)}
-a.nav-item.nav-link{text-decoration:none;color:inherit}
-.nav-link .nav-ext{width:12px!important;height:12px!important;margin-left:auto;opacity:.45;transition:opacity .15s,transform .15s}
-.nav-link:hover .nav-ext{opacity:1;transform:translate(1px,-1px)}
+.nav-sys{display:flex;flex-direction:column;gap:6px;padding:2px 4px 8px}
+.nav-sys-btn{display:flex;align-items:center;gap:10px;height:38px;padding:0 12px;border-radius:10px;text-decoration:none;color:var(--text);font-size:12.5px;font-weight:650;background:linear-gradient(160deg,rgba(250,204,21,.09),rgba(250,204,21,.03));border:0.5px solid rgba(250,204,21,.28);transition:background .2s,border-color .2s,transform .15s,box-shadow .2s}
+.nav-sys-btn svg{width:16px;height:16px;flex-shrink:0;color:var(--yellow)}
+.nav-sys-btn:hover{background:var(--yellow);color:#111;border-color:var(--yellow);transform:translateY(-1px);box-shadow:0 8px 18px -8px rgba(250,204,21,.6)}
+.nav-sys-btn:hover svg{color:#111}
+.nav-sys-btn:active{transform:scale(.97)}
 .fin-sub{font-size:10.5px;color:var(--text3);margin-top:6px;line-height:1.35;position:relative}
 .fin-sub b{color:var(--text2);font-weight:650}
 .fin-row2{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr);gap:14px;margin-bottom:1.25rem;align-items:start}
@@ -1815,21 +1818,20 @@ body {
         Proposal Builder
       </div>
       <div class="nav-section admin-only">Other Systems</div>
-      <a class="nav-item nav-link admin-only" href="https://client-dashboard.adledger.workers.dev" target="_blank" rel="noopener" title="https://client-dashboard.adledger.workers.dev">
+      <div class="nav-sys admin-only">
+      <a class="nav-sys-btn" href="https://client-dashboard.adledger.workers.dev" target="_blank" rel="noopener" title="https://client-dashboard.adledger.workers.dev">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M19 8v6M22 11h-6"/></svg>
         Onboarding
-        <svg class="nav-ext" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7"/><path d="M8 7h9v9"/></svg>
       </a>
-      <a class="nav-item nav-link admin-only" href="https://adledger.adledger.workers.dev" target="_blank" rel="noopener" title="https://adledger.adledger.workers.dev">
+      <a class="nav-sys-btn" href="https://adledger.adledger.workers.dev" target="_blank" rel="noopener" title="https://adledger.adledger.workers.dev">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 4h12a4 4 0 0 1 4 4v12H8a4 4 0 0 1-4-4z"/><path d="M8 9h8M8 13h8M8 17h5"/></svg>
         AdLedger
-        <svg class="nav-ext" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7"/><path d="M8 7h9v9"/></svg>
       </a>
-      <a class="nav-item nav-link admin-only" href="https://adgenius-portfolio.vercel.app" target="_blank" rel="noopener" title="https://adgenius-portfolio.vercel.app">
+      <a class="nav-sys-btn" href="https://adgenius-portfolio.vercel.app" target="_blank" rel="noopener" title="https://adgenius-portfolio.vercel.app">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><path d="M3 13h18"/></svg>
         Portfolio
-        <svg class="nav-ext" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7"/><path d="M8 7h9v9"/></svg>
       </a>
+      </div>
     </nav>
     <div class="sidebar-footer">
       <div class="user-card">
