@@ -382,6 +382,21 @@ body{background:var(--bg);color:var(--text);font-family:'Inter',sans-serif;font-
 .nav-sys-btn:hover{background:var(--yellow);color:#111;border-color:var(--yellow);transform:translateY(-1px);box-shadow:0 8px 18px -8px rgba(250,204,21,.6)}
 .nav-sys-btn:hover svg{color:#111}
 .nav-sys-btn:active{transform:scale(.97)}
+.fin-ctype{display:inline-flex;gap:4px;padding:4px;border-radius:12px;background:rgba(255,255,255,.03);border:0.5px solid var(--border2)}
+.fin-ctype button{height:34px;padding:0 16px;border-radius:9px;border:0;background:transparent;color:var(--text2);font:inherit;font-size:12.5px;font-weight:650;cursor:pointer;transition:background .2s,color .2s}
+.fin-ctype button:hover{color:var(--text)}
+.fin-ctype button.on[data-v=New]{background:rgba(250,204,21,.14);color:var(--yellow)}
+.fin-ctype button.on[data-v=Repeat]{background:rgba(167,139,250,.16);color:#a78bfa}
+.fin-ret{margin-top:12px}
+.fin-ret-top{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.fin-ret-bar{height:8px;border-radius:6px;background:rgba(255,255,255,.08);margin-top:10px;overflow:hidden;position:relative}
+.fin-ret-bar i{display:block;height:100%;border-radius:6px;background:linear-gradient(90deg,#a78bfa,#8b5cf6);transition:width .5s cubic-bezier(.2,.8,.2,1)}
+.fin-ret-leg{display:flex;gap:14px;margin-top:8px;font-size:11px;color:var(--text3);position:relative}
+.fin-ret-leg i{display:inline-block;width:8px;height:8px;border-radius:3px;margin-right:5px}
+.fin-ret-leg b{color:var(--text);font-weight:700}
+.fin-ctag{display:inline-block;font-size:9px;font-weight:750;letter-spacing:.05em;text-transform:uppercase;padding:1px 6px;border-radius:20px;margin-left:6px;vertical-align:1px}
+.fin-ctag.rep{color:#a78bfa;background:rgba(167,139,250,.14)}
+.fin-ctag.new{color:var(--yellow);background:rgba(250,204,21,.1)}
 .fin-sub{font-size:10.5px;color:var(--text3);margin-top:6px;line-height:1.35;position:relative}
 .fin-sub b{color:var(--text2);font-weight:650}
 .fin-row2{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr);gap:14px;margin-bottom:1.25rem;align-items:start}
@@ -4868,6 +4883,12 @@ Model: Women, 25, white Pinay, professional..." style="min-height:280px;font-siz
           <div>
             <div style="font-size:10px;font-weight:700;color:var(--text2);text-transform:uppercase;letter-spacing:0.08em;margin-bottom:8px;display:flex;align-items:center;gap:6px"><span data-gi="trophy" data-c="#facc15" data-s="14"></span> Top VA Performers</div>
             <div id="fin-va-leaderboard" style="display:flex;gap:10px;flex-wrap:wrap"></div>
+            <div class="stat-card c-purple fin-ret" id="fin-ret-card">
+              <div class="stat-label">Customer Retention</div>
+              <div class="fin-ret-top"><div class="stat-val" style="color:#a78bfa" id="fin-ret-pct">0%</div><div class="fin-sub" id="fin-ret-sub" style="margin:0"></div></div>
+              <div class="fin-ret-bar"><i id="fin-ret-bar"></i></div>
+              <div class="fin-ret-leg"><span><i style="background:#a78bfa"></i>Repeat <b id="fin-ret-rep">0</b></span><span><i style="background:rgba(255,255,255,.25)"></i>New <b id="fin-ret-new">0</b></span></div>
+            </div>
           </div>
           <div>
             <div style="font-size:10px;font-weight:700;color:var(--text2);text-transform:uppercase;letter-spacing:0.08em;margin-bottom:8px;display:flex;align-items:center;gap:6px"><span data-gi="credit-card" data-c="#4ade80" data-s="14"></span> Payments &amp; Comparison</div>
@@ -4945,6 +4966,13 @@ Model: Women, 25, white Pinay, professional..." style="min-height:280px;font-siz
                 </div>
                 <div class="form-field"><label class="form-label">VA / Assigned to <span class="opt">(optional)</span></label><input class="form-input" id="fin-sale-va" placeholder="e.g. Hazel"/></div>
                 <div class="form-field"><label class="form-label">Sale Source</label><select class="form-select" id="fin-sale-source"><option value="VA Sale">VA Sale</option><option value="Organic">Organic</option></select></div>
+                <div class="form-field full"><label class="form-label">Customer type <span class="opt">(auto: Repeat kung may dati nang order ang client — pwede palitan)</span></label>
+                  <div class="fin-ctype" id="fin-sale-ctype-wrap">
+                    <button type="button" data-v="New" class="on" onclick="finSetCtype('New')">New customer</button>
+                    <button type="button" data-v="Repeat" onclick="finSetCtype('Repeat')">Repeat customer</button>
+                  </div>
+                  <input type="hidden" id="fin-sale-ctype" value="New"/>
+                </div>
                 <div class="form-field full"><label class="form-label">Notes <span class="opt">(optional)</span></label><input class="form-input" id="fin-sale-notes" placeholder="Any extra remarks about this sale..."/></div>
               </div>
               <button class="yellow-btn" id="fin-sale-submit-btn" onclick="submitSale()" style="margin-top:14px"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:-2px;margin-right:2px"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg> Save sale</button>

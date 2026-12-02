@@ -5977,6 +5977,18 @@ function renderFinBalanceChip(sales){
 function finVideos(o){ var v=parseInt(o.video_count,10); return v>0?v:1; }
 function finVideosCount(rows){ return (rows||[]).reduce(function(t,o){ return t+finVideos(o); },0); }
 function finOrdersCount(rows){ return (rows||[]).length; }
+function finSetCtype(v){
+  var inp=document.getElementById('fin-sale-ctype'); if(inp) inp.value=v;
+  document.querySelectorAll('#fin-sale-ctype-wrap button').forEach(function(b){ b.classList.toggle('on',b.dataset.v===v); });
+}
+function finRenderRetention(sales){
+  var rep=sales.filter(function(o){ return o.customer_type==='Repeat'; }).length, tot=sales.length, nw=tot-rep;
+  var pct=tot?Math.round(rep/tot*100):0;
+  var set=function(id,v){ var el=document.getElementById(id); if(el) el.textContent=v; };
+  set('fin-ret-pct',pct+'%'); set('fin-ret-rep',rep); set('fin-ret-new',nw);
+  set('fin-ret-sub',tot?rep+' sa '+tot+' orders ay galing sa repeat customers':'Walang orders sa period na ito');
+  var bar=document.getElementById('fin-ret-bar'); if(bar) bar.style.width=pct+'%';
+}
 function finPaidAmt(o){
   if(o.paid_status==='Refunded') return 0;
   if(o.amount_paid!==null && o.amount_paid!==undefined && o.amount_paid!=='') return Number(o.amount_paid)||0;
@@ -6004,12 +6016,12 @@ function finSalePayFull(){ var t=document.getElementById('fin-sale-amount')?.val
 async function finSaleWrite(fn,payload){
   var r=await fn(payload);
   var tries=0;
-  while(r.error && tries<2){
-    var col=['amount_paid','video_count'].find(function(c){ return new RegExp(c,'i').test(r.error.message||'') && (c in payload); });
+  while(r.error && tries<3){
+    var col=['amount_paid','video_count','customer_type'].find(function(c){ return new RegExp(c,'i').test(r.error.message||'') && (c in payload); });
     if(!col) break;
     payload=Object.assign({},payload); delete payload[col]; tries++;
     r=await fn(payload);
-    if(!r.error) showNotif('Na-save, pero i-run muna ang SQL para ma-save ang '+(col==='video_count'?'no. of videos':'amount paid'),'error');
+    if(!r.error) showNotif('Na-save, pero i-run muna ang SQL para ma-save ang '+(col==='video_count'?'no. of videos':col==='customer_type'?'customer type':'amount paid'),'error');
   }
   return r;
 }
@@ -6310,7 +6322,7 @@ function renderFinSalesTable(sales){
     return '<div class="table-row" style="grid-template-columns:0.4fr 0.9fr 1.6fr 0.9fr 0.6fr 1.25fr 1fr 1fr 32px 32px 32px;cursor:pointer" onclick="editSale(\''+o.id+'\')" title="Click to view / edit">'
       +'<div style="color:var(--text3);font-size:11px">'+(sales.length-i)+'</div>'
       +'<div class="row-date">'+fmtDate(o.order_date)+'</div>'
-      +'<div><div class="row-name">'+(o.client_name||'—')+'</div><div class="row-sub">'+subParts.join(' · ')+'</div></div>'
+      +'<div><div class="row-name">'+(o.client_name||'—')+(o.customer_type==='Repeat'?'<span class="fin-ctag rep">Repeat</span>':o.customer_type==='New'?'<span class="fin-ctag new">New</span>':'')+'</div><div class="row-sub">'+subParts.join(' · ')+'</div></div>'
       +'<div style="font-size:11px;color:var(--text2)">'+(o.order_package||'—')+'</div>'
       +'<div style="font-size:13px;font-weight:700;color:'+(finVideos(o)>1?'var(--yellow)':'var(--text2)')+'">'+finVideos(o)+'</div>'
       +'<div>'+amtCell+'</div>'
@@ -6361,6 +6373,7 @@ function finResetSaleForm(){
   var pk=document.getElementById('fin-sale-package'); if(pk&&pk.options.length) pk.value=[].some.call(pk.options,function(o){return o.value==='Pro';})?'Pro':pk.options[0].value;
   var src=document.getElementById('fin-sale-source'); if(src) src.value='VA Sale';
   var st=document.getElementById('fin-sale-paid'); if(st) st.value='Balance';
+  finSetCtype('New');
   var dt=document.getElementById('fin-sale-date'); if(dt) dt.value=projFmtDate(new Date());
   if(typeof finSalePayCalc==='function') finSalePayCalc();
 }
@@ -6508,6 +6521,8 @@ function finPopulateClientDatalist(){
 function finAutofillClient(){
   var name=document.getElementById('fin-sale-client')?.value;
   var match=_finClientLookup[name];
+  var editing=!!document.getElementById('fin-sale-edit-id')?.value;
+  if(!editing) finSetCtype(match?'Repeat':'New');
   if(!match) return;
   var c=document.getElementById('fin-sale-contact'); if(c&&!c.value) c.value=match.contact||'';
   var b=document.getElementById('fin-sale-business'); if(b&&!b.value) b.value=match.business||'';
@@ -6527,6 +6542,7 @@ async function submitSale(){
     order_package:document.getElementById('fin-sale-package')?.value||null,
     video_type:document.getElementById('fin-sale-videotype')?.value?.trim()||null,
     video_count:parseInt(document.getElementById('fin-sale-videos')?.value,10)||1,
+    customer_type:document.getElementById('fin-sale-ctype')?.value||'New',
     sales_amount:parseFloat(document.getElementById('fin-sale-amount')?.value)||0,
     va_name:document.getElementById('fin-sale-va')?.value?.trim()||null,
     sale_source:document.getElementById('fin-sale-source')?.value||'VA Sale',
@@ -6579,6 +6595,7 @@ function editSale(id){
   document.getElementById('fin-sale-package').value=sale.order_package||'Pro';
   document.getElementById('fin-sale-videotype').value=sale.video_type||'';
   document.getElementById('fin-sale-videos').value=sale.video_count||'';
+  finSetCtype(sale.customer_type==='Repeat'?'Repeat':'New');
   document.getElementById('fin-sale-amount').value=sale.sales_amount||0;
   document.getElementById('fin-sale-va').value=sale.va_name||'';
   document.getElementById('fin-sale-source').value=sale.sale_source||'VA Sale';
@@ -6749,6 +6766,7 @@ async function loadFinancePage(){
   var elE=document.getElementById('fin-stat-expenses'); if(elE)elE.textContent=finPHP(allExpenses);
   var elES=document.getElementById('fin-stat-exp-sub'); if(elES)elES.innerHTML='Ads <b>'+finPHP(totalAds)+'</b> + Others <b>'+finPHP(totalExpenses)+'</b>';
   finRenderPayments(sales);
+  finRenderRetention(sales);
   window._finCur={sales:totalSales,exp:allExpenses,net:net,orders:finOrdersCount(sales),ads:totalAds,msgs:totalMsgs,roas:allExpenses>0?totalSales/allExpenses:0};
   finSyncCompareBtn();
   if(finCompareOn()) finRenderMonthCompare();
