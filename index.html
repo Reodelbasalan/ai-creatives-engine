@@ -354,7 +354,7 @@ body{background:var(--bg);color:var(--text);font-family:'Inter',sans-serif;font-
 .fin-hy-t{width:100%;border-collapse:separate;border-spacing:0;font-variant-numeric:tabular-nums}
 .fin-hy-t th,.fin-hy-t td{padding:7px 12px;text-align:right;border-bottom:0.5px solid var(--border);min-width:150px;vertical-align:middle}
 .fin-hy-t th:first-child{position:sticky;left:0;z-index:1;background:var(--bg2);text-align:left;min-width:112px;font-size:12.5px;font-weight:600;color:var(--text2)}
-.fin-hy-t thead th{font-size:13px;font-weight:750;color:var(--text);padding:11px 12px}
+.fin-hy-t thead th{font-size:13px;font-weight:750;color:var(--text);padding:11px 23px 11px 12px}
 .fin-hy-t thead th:first-child{font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:var(--text3)}
 .fin-hy-t td small{display:block;min-height:14px;margin-top:2px;padding-right:11px;font-size:10px;line-height:14px;color:var(--text3)}
 .fin-hy-t .fin-hy-in{width:100%;max-width:210px;height:34px;padding:0 10px;text-align:right;border:0.5px solid var(--border2);border-radius:9px;background:rgba(255,255,255,.03);color:var(--text);font:inherit;font-size:13.5px;font-weight:650;outline:0;transition:border-color .15s,box-shadow .15s}
@@ -365,6 +365,23 @@ body{background:var(--bg);color:var(--text);font-family:'Inter',sans-serif;font-
 .fin-hy-t td.saving .fin-hy-in{opacity:.6}
 .fin-hy-v{display:block;padding-right:11px;font-size:13.5px;font-weight:650;color:var(--text)}
 .fin-hy-t td.auto .fin-hy-v{color:var(--green)}
+.fin-hy-t td.auto[data-f="e"] .fin-hy-in,.fin-hy-t td.auto[data-f="e"] .fin-hy-v{color:#f87171}
+.fin-hy-t td.pos .fin-hy-v{color:var(--green)}
+.fin-hy-t td.neg .fin-hy-v{color:#f87171}
+.fin-hy-t tr.day th,.fin-hy-t tr.day td{padding-top:4px;padding-bottom:4px}
+.fin-hy-t tr.day th{padding-left:26px;font-weight:500;font-size:12px;color:var(--text3)}
+.fin-hy-t tr.day .fin-hy-v{font-size:12.5px;font-weight:600}
+.fin-hy-t tr.day small{margin-top:0}
+.fin-hy-t td.fin-hy-none{padding:26px 12px;text-align:center;font-size:12px;color:var(--text3)}
+.fin-hy-tabs{display:flex;gap:6px;padding:10px 12px;border-bottom:0.5px solid var(--border)}
+.fin-hy-note{display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin-bottom:10px;padding:9px 12px;border-radius:10px;border:0.5px solid rgba(250,204,21,.2);background:rgba(250,204,21,.045);font-size:11.5px;line-height:1.45;color:var(--text2)}
+.fin-hy-note .tx{flex:1 1 220px}
+.fin-hy-note svg{flex:none}
+.fin-hy-note .ghost-btn{font-size:11px;padding:6px 12px}
+.hy-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:1.25rem}
+.hy-filter{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.hy-filter .proj-date-presets{flex-wrap:wrap}
+.hy-filter .ui-sel{width:168px}
 .fin-hy-t td.none .fin-hy-v{color:var(--text4)}
 .fin-hy-t td.best .fin-hy-in{border-color:rgba(250,204,21,.45);background:rgba(250,204,21,.06)}
 .fin-hy-t tfoot td{padding-right:23px;font-size:15px;font-weight:750;color:var(--text)}
@@ -377,13 +394,22 @@ body{background:var(--bg);color:var(--text);font-family:'Inter',sans-serif;font-
 .fin-hy-h{padding:12px 16px;border-bottom:0.5px solid var(--border);font-size:13px;font-weight:700;color:var(--text)}
 .fin-hy-yr{padding:12px 16px;border-bottom:0.5px solid var(--border)}
 .fin-hy-yr:last-child{border-bottom:0}
-.fin-hy-yr .t{display:flex;justify-content:space-between;align-items:baseline;gap:10px;font-size:13px;font-weight:650;color:var(--text2)}
+.fin-hy-yr.on{background:rgba(250,204,21,.035)}
+.fin-hy-yr .t{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:15px;font-weight:750;color:var(--text)}
 .fin-hy-yr .t small{font-size:10px;font-weight:500;color:var(--text3)}
-.fin-hy-yr .t b{font-size:17px;font-weight:750;color:var(--text);letter-spacing:-.3px}
-.fin-hy-bar{height:8px;margin-top:7px;border-radius:4px;background:rgba(255,255,255,.05);overflow:hidden}
+.fin-hy-yr .t button{border:0;background:none;padding:4px 0;font:inherit;font-size:11px;font-weight:600;color:var(--yellow);cursor:pointer}
+.fin-hy-yr .t button:hover{text-decoration:underline}
+.fin-hy-yr .ln{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin-top:9px;font-size:12px;color:var(--text2)}
+.fin-hy-yr .ln b{font-size:14px;font-weight:700;color:var(--text);font-variant-numeric:tabular-nums}
+.fin-hy-yr .ln.net{margin-top:11px;padding-top:9px;border-top:0.5px dashed var(--border2);font-weight:650;color:var(--text)}
+.fin-hy-yr .ln.net b{font-size:16px}
+.fin-hy-yr .ln b.fin-g{color:#4ade80}.fin-hy-yr .ln b.fin-r{color:#f87171}
+.fin-hy-miss{color:#fbbf24}
+.fin-hy-bar{height:7px;margin-top:5px;border-radius:4px;background:rgba(255,255,255,.05);overflow:hidden}
 .fin-hy-bar i{display:block;height:100%;border-radius:0 4px 4px 0;background:var(--green);transition:width .4s cubic-bezier(.2,.8,.2,1)}
 @media(max-width:1100px){.fin-hy{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:640px){.fin-hy-t th,.fin-hy-t td{min-width:132px;padding:7px 8px}.fin-hy-t th:first-child{min-width:92px;font-size:12px}}
+@media(max-width:640px){.fin-hy-t.per th,.fin-hy-t.per td{min-width:96px;padding:7px 5px}.fin-hy-t.per th:first-child{min-width:72px;padding-left:10px;font-size:11.5px}.fin-hy-t.per tr.day th{padding-left:16px}.fin-hy-t.per .fin-hy-in{padding:0 7px;font-size:12px}.fin-hy-t.per .fin-hy-v{padding-right:7px;font-size:12px}.fin-hy-t.per td small{padding-right:7px}.fin-hy-t.per thead th:not(:first-child),.fin-hy-t.per tfoot td{padding-right:12px;font-size:12px}}
 .fin-pay{padding:14px;border-radius:14px;background:rgba(74,222,128,.035);border:0.5px solid rgba(74,222,128,.18)}
 .fin-pay-h{display:flex;align-items:center;gap:7px;font-size:10px;font-weight:750;letter-spacing:.09em;text-transform:uppercase;color:var(--text2);margin-bottom:10px}
 .fin-pay-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
@@ -5124,14 +5150,25 @@ Model: Women, 25, white Pinay, professional..." style="min-height:280px;font-siz
 
       <!-- YEARLY DATA -->
       <div class="page" id="page-yearly-data">
-        <div class="section-label" style="margin:0 0 1rem"><span data-gi="chart-line" data-c="#2dd4bf" data-s="14"></span> Yearly Data</div>
-        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:1.25rem">
-          <div class="stat-card c-green"><div class="stat-label">Lifetime Sales</div><div class="stat-val" style="color:var(--green)" id="fin-lt-life">—</div><div class="fin-sub" id="fin-lt-life-sub"></div></div>
-          <div class="stat-card c-green"><div class="stat-label" id="fin-lt-year-lbl">This Year</div><div class="stat-val" style="color:var(--green)" id="fin-lt-year">—</div><div class="fin-sub" id="fin-lt-year-sub"></div></div>
-          <div class="stat-card c-yellow"><div class="stat-label">Average / Month</div><div class="stat-val" style="color:var(--yellow)" id="fin-lt-avg">—</div><div class="fin-sub" id="fin-lt-avg-sub"></div></div>
-          <div class="stat-card c-yellow"><div class="stat-label">Best Month</div><div class="stat-val" style="color:var(--yellow)" id="fin-lt-best">—</div><div class="fin-sub" id="fin-lt-best-sub"></div></div>
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:1rem;flex-wrap:wrap;gap:8px">
+          <div class="section-label" style="margin:0"><span data-gi="chart-line" data-c="#2dd4bf" data-s="14"></span> Yearly Data</div>
+          <div class="hy-filter">
+            <div class="proj-date-presets" id="hy-presets" role="group" aria-label="Petsa"></div>
+            <select class="dr-cal-select" id="hy-month" aria-label="Pumili ng buwan" onchange="finHistView(this.value||'all')"></select>
+            <button type="button" class="proj-range-btn" onclick="openDateRangeModal('yearly')"><span data-gi="calendar" data-c="#facc15" data-s="15"></span> <span id="hy-range-label">Lahat ng petsa</span></button>
+            <input type="hidden" id="hy-date-from"/>
+            <input type="hidden" id="hy-date-to"/>
+          </div>
         </div>
-        <div style="font-size:11px;color:var(--text3);margin-bottom:10px">Auto ang mga buwan na may orders sa Sales &amp; Expenses. I-type lang ang total sales ng mga buwan na wala pa, kusa itong nase-save.</div>
+        <div class="hy-cards">
+          <div class="stat-card c-green"><div class="stat-label" id="hy-s-lbl">Lifetime Sales</div><div class="stat-val" style="color:var(--green)" id="hy-s">—</div><div class="fin-sub" id="hy-s-sub"></div></div>
+          <div class="stat-card c-amber"><div class="stat-label" id="hy-e-lbl">Lifetime Expenses</div><div class="stat-val" style="color:#f87171" id="hy-e">—</div><div class="fin-sub" id="hy-e-sub"></div></div>
+          <div class="stat-card c-green"><div class="stat-label" id="hy-n-lbl">Lifetime Net Profit</div><div class="stat-val" style="color:var(--green)" id="hy-n">—</div><div class="fin-sub" id="hy-n-sub"></div></div>
+          <div class="stat-card c-yellow"><div class="stat-label" id="hy-a-lbl">Average Sales / Month</div><div class="stat-val" style="color:var(--yellow)" id="hy-a">—</div><div class="fin-sub" id="hy-a-sub"></div></div>
+          <div class="stat-card c-yellow"><div class="stat-label" id="hy-b-lbl">Best Month</div><div class="stat-val" style="color:var(--yellow)" id="hy-b">—</div><div class="fin-sub" id="hy-b-sub"></div></div>
+        </div>
+        <div id="hy-note"></div>
+        <div style="font-size:11px;color:var(--text3);margin-bottom:10px">Auto ang mga buwan na may record sa Sales &amp; Expenses. I-type lang ang total ng mga buwan na wala pa, kusa itong nase-save.</div>
         <div id="fin-hy-body"><div class="table-empty">Loading...</div></div>
       </div>
 

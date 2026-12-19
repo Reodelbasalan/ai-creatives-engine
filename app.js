@@ -1776,6 +1776,7 @@ var DR_TARGETS={
   outputs:{from:'outputs-date-from',to:'outputs-date-to',label:'outputs-range-label',customPill:'outputs-preset-custom',presetSelector:'#outputs-date-presets .proj-preset-pill',reload:function(){loadOutputsTable();}},
   dashboard:{from:'dash-date-from',to:'dash-date-to',label:'dash-range-label',customPill:'dash-preset-custom',presetSelector:'#dash-date-presets .proj-preset-pill',reload:function(){loadDashboard();}},
   finance:{from:'fin-date-from',to:'fin-date-to',label:'fin-range-label',customPill:'fin-preset-custom',presetSelector:'#fin-date-presets .proj-preset-pill',reload:function(){loadFinancePage();}},
+  yearly:{from:'hy-date-from',to:'hy-date-to',label:'hy-range-label',customPill:'hy-preset-custom',presetSelector:'#hy-presets .proj-preset-pill',reload:function(){finHistView('custom');}},
   'call-tracker':{from:'ct-date-from',to:'ct-date-to',label:'ct-range-label',customPill:'ct-preset-custom',presetSelector:'#ct-date-presets .proj-preset-pill',reload:function(){renderCallLogs();}},
   'sales-tracker':{from:'st-date-from',to:'st-date-to',label:'st-range-label',customPill:'st-preset-custom',presetSelector:'#st-date-presets .proj-preset-pill',reload:function(){renderSalesDashboard();}}
 };
@@ -6709,96 +6710,156 @@ async function deleteExpense(id){
 }
 
 // ═══════════════════════════════════════
-// YEARLY DATA PAGE — lifetime · monthly & yearly sales
-// Auto   = kinukuha sa sales_orders (per buwan)
-// Manual = tina-type ni admin para sa mga buwan na wala sa system
-//          app_settings key "monthly_sales_history" → {"months":{"2025-03":120000},"start":2024}
-// Kapag may manual ang isang buwan, iyon ang bilang (hindi dinadagdag sa orders, para walang doble).
+// YEARLY DATA PAGE — sales · expenses · net profit, kada buwan / taon / petsa
+// Auto   = galing sa system: sales_orders | business_expenses + ads_spend_log
+// Manual = tina-type ni admin para sa mga buwan na wala sa system (app_settings, hiwalay na key):
+//          monthly_sales_history    → {"months":{"2025-03":120000},"start":2024}
+//          monthly_expenses_history → {"months":{"2025-03":80000}}
+// Kapag may manual ang isang buwan, iyon ang bilang (hindi dinadagdag sa auto, para walang doble).
 // Ang current month ay laging auto.
+// Net profit = mga buwan na may expenses lang, para hindi lumobo ang net kapag kulang pa ang data.
 // ═══════════════════════════════════════
-var FIN_HIST_KEY='monthly_sales_history';
-var finHist={orders:{},saved:{months:{},start:0},pend:{},ready:false,p:null,q:Promise.resolve(),sig:''};
+var FIN_HF={
+  s:{key:'monthly_sales_history',name:'Sales',rec:'order'},
+  e:{key:'monthly_expenses_history',name:'Expenses',rec:'record'},
+  n:{name:'Net Profit'}
+};
+var finHist={rec:{s:{},e:{}},day:{s:{},e:{}},saved:{s:{months:{},start:0},e:{months:{},start:0}},pend:{},ready:false,p:null,q:Promise.resolve(),sig:'',busy:false,
+  view:{kind:'all',from:'',to:''},metric:'s'};
 
 function finHistCanEdit(){ return currentUserRole==='admin'; }
-function finHistName(k){ return FIN_MON[+k.slice(5)-1]+' '+k.slice(0,4); }
+function finHistName(k){ return FIN_MON[+k.slice(5,7)-1]+' '+(k.length>7?+k.slice(8)+', ':'')+k.slice(0,4); }
+function finHistRound(v){ return Math.round(v*100)/100; }
+function finHistMoney(v){ return (v<0?'−':'')+finPHP(Math.abs(v)); }
 function finHistParse(s){
   var t=String(s==null?'':s).replace(/[₱,\s]/g,'').toLowerCase(); if(t==='') return null;
   var m=/^(\d+(?:\.\d+)?|\.\d+)(k|m)?$/.exec(t); if(!m) return NaN;
-  return Math.round(parseFloat(m[1])*(m[2]==='k'?1e3:m[2]==='m'?1e6:1)*100)/100;
+  return finHistRound(parseFloat(m[1])*(m[2]==='k'?1e3:m[2]==='m'?1e6:1));
 }
-// Isa-isa lang ang basa/sulat para hindi magkapatungan kapag mabilis mag-type
+
+// ---- Basa / sulat ----
+// Isa-isa lang para hindi magkapatungan kapag mabilis mag-type
 function finHistQueue(fn){ var p=finHist.q.then(fn); finHist.q=p.catch(function(){}); return p; }
-async function finHistRead(){
-  var{data,error}=await sb.from('app_settings').select('value').eq('key',FIN_HIST_KEY).maybeSingle();
+async function finHistRead(f){
+  var{data,error}=await sb.from('app_settings').select('value').eq('key',FIN_HF[f].key).maybeSingle();
   if(error) throw new Error(error.message);
   if(!data||!data.value) return {months:{},start:0};
   var j=typeof data.value==='string'?JSON.parse(data.value):data.value;
   return {months:Object.assign({},j.months),start:+j.start||0};
 }
 // Laging basahin muna ang latest bago sumulat — yung binago lang ang papalitan
-function finHistWrite(apply){
+function finHistWrite(f,apply){
   return finHistQueue(async function(){
-    var d=await finHistRead();
-    if(!Object.keys(d.months).length && Object.keys(finHist.saved.months).length) throw new Error('hindi mabasa ang dating history, i-refresh muna ang page');
+    var d=await finHistRead(f);
+    if(!Object.keys(d.months).length && Object.keys(finHist.saved[f].months).length) throw new Error('hindi mabasa ang dating history, i-refresh muna ang page');
     apply(d);
-    var{error}=await sb.from('app_settings').upsert({key:FIN_HIST_KEY,value:JSON.stringify(d),updated_by:currentUser?.id,updated_at:new Date().toISOString()},{onConflict:'key'});
+    var{error}=await sb.from('app_settings').upsert({key:FIN_HF[f].key,value:JSON.stringify(d),updated_by:currentUser?.id,updated_at:new Date().toISOString()},{onConflict:'key'});
     if(error) throw new Error(error.message);
-    finHist.saved=d;
+    finHist.saved[f]=d;
   });
 }
-async function finHistFetchOrders(){
+async function finHistRows(table,dcol,acol){
   var rows=[], total=null;
   while(total===null||rows.length<total){   // per page — may limit ang Supabase kada request
-    var r=await sb.from('sales_orders').select('order_date,sales_amount',{count:'exact'}).order('order_date').order('id').range(rows.length,rows.length+999);
+    var r=await sb.from(table).select(dcol+','+acol,{count:'exact'}).order(dcol).order('id').range(rows.length,rows.length+999);
     if(r.error) throw new Error(r.error.message);
     if(!r.data||!r.data.length) break;
     rows=rows.concat(r.data); total=r.count==null?rows.length:r.count;
   }
-  var by={};
-  rows.forEach(function(o){ var k=(o.order_date||'').slice(0,7); if(!k) return; by[k]=by[k]||{total:0,count:0}; by[k].total+=Number(o.sales_amount)||0; by[k].count++; });
-  return by;
+  return rows.map(function(x){ return [String(x[dcol]||'').slice(0,10),Number(x[acol])||0]; }).filter(function(x){ return x[0]; });
+}
+function finHistIndex(f,rows){
+  var D={}, M={}, add=function(o,k,v){ o[k]=o[k]||{total:0,count:0}; o[k].total=finHistRound(o[k].total+v); o[k].count++; };
+  rows.forEach(function(r){ add(D,r[0],r[1]); add(M,r[0].slice(0,7),r[1]); });
+  finHist.day[f]=D; finHist.rec[f]=M;
 }
 async function finHistLoad(){
   try{
-    await Promise.all([
-      finHistFetchOrders().then(function(by){ finHist.orders=by; }),
-      finHistQueue(async function(){ finHist.saved=await finHistRead(); })
+    var R=await Promise.all([
+      finHistRows('sales_orders','order_date','sales_amount'),
+      finHistRows('business_expenses','expense_date','amount'),
+      finHistRows('ads_spend_log','spend_date','total_ads_spent'),
+      finHistQueue(async function(){ var r=await Promise.all([finHistRead('s'),finHistRead('e')]); finHist.saved={s:r[0],e:r[1]}; })
     ]);
+    finHistIndex('s',R[0]); finHistIndex('e',R[1].concat(R[2]));
     finHist.ready=true;
   }catch(e){
-    if(!finHist.ready){ var b=document.getElementById('fin-hy-body'); if(b) b.innerHTML='<div class="table-empty"><div class="table-empty-icon">'+gIcon('triangle-alert','#f59e0b',30)+'</div>Hindi ma-load ang monthly sales: '+ctEsc(e.message||e)+'</div>'; }
-    else showNotif('Hindi na-refresh ang monthly sales: '+(e.message||e),'error');
+    if(!finHist.ready){ var b=document.getElementById('fin-hy-body'); if(b) b.innerHTML='<div class="table-empty"><div class="table-empty-icon">'+gIcon('triangle-alert','#f59e0b',30)+'</div>Hindi ma-load ang yearly data: '+ctEsc(e.message||e)+'</div>'; }
+    else showNotif('Hindi na-refresh ang yearly data: '+(e.message||e),'error');
     return finHist.ready;
   }
   finHistPaint();
   return true;
 }
-function finHistManual(){
-  var m=Object.assign({},finHist.saved.months);
-  Object.keys(finHist.pend).forEach(function(k){ var v=finHist.pend[k].v; if(v===null) delete m[k]; else m[k]=v; });
-  return m;
+
+// ---- Kuwenta ----
+function finHistCur(){ return projFmtDate(new Date()).slice(0,7); }
+function finHistCell(f,k){
+  var r=finHist.rec[f][k]||null, p=finHist.pend[f+k], man=p?p.v:finHist.saved[f].months[k], has=k<finHistCur()&&man!=null;
+  return {v:has?Number(man)||0:(r?r.total:null),src:has?'manual':(r?'auto':''),rec:r};
+}
+function finHistRow(k,s,e){ return {k:k,s:s,e:e,n:{v:e.v===null?null:finHistRound((s.v||0)-e.v),src:'net'}}; }
+function finHistAcc(){ var o=function(){ return {t:0,c:0,dt:0,dc:0}; }; return {s:o(),e:o(),n:o(),ns:0,miss:[],best:null,bestV:0}; }
+function finHistAdd(A,r,done){
+  ['s','e','n'].forEach(function(f){ var v=r[f].v; if(v===null) return; A[f].t+=v; A[f].c++; if(done){ A[f].dt+=v; A[f].dc++; } });   // average = tapos na buwan lang
+  if(r.n.v!==null) A.ns+=r.s.v||0; else if(r.s.v!==null) A.miss.push(r.k);
+  if(r.s.v>A.bestV){ A.bestV=r.s.v; A.best=r.k; }
 }
 function finHistSummary(){
-  var now=new Date(), cur=projFmtDate(now).slice(0,7), cy=now.getFullYear(), man=finHistManual();
-  var first=cy-1; if(finHist.saved.start) first=Math.min(first,finHist.saved.start);
-  Object.keys(finHist.orders).concat(Object.keys(man)).forEach(function(k){ first=Math.min(first,+k.slice(0,4)||first); });
-  var S={cur:cur,cy:cy,years:[],cells:{},byMonth:{},life:0,filled:0,doneSum:0,doneN:0,best:null,from:'',to:''};
+  var now=new Date(), cur=finHistCur(), cy=now.getFullYear(), first=cy-1, st=finHist.saved.s.start; if(st) first=Math.min(first,st);
+  [finHist.rec.s,finHist.rec.e,finHist.saved.s.months,finHist.saved.e.months].forEach(function(o){ Object.keys(o).forEach(function(k){ first=Math.min(first,+k.slice(0,4)||first); }); });
+  Object.keys(finHist.pend).forEach(function(k){ if(finHist.pend[k].v!==null) first=Math.min(first,+k.slice(1,5)); });
+  var S={cur:cur,cy:cy,today:projFmtDate(now),years:[],cells:{},byMonth:{}};
   for(var y=first;y<=cy;y++){
-    var Y={y:y,total:0,filled:0,doneSum:0,doneN:0,slots:y<cy?12:+cur.slice(5),cmpA:0,cmpB:0,cmpN:0};
+    var Y=Object.assign(finHistAcc(),{y:y,slots:y<cy?12:+cur.slice(5),cmpA:0,cmpB:0,cmpN:0});
     for(var m=1;m<=12;m++){
-      var k=y+'-'+String(m).padStart(2,'0'), o=finHist.orders[k]||null, hasMan=k<cur&&man[k]!=null;
-      var c={v:hasMan?Number(man[k])||0:(o?o.total:null),src:hasMan?'manual':(o?'auto':''),orders:o};
-      S.cells[k]=c; if(c.v===null) continue;
-      S.byMonth[k]=c.v; S.life+=c.v; S.filled++; Y.total+=c.v; Y.filled++;
-      if(!S.from) S.from=k; S.to=k;
-      if(k<cur){ Y.doneSum+=c.v; Y.doneN++; S.doneSum+=c.v; S.doneN++; }   // average = tapos na buwan lang
-      if(c.v>0&&(!S.best||c.v>S.byMonth[S.best])) S.best=k;
-      // vs last year: parehong buwan lang na parehong may data
-      var pk=(y-1)+k.slice(4); if(k<cur&&S.byMonth[pk]!=null){ Y.cmpA+=S.byMonth[pk]; Y.cmpB+=c.v; Y.cmpN++; }
+      var k=y+'-'+String(m).padStart(2,'0'), r=finHistRow(k,finHistCell('s',k),finHistCell('e',k));
+      S.cells[k]=r; finHistAdd(Y,r,k<cur);
+      if(r.s.v===null) continue;
+      S.byMonth[k]=r.s.v;
+      var pk=(y-1)+k.slice(4);   // vs last year: parehong buwan lang na parehong may data
+      if(k<cur&&S.byMonth[pk]!=null){ Y.cmpA+=S.byMonth[pk]; Y.cmpB+=r.s.v; Y.cmpN++; }
     }
     S.years.push(Y);
   }
   return S;
+}
+// Bahagi lang ng buwan → mga naka-record per araw lang ang mabibilang
+function finHistPart(f,c,a,z){
+  var t=0, n=0; Object.keys(finHist.day[f]).forEach(function(d){ if(d>=a&&d<=z){ t+=finHist.day[f][d].total; n+=finHist.day[f][d].count; } });
+  return {v:c.rec?finHistRound(t):null,src:c.rec?'auto':'',rec:{total:finHistRound(t),count:n}};
+}
+function finHistDays(a,z){ return Math.round((new Date(z+'T00:00:00')-new Date(a+'T00:00:00'))/864e5)+1; }
+function finHistPeriod(S){
+  var V=finHist.view, P=finHistAcc(); P.rows=[]; P.part=[]; P.all=!V.from;
+  if(P.all){ Object.keys(S.cells).forEach(function(k){ finHistAdd(P,S.cells[k],k<S.cur); }); return P; }
+  P.short=finHistDays(V.from,V.to)<=62;
+  var ds=finHist.day.s, de=finHist.day.e, last=V.to.slice(0,7);
+  for(var y=+V.from.slice(0,4), m=+V.from.slice(5,7), k; (k=y+'-'+String(m).padStart(2,'0'))<=last; m===12?(y++,m=1):m++){
+    var R=finMonthRange(k), full=V.from<=R.from&&(V.to>=R.to||(k===S.cur&&V.to>=S.today));
+    var s=finHistCell('s',k), e=finHistCell('e',k), a=V.from>R.from?V.from:R.from, z=V.to<R.to?V.to:R.to, r;
+    if(full) r=finHistRow(k,s,e);
+    else {
+      r=finHistRow(k,finHistPart('s',s,a,z),finHistPart('e',e,a,z));
+      if(s.src==='manual'||e.src==='manual') P.part.push(k);
+    }
+    if(k>S.cur&&r.s.v===null&&r.e.v===null) continue;
+    r.full=full; r.a=a; r.z=z; r.days=[];
+    if(P.short&&V.from!==V.to){
+      var all={}; Object.keys(ds).concat(Object.keys(de)).forEach(function(d){ if(d>=a&&d<=z) all[d]=1; });
+      r.days=Object.keys(all).sort().map(function(d){
+        var sv=ds[d]?ds[d].total:null, ev=de[d]?de[d].total:null;
+        return {k:d,s:{v:sv,src:'auto',rec:ds[d]},e:{v:ev,src:'auto',rec:de[d]},n:{v:e.rec?finHistRound((sv||0)-(ev||0)):null,src:'net'}};
+      });
+    }
+    P.rows.push(r); finHistAdd(P,r,full&&k<S.cur);
+  }
+  if(P.short){   // maikling range → best day at average kada araw
+    P.best=null; P.bestV=0;
+    Object.keys(ds).forEach(function(d){ if(d>=V.from&&d<=V.to&&ds[d].total>P.bestV){ P.best=d; P.bestV=ds[d].total; } });
+    P.gone=Math.max(1,finHistDays(V.from,V.to<S.today?V.to:S.today));
+  }
+  return P;
 }
 function finSetBest(byMonth){
   var bestM=Object.keys(byMonth).sort(function(a,b){ return byMonth[b]-byMonth[a]; })[0], best=document.getElementById('fin-best-sub');
@@ -6810,98 +6871,191 @@ function finHistGrowth(Y){
   var p=Math.round((Y.cmpB-Y.cmpA)/Y.cmpA*100);
   return '<b class="'+(p>=0?'fin-g':'fin-r')+'">'+(p>=0?'↑ +':'↓ ')+p+'%</b> vs '+(Y.y-1)+' (parehong '+Y.cmpN+' buwan)';
 }
-function finHistBuild(S,edit){
-  var body=document.getElementById('fin-hy-body'); if(!body) return;
-  var ys=S.years, first=ys[0], canDrop=edit&&first.y<S.cy-1;
-  var h='<div class="fin-hy"><div class="data-table fin-hy-box"><div class="fin-hy-scroll"><table class="fin-hy-t"><thead><tr><th>Buwan</th>'
-    +ys.map(function(Y,i){ return '<th>'+Y.y+(i===0&&canDrop?' <button type="button" class="fin-hy-x" onclick="finHistStart('+(Y.y+1)+')" title="Tanggalin ang '+Y.y+'" aria-label="Tanggalin ang '+Y.y+'">×</button>':'')+'</th>'; }).join('')+'</tr></thead><tbody>';
-  for(var m=1;m<=12;m++){
-    var mm=String(m).padStart(2,'0');
-    h+='<tr><th>'+FIN_MONTH_FULL[m-1]+'</th>'+ys.map(function(Y){
-      var k=Y.y+'-'+mm;
-      return '<td data-k="'+k+'">'+(edit&&k<S.cur?'<input class="fin-hy-in" inputmode="decimal" autocomplete="off" placeholder="Ilagay" aria-label="Sales ng '+finHistName(k)+'">':'<span class="fin-hy-v"></span>')+'<small></small></td>';
-    }).join('')+'</tr>';
+function finHistMargin(n,s){ return s>0?String(Math.round(n/s*100)).replace('-','−')+'%':''; }
+
+// ---- Filter ----
+function finHistView(kind){
+  var f=document.getElementById('hy-date-from'), t=document.getElementById('hy-date-to'), r;
+  if(kind==='custom') r={from:f.value,to:t.value};
+  else if(/^y\d{4}$/.test(kind)) r={from:kind.slice(1)+'-01-01',to:kind.slice(1)+'-12-31'};
+  else if(/^\d{4}-\d{2}$/.test(kind)) r=finMonthRange(kind);
+  else if(kind==='all') r={from:'',to:''};
+  else r=computeDatePresetRange(kind);
+  f.value=r.from; t.value=r.to;
+  finHist.view={kind:kind,from:r.from,to:r.to};
+  finHistPaint();
+}
+function finHistMetric(f){ finHist.metric=f; finHistPaint(); }
+// Diretso sa unang buwan na wala pang expenses
+function finHistFill(){
+  var find=function(){ var P=finHistPeriod(finHistSummary()); return P.miss.map(function(k){ return document.querySelector('#fin-hy-body td[data-k="'+k+'"][data-f="e"] input'); }).filter(Boolean)[0]; };
+  var i=find(); if(!i){ finHist.metric='e'; finHistView('all'); i=find(); }
+  if(i){ i.scrollIntoView({behavior:'smooth',block:'center'}); i.focus({preventScroll:true}); }
+}
+function finHistPaintFilter(S){
+  var box=document.getElementById('hy-presets'), sel=document.getElementById('hy-month'), V=finHist.view; if(!box||!sel) return;
+  var ks=[['all','General']].concat(S.years.map(function(Y){ return ['y'+Y.y,Y.y]; }).reverse(),[['month','This Month'],['lastmonth','Last Month'],['today','Today']]), sig=ks.join()+S.cur;
+  if(box.dataset.sig!==sig){
+    box.dataset.sig=sig;
+    box.innerHTML=ks.map(function(x){ return '<button type="button" class="proj-preset-pill" data-v="'+x[0]+'" onclick="finHistView(\''+x[0]+'\')">'+x[1]+'</button>'; }).join('')
+      +'<button type="button" class="proj-preset-pill" id="hy-preset-custom" data-v="custom" onclick="openDateRangeModal(\'yearly\')">Custom</button>';
+    sel.innerHTML='<option value="">Pumili ng buwan</option>'+Object.keys(S.cells).filter(function(k){ return k<=S.cur; }).reverse().map(function(k){ return '<option value="'+k+'">'+FIN_MONTH_FULL[+k.slice(5)-1]+' '+k.slice(0,4)+'</option>'; }).join('');
   }
-  h+='</tbody><tfoot><tr><th>Total</th>'+ys.map(function(Y){ return '<td data-yt="'+Y.y+'"></td>'; }).join('')+'</tr>'
-    +'<tr class="avg"><th>Average / month</th>'+ys.map(function(Y){ return '<td data-ya="'+Y.y+'"></td>'; }).join('')+'</tr></tfoot></table></div>'
-    +(edit?'<div class="fin-hy-foot"><button type="button" class="ghost-btn" onclick="finHistStart('+(first.y-1)+')">+ Add '+(first.y-1)+'</button><span>Enter = susunod na buwan · pwede ang 150k · burahin para bumalik sa auto</span></div>':'')
-    +'</div><div class="data-table fin-hy-yrs"><div class="fin-hy-h">Yearly sales</div><div id="fin-hy-years"></div></div></div>';
-  body.innerHTML=h;
+  box.querySelectorAll('[data-v]').forEach(function(b){ var on=b.dataset.v===V.kind; b.classList.toggle('active',on); b.setAttribute('aria-pressed',on); });
+  sel.value=/^\d{4}-\d{2}$/.test(V.kind)?V.kind:''; if(sel._ui) sel._ui.sync();
+  updateRangeLabel('hy-date-from','hy-date-to','hy-range-label');
+  if(!V.from) document.getElementById('hy-range-label').textContent='Lahat ng petsa';
+}
+
+// ---- Cards ----
+function finHistCards(S,P){
+  var V=finHist.view, set=function(id,v){ var e=document.getElementById(id); if(e) e.innerHTML=v; };
+  var val=function(id,v,color){ var e=document.getElementById(id); if(!e) return; e.textContent=v===null?'—':finHistMoney(Math.round(v)); if(color) e.style.color=color; };
+  var Y=S.years.filter(function(y){ return V.kind==='y'+y.y; })[0], pre=P.all?'Lifetime':Y?String(Y.y):'Total', ks=Object.keys(S.byMonth).sort();
+  var recs=function(f){ var n=P.rows.reduce(function(t,r){ return t+(r[f].src==='auto'&&r[f].rec?r[f].rec.count:0); },0); return n?'<b>'+n+'</b> '+FIN_HF[f].rec+(n===1?'':'s'):P[f].t?'Monthly total':'Walang record'; };
+  set('hy-s-lbl',pre+' Sales'); val('hy-s',P.s.c?P.s.t:null);
+  set('hy-s-sub',!P.s.c?'Wala pang sales data':P.all?finHistName(ks[0])+(ks.length>1?' – '+finHistName(ks[ks.length-1]):'')+' · <b>'+P.s.c+'</b> buwan may data'
+    :Y?finHistGrowth(Y)||'<b>'+Y.s.c+'</b> sa '+Y.slots+' buwan may data':P.short?recs('s'):'<b>'+P.s.c+'</b> buwan may data');
+  set('hy-e-lbl',pre+' Expenses'); val('hy-e',P.e.c?P.e.t:null);
+  set('hy-e-sub',!P.e.c?'Wala pang naka-encode':P.short?recs('e'):'<b>'+P.e.c+'</b> buwan may expenses');
+  var mg=finHistMargin(P.n.t,P.ns);
+  set('hy-n-lbl',pre+' Net Profit'); val('hy-n',P.n.c?P.n.t:null,P.n.c&&P.n.t<0?'#f87171':'var(--green)');
+  set('hy-n-sub',!P.n.c?'Kailangan muna ng expenses':[mg?'<b>'+mg+'</b> ng sales':'',P.miss.length?'base sa <b>'+P.n.c+'</b> buwan na may expenses':''].filter(Boolean).join(' · '));
+  if(P.short){
+    set('hy-a-lbl','Average Sales / Day'); val('hy-a',P.s.c?P.s.t/P.gone:null); set('hy-a-sub',P.s.c?'Base sa <b>'+P.gone+'</b> araw':'');
+  } else {
+    set('hy-a-lbl','Average Sales / Month'); val('hy-a',P.s.dc?P.s.dt/P.s.dc:null);
+    set('hy-a-sub',P.s.dc?'Base sa <b>'+P.s.dc+'</b> tapos na buwan'+(P.n.dc?'<br>Net: <b>'+finHistMoney(Math.round(P.n.dt/P.n.dc))+'</b>/month':''):'Wala pang tapos na buwan');
+  }
+  set('hy-b-lbl',P.short?'Best Day':'Best Month'); val('hy-b',P.best?P.bestV:null); set('hy-b-sub',P.best?finHistName(P.best):'');
+  // Paalala: ano ang hindi kasama sa bilang
+  var names=function(a){ return a.length>3?a.length+' buwan':a.map(finHistName).join(', '); }, h='';
+  if(P.part.length) h+='<div class="fin-hy-note">'+gIcon('calendar-days','#facc15',14)+'<span class="tx">Monthly total lang ang naka-encode sa <b>'+names(P.part)+'</b>, kaya hindi ito mahahati per araw. Mga naka-record sa system lang ang bilang dito. Piliin ang buong buwan para makita ang total.</span></div>';
+  if(P.miss.length) h+='<div class="fin-hy-note">'+gIcon('receipt','#facc15',14)+'<span class="tx">Wala pang expenses ang <b>'+names(P.miss)+'</b>, kaya hindi pa kasama sa net profit.</span>'+(finHistCanEdit()&&P.miss.some(function(k){ return k<S.cur; })?'<button type="button" class="ghost-btn" onclick="finHistFill()">Ilagay ang expenses</button>':'')+'</div>';
+  set('hy-note',h);
+}
+
+// ---- Table ----
+// General = buwan × taon, isang metric. May filter = Sales | Expenses | Net Profit kada buwan (+ per araw kung maikli ang range).
+function finHistTable(S,P,edit){
+  var T={rows:[]}, F=['s','e','n'], cell=function(r,f,ok){ return {k:r.k,f:f,c:r[f],r:r,inp:edit&&ok&&f!=='n'&&r.k<S.cur}; };
+  if(P.all){
+    var f=finHist.metric; T.head=S.years.map(function(Y){ return Y.y; }); T.sum=S.years.map(function(Y){ return Y[f]; });
+    FIN_MONTH_FULL.forEach(function(name,i){ T.rows.push({label:name,cells:S.years.map(function(Y){ return cell(S.cells[Y.y+'-'+String(i+1).padStart(2,'0')],f,true); })}); });
+    return T;
+  }
+  var V=finHist.view, noYr=V.from.slice(0,4)===V.to.slice(0,4)&&!P.short;
+  T.head=F.map(function(f){ return FIN_HF[f].name; }); T.sum=F.map(function(f){ return P[f]; });
+  P.rows.forEach(function(r){
+    var i=+r.k.slice(5)-1, yr=r.k.slice(0,4);
+    T.rows.push({label:r.full?FIN_MONTH_FULL[i]+(noYr?'':' '+yr):r.a===r.z?finHistName(r.a):FIN_MON[i]+' '+(+r.a.slice(8))+'–'+(+r.z.slice(8))+(noYr?'':', '+yr),cells:F.map(function(f){ return cell(r,f,r.full); })});
+    r.days.forEach(function(d){ T.rows.push({day:true,label:FIN_MON[i]+' '+(+d.k.slice(8)),cells:F.map(function(f){ return cell(d,f,false); })}); });
+  });
+  return T;
+}
+function finHistBuild(S,P,T,edit){
+  var first=S.years[0].y, drop=edit&&P.all&&first<S.cy-1, body=document.getElementById('fin-hy-body');
+  var foot=edit&&(P.all||T.rows.some(function(r){ return r.cells.some(function(x){ return x.inp; }); }));
+  var h='<div class="fin-hy"><div class="data-table fin-hy-box">'
+    +(P.all?'<div class="fin-hy-tabs" role="group" aria-label="Ipakita sa table">'+['s','e','n'].map(function(f){ return '<button type="button" class="proj-preset-pill" data-m="'+f+'" onclick="finHistMetric(\''+f+'\')">'+FIN_HF[f].name+'</button>'; }).join('')+'</div>':'')
+    +'<div class="fin-hy-scroll"><table class="fin-hy-t'+(P.all?'':' per')+'"><thead><tr><th>'+(P.short?'Petsa':'Buwan')+'</th>'
+    +T.head.map(function(x,i){ return '<th>'+x+(i===0&&drop?' <button type="button" class="fin-hy-x" onclick="finHistStart('+(first+1)+')" title="Tanggalin ang '+x+'" aria-label="Tanggalin ang '+x+'">×</button>':'')+'</th>'; }).join('')+'</tr></thead><tbody>';
+  T.rows.forEach(function(r){
+    h+='<tr'+(r.day?' class="day"':'')+'><th>'+r.label+'</th>'+r.cells.map(function(x){
+      return '<td data-k="'+x.k+'" data-f="'+x.f+'">'+(x.inp?'<input class="fin-hy-in" inputmode="decimal" autocomplete="off" placeholder="Ilagay" aria-label="'+FIN_HF[x.f].name+' ng '+finHistName(x.k)+'">':'<span class="fin-hy-v"></span>')+'<small></small></td>';
+    }).join('')+'</tr>';
+  });
+  if(!T.rows.length) h+='<tr><td colspan="4" class="fin-hy-none">Walang data sa petsang ito.</td></tr>';
+  var blank=T.sum.map(function(){ return '<td></td>'; }).join('');
+  h+='</tbody><tfoot><tr class="tot"><th>Total</th>'+blank+'</tr>'+(P.short?'':'<tr class="avg"><th>Average / month</th>'+blank+'</tr>')+'</tfoot></table></div>'
+    +(foot?'<div class="fin-hy-foot">'+(P.all?'<button type="button" class="ghost-btn" onclick="finHistStart('+(first-1)+')">+ Add '+(first-1)+'</button>':'')+'<span>Enter = susunod na buwan · pwede ang 150k · burahin para bumalik sa auto</span></div>':'')
+    +'</div><div class="data-table fin-hy-yrs"><div class="fin-hy-h">Kada taon</div><div id="fin-hy-years"></div></div></div>';
+  // Panatilihin ang cursor at ang tina-type kapag nagbago ang table
+  var a=document.activeElement, td=a&&a.classList.contains('fin-hy-in')?a.closest('td'):null, typed=td&&a.value;
+  finHist.busy=true; body.innerHTML=h; finHist.busy=false;
+  if(td){ var n=body.querySelector('td[data-k="'+td.dataset.k+'"][data-f="'+td.dataset.f+'"] input'); if(n){ n.focus(); n.value=typed; } }
+}
+function finHistSmall(S,x){
+  var c=x.c, f=x.f, n=c.rec?c.rec.count+' '+FIN_HF[f].rec+(c.rec.count===1?'':'s'):'', mg;
+  if(finHist.pend[f+x.k]) return 'Sine-save…';
+  if(f==='n'){ if(c.v===null) return x.r.s.v!==null&&x.k.length===7?'Wala pang expenses':''; mg=finHistMargin(c.v,x.r.s.v||0); return mg?mg+' ng sales':''; }
+  if(x.k.length>7) return c.v===null?'':n;
+  if(x.k===S.cur&&x.r.full!==false) return 'Ngayong buwan'+(n?' · '+n:'');
+  if(c.src==='manual') return 'Manual'+(c.rec?' · sa system: '+finPHP(c.rec.total):'');
+  return c.src==='auto'?(c.rec.count?'Auto · '+n:'Walang record'):'';
 }
 function finHistPaint(){
   if(!finHist.ready) return;
-  var S=finHistSummary(), edit=finHistCanEdit(), body=document.getElementById('fin-hy-body');
-  var set=function(id,v){ var e=document.getElementById(id); if(e) e.innerHTML=v; };
-  var avg=S.doneN?S.doneSum/S.doneN:0, Y=S.years[S.years.length-1];
-  set('fin-lt-life',finPHP(Math.round(S.life)));
-  set('fin-lt-life-sub',S.filled?finHistName(S.from)+(S.to!==S.from?' – '+finHistName(S.to):'')+' · <b>'+S.filled+'</b> buwan may data':'Wala pang sales data');
-  set('fin-lt-year-lbl',Y.y+' Sales'); set('fin-lt-year',finPHP(Math.round(Y.total)));
-  set('fin-lt-year-sub',finHistGrowth(Y)||'<b>'+Y.filled+'</b> sa '+Y.slots+' buwan may data');
-  set('fin-lt-avg',S.doneN?finPHP(Math.round(avg)):'—');
-  set('fin-lt-avg-sub',S.doneN?'Base sa <b>'+S.doneN+'</b> tapos na buwan':'Wala pang tapos na buwan');
-  set('fin-lt-best',S.best?finPHP(S.byMonth[S.best]):'—'); set('fin-lt-best-sub',S.best?finHistName(S.best):'');
+  var S=finHistSummary(), P=finHistPeriod(S), edit=finHistCanEdit(), body=document.getElementById('fin-hy-body');
   var bv=finSetBest(S.byMonth); if(window._finCmp) window._finCmp.best=bv;
   if(!body) return;
-  var sig=S.years.map(function(y){ return y.y; }).join()+'|'+edit+'|'+S.cur;
-  if(sig!==finHist.sig||!body.querySelector('.fin-hy')){
-    var a=document.activeElement, fk=a&&a.classList.contains('fin-hy-in')?a.closest('td').dataset.k:'';
-    finHistBuild(S,edit); finHist.sig=sig;
-    if(fk){ var ni=body.querySelector('td[data-k="'+fk+'"] input'); if(ni) ni.focus(); }
-  }
-  var x=body.querySelector('.fin-hy-x'); if(x) x.style.display=S.years[0].filled?'none':'';   // itago lang, huwag i-rebuild (nawawala ang cursor)
-  body.querySelectorAll('td[data-k]').forEach(function(td){
-    var k=td.dataset.k, c=S.cells[k], inp=td.querySelector('input'), txt=c.v===null?'':finPHP(c.v);
+  finHistPaintFilter(S); finHistCards(S,P);
+  var T=finHistTable(S,P,edit);
+  var sig=[edit,S.cur,P.all,P.short,T.head].join('|')+T.rows.map(function(r){ return r.label+r.cells.map(function(x){ return x.k+x.f+(x.inp?1:0); }); }).join();
+  if(sig!==finHist.sig||!body.querySelector('.fin-hy')){ finHistBuild(S,P,T,edit); finHist.sig=sig; }
+  body.querySelectorAll('[data-m]').forEach(function(b){ var on=b.dataset.m===finHist.metric; b.classList.toggle('active',on); b.setAttribute('aria-pressed',on); });
+  var x=body.querySelector('.fin-hy-x'); if(x) x.style.display=S.years[0].s.c||S.years[0].e.c?'none':'';   // itago lang, huwag i-rebuild (nawawala ang cursor)
+  var tds=body.querySelectorAll('td[data-k]'), i=0;
+  T.rows.forEach(function(r){ r.cells.forEach(function(x){
+    var td=tds[i++], v=x.c.v, inp=td.querySelector('input'), txt=v===null?'':finHistMoney(v);
     if(inp){ if(inp!==document.activeElement) inp.value=txt; } else td.querySelector('.fin-hy-v').textContent=txt||'—';
-    td.className=(c.src||'none')+(k===S.best?' best':'')+(k===S.cur?' cur':'')+(finHist.pend[k]?' saving':'');
-    var n=c.orders?c.orders.count+' order'+(c.orders.count===1?'':'s'):'';
-    td.querySelector('small').textContent=finHist.pend[k]?'Sine-save…':k===S.cur?'Ngayong buwan'+(n?' · '+n:''):c.src==='manual'?'Manual'+(c.orders?' · sa orders: '+finPHP(c.orders.total):''):c.src==='auto'?'Auto · '+n:'';
-  });
-  S.years.forEach(function(y){
-    var t=body.querySelector('[data-yt="'+y.y+'"]'), v=body.querySelector('[data-ya="'+y.y+'"]');
-    if(t) t.textContent=y.filled?finPHP(y.total):'—'; if(v) v.textContent=y.doneN?finPHP(Math.round(y.doneSum/y.doneN)):'—';
-  });
-  var mx=Math.max.apply(null,S.years.map(function(y){ return y.total; }).concat(1));
-  set('fin-hy-years',S.years.slice().reverse().map(function(y){
-    var g=finHistGrowth(y);
-    return '<div class="fin-hy-yr"><div class="t"><span>'+y.y+(y.y===S.cy?' <small>to date</small>':'')+'</span><b>'+(y.filled?finPHP(y.total):'—')+'</b></div>'
-      +'<div class="fin-hy-bar">'+(y.total>0?'<i style="width:'+Math.max(1,y.total/mx*100).toFixed(1)+'%"></i>':'')+'</div>'
-      +'<div class="fin-sub"><b>'+y.filled+'</b> sa '+y.slots+' buwan may data'+(y.doneN?' · avg <b>'+finPHP(Math.round(y.doneSum/y.doneN))+'</b>/month':'')+(g?'<br>'+g:'')+'</div></div>';
-  }).join(''));
+    td.className=(v===null?'none':x.f==='n'?(v<0?'neg':'pos'):x.c.src)+(x.f==='s'&&x.k===P.best?' best':'')+(finHist.pend[x.f+x.k]?' saving':'');
+    td.querySelector('small').textContent=finHistSmall(S,x);
+  }); });
+  var tot=body.querySelectorAll('tfoot .tot td'), avg=body.querySelectorAll('tfoot .avg td');
+  T.sum.forEach(function(A,j){ tot[j].textContent=A.c?finHistMoney(finHistRound(A.t)):'—'; if(avg[j]) avg[j].textContent=A.dc?finHistMoney(Math.round(A.dt/A.dc)):'—'; });
+  finHistPaintYears(S);
 }
-function finHistSet(k,v){
-  var tok={v:v}; finHist.pend[k]=tok; finHistPaint();
-  var end=function(){ if(finHist.pend[k]===tok) delete finHist.pend[k]; finHistPaint(); };
-  return finHistWrite(function(d){ if(v===null) delete d.months[k]; else d.months[k]=v; }).then(function(){
-    end(); showNotif(v===null?finHistName(k)+' — tinanggal ang manual total':finHistName(k)+' saved: '+finPHP(v),'success');
-  },function(e){ end(); showNotif('Hindi na-save ang '+finHistName(k)+': '+(e.message||e),'error'); });
+function finHistPaintYears(S){
+  var mx=Math.max.apply(null,S.years.map(function(y){ return Math.max(y.s.t,y.e.t); }).concat(1));
+  var line=function(name,A,color){
+    return '<div class="ln"><span>'+name+'</span><b>'+(A.c?finHistMoney(finHistRound(A.t)):'—')+'</b></div><div class="fin-hy-bar">'+(A.t>0?'<i style="width:'+Math.max(1,A.t/mx*100).toFixed(1)+'%;background:'+color+'"></i>':'')+'</div>';
+  };
+  document.getElementById('fin-hy-years').innerHTML=S.years.slice().reverse().map(function(y){
+    var g=finHistGrowth(y), mg=y.n.c?finHistMargin(y.n.t,y.ns):'';
+    return '<div class="fin-hy-yr'+(finHist.view.kind==='y'+y.y?' on':'')+'"><div class="t"><span>'+y.y+(y.y===S.cy?' <small>to date</small>':'')+'</span><button type="button" onclick="finHistView(\'y'+y.y+'\')" aria-label="Tingnan ang '+y.y+'">Tingnan</button></div>'
+      +line('Sales',y.s,'var(--green)')+line('Expenses',y.e,'#f87171')
+      +'<div class="ln net"><span>Net profit</span><b class="'+(!y.n.c?'':y.n.t<0?'fin-r':'fin-g')+'">'+(y.n.c?finHistMoney(finHistRound(y.n.t)):'—')+'</b></div>'
+      +'<div class="fin-sub">'+(mg?'<b>'+mg+'</b> ng sales ang net · ':'')+'sales avg <b>'+(y.s.dc?finPHP(Math.round(y.s.dt/y.s.dc)):'—')+'</b>/month'+(g?'<br>Sales '+g:'')
+      +(y.miss.length?'<br><span class="fin-hy-miss">'+y.miss.length+' buwan wala pang expenses</span>':'')+'</div></div>';
+  }).join('');
+}
+
+// ---- Pag-edit ----
+function finHistSet(f,k,v){
+  var tok={v:v}, id=f+k, name=FIN_HF[f].name+' ng '+finHistName(k); finHist.pend[id]=tok; finHistPaint();
+  var end=function(){ if(finHist.pend[id]===tok) delete finHist.pend[id]; finHistPaint(); };
+  return finHistWrite(f,function(d){ if(v===null) delete d.months[k]; else d.months[k]=v; }).then(function(){
+    end(); showNotif(v===null?name+': tinanggal ang manual total':name+' saved: '+finPHP(v),'success');
+  },function(e){ end(); showNotif('Hindi na-save ang '+name+': '+(e.message||e),'error'); });
 }
 function finHistStart(y){
-  finHistWrite(function(d){ d.start=y; }).then(finHistPaint,function(e){ showNotif('Hindi na-save: '+(e.message||e),'error'); });
+  finHistWrite('s',function(d){ d.start=y; }).then(finHistPaint,function(e){ showNotif('Hindi na-save: '+(e.message||e),'error'); });
 }
 async function finHistCommit(inp){
-  var k=inp.closest('td').dataset.k, c=finHistSummary().cells[k], v=inp._esc?undefined:finHistParse(inp.value); inp._esc=false;
-  if(!c) return;                                                       // tinanggal na ang taon
+  var td=inp.closest('td'), k=td.dataset.k, f=td.dataset.f, c=finHistCell(f,k), v=inp._esc?undefined:finHistParse(inp.value); inp._esc=false;
   if(v!==v){ showNotif('Numero lang, halimbawa 150000 o 150k','error'); v=undefined; }
   if(v===null && c.src!=='manual') v=undefined;                        // blangko pa rin / balik sa auto
-  if(v!=null && c.src==='manual' && c.orders && v===c.orders.total) v=null;   // kapareho ng orders = auto ulit
+  if(v!=null && c.src==='manual' && c.rec && v===c.rec.total) v=null;   // kapareho ng nasa system = auto ulit
   if(v===undefined || v===c.v){ finHistPaint(); return; }
   if(v!==null && c.src==='auto'){
-    var ok=await uiDialog({title:'Palitan ang total ng '+finHistName(k)+'?',message:'Galing sa orders ang '+finPHP(c.v)+'. Kapag pinalitan ng '+finPHP(v)+', ito na ang bibilangin kahit may idagdag pang order sa buwang iyon. Burahin lang ang laman para bumalik sa auto.',icon:'pencil',okText:'Palitan'});
+    var ok=await uiDialog({title:'Palitan ang '+FIN_HF[f].name.toLowerCase()+' ng '+finHistName(k)+'?',message:'Galing sa '+(f==='s'?'orders':'Expenses at Ads Spend')+' ang '+finPHP(c.v)+'. Kapag pinalitan ng '+finPHP(v)+', ito na ang bibilangin kahit may idagdag pa sa buwang iyon. Burahin lang ang laman para bumalik sa auto.',icon:'pencil',okText:'Palitan'});
     if(!ok){ finHistPaint(); return; }
   }
-  finHistSet(k,v);
+  finHistSet(f,k,v);
 }
 (function(){
   var b=document.getElementById('fin-hy-body'); if(!b) return;
   var is=function(e){ return e.target.classList&&e.target.classList.contains('fin-hy-in'); };
-  b.addEventListener('focusin',function(e){ if(!is(e)) return; var c=finHistSummary().cells[e.target.closest('td').dataset.k]; e.target.value=c.v===null?'':String(c.v); e.target.select(); });
-  b.addEventListener('focusout',function(e){ if(is(e)&&e.target.isConnected) finHistCommit(e.target); });
+  b.addEventListener('focusin',function(e){ if(!is(e)) return; var d=e.target.closest('td').dataset, c=finHistCell(d.f,d.k); e.target.value=c.v===null?'':String(c.v); e.target.select(); });
+  b.addEventListener('focusout',function(e){ if(is(e)&&!finHist.busy) finHistCommit(e.target); });
   b.addEventListener('keydown',function(e){
     if(!is(e)) return;
     if(e.key==='Escape'){ e.target._esc=true; e.target.blur(); return; }
     var dir=e.key==='Enter'||e.key==='ArrowDown'?1:e.key==='ArrowUp'?-1:0; if(!dir) return;
     e.preventDefault();
-    var all=[].slice.call(b.querySelectorAll('.fin-hy-in')).sort(function(x,y){ return x.closest('td').dataset.k<y.closest('td').dataset.k?-1:1; });
+    var key=function(x){ return x.closest('td').dataset.k; };
+    var all=[].slice.call(b.querySelectorAll('td[data-f="'+e.target.closest('td').dataset.f+'"] .fin-hy-in')).sort(function(x,y){ return key(x)<key(y)?-1:1; });
     var n=all[all.indexOf(e.target)+dir]; if(n) n.focus(); else e.target.blur();
   });
 })();
@@ -14885,7 +15039,7 @@ document.addEventListener('click',function(){ if(uiOpenSel) uiCloseSel(); });
 window.addEventListener('resize',function(){ if(uiOpenSel) uiCloseSel(); });
 document.addEventListener('scroll',function(e){ if(uiOpenSel && !(e.target.classList&&e.target.classList.contains('ui-sel-menu'))) uiCloseSel(); },true);
 function uiEnhanceAll(root){ if(root) root.querySelectorAll('select').forEach(uiSelectEnhance); }
-['page-finance','page-call-tracker','daterange-modal'].forEach(function(id){
+['page-finance','page-yearly-data','page-call-tracker','daterange-modal'].forEach(function(id){
   var el=document.getElementById(id); if(!el) return;
   uiEnhanceAll(el);
   new MutationObserver(function(){ uiEnhanceAll(el); }).observe(el,{childList:true,subtree:true});
