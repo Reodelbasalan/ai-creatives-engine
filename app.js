@@ -916,12 +916,12 @@ function renderDashAttention(proposals, calls, clients){
   var items=[];
   // Sent proposals waiting for response
   proposals.filter(function(p){ return (p.status||'')==='Sent'; }).slice(0,4).forEach(function(p){
-    items.push({icon:'📄',color:'#e879f9',text:ctEsc(p.client_name||'—')+' — proposal sent, awaiting reply',action:function(){return "showPage('proposal-builder')";}});
+    items.push({icon:'📄',color:'var(--h-e879f9)',text:ctEsc(p.client_name||'—')+' — proposal sent, awaiting reply',action:function(){return "showPage('proposal-builder')";}});
   });
   // Call follow-ups needed
   var followStatuses=['Callback','Follow up','Follow-up','For follow up','Interested'];
   calls.filter(function(c){ return c.call_status && followStatuses.some(function(s){return c.call_status.toLowerCase().indexOf(s.toLowerCase())>=0;}); }).slice(0,4).forEach(function(c){
-    items.push({icon:'📞',color:'#f59e0b',text:ctEsc(c.client_name||'—')+' — '+ctEsc(c.call_status),action:function(){return "showPage('call-tracker')";}});
+    items.push({icon:'📞',color:'var(--h-f59e0b)',text:ctEsc(c.client_name||'—')+' — '+ctEsc(c.call_status),action:function(){return "showPage('call-tracker')";}});
   });
   // Onboarding not complete
   clients.filter(function(cl){
@@ -933,7 +933,7 @@ function renderDashAttention(proposals, calls, clients){
     var steps=Array.isArray(cl.steps)?cl.steps:[];
     var done=steps.filter(function(s){return s&&s.done;}).length;
     var pct=steps.length?Math.round(done/steps.length*100):0;
-    items.push({icon:'👥',color:'#7F77DD',text:ctEsc(cl.name||'—')+' — onboarding '+pct+'% complete',action:function(){return "showPage('client-onboarding')";}});
+    items.push({icon:'👥',color:'var(--h-7f77dd)',text:ctEsc(cl.name||'—')+' — onboarding '+pct+'% complete',action:function(){return "showPage('client-onboarding')";}});
   });
 
   if(!items.length){
@@ -942,7 +942,7 @@ function renderDashAttention(proposals, calls, clients){
   }
   box.innerHTML=items.map(function(it){
     return '<div onclick="'+it.action()+'" style="display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:8px;cursor:pointer;transition:background 0.15s;margin-bottom:4px" onmouseover="this.style.background=\'var(--bg3)\'" onmouseout="this.style.background=\'transparent\'">'
-      +'<div style="width:28px;height:28px;border-radius:8px;background:'+it.color+'22;display:flex;align-items:center;justify-content:center;font-size:14px;flex-shrink:0">'+it.icon+'</div>'
+      +'<div style="width:28px;height:28px;border-radius:8px;background:color-mix(in srgb,'+it.color+' 13%,transparent);display:flex;align-items:center;justify-content:center;font-size:14px;flex-shrink:0">'+it.icon+'</div>'
       +'<div style="flex:1;font-size:12.5px;color:var(--text2)">'+it.text+'</div>'
       +'<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--text3)" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg>'
       +'</div>';
@@ -965,6 +965,7 @@ function renderDashSalesChart(sales){
     var m=months.find(function(x){return x.key===key;});
     if(m) m.total+=(Number(s.sales_amount)||0);
   });
+  if(window.aceLineChart){ aceLineChart(box,months,dashPeso); return; }
   var max=Math.max.apply(null,months.map(function(m){return m.total;}).concat([1]));
   var maxMonth=months.reduce(function(a,b){return b.total>a.total?b:a;},months[0]);
   box.innerHTML='<div style="display:flex;align-items:flex-end;gap:8px;height:120px;padding:0 2px">'
@@ -973,7 +974,7 @@ function renderDashSalesChart(sales){
       var isMax=m.total===maxMonth.total&&m.total>0;
       return '<div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:6px;height:100%;justify-content:flex-end">'
         +'<div style="font-size:9px;color:var(--text3);white-space:nowrap">'+(m.total>0?dashPeso(m.total):'')+'</div>'
-        +'<div style="width:100%;height:'+Math.max(h,2)+'%;background:'+(isMax?'linear-gradient(180deg,var(--yellow2),var(--yellow))':'var(--bg4)')+';border-radius:6px 6px 0 0;transition:height 0.4s;min-height:3px'+(isMax?';box-shadow:0 0 12px rgba(250,204,21,0.3)':'')+'"></div>'
+        +'<div style="width:100%;height:'+Math.max(h,2)+'%;background:'+(isMax?'linear-gradient(180deg,var(--yellow2),var(--yellow))':'var(--bg4)')+';border-radius:6px 6px 0 0;transition:height 0.4s;min-height:3px'+(isMax?';box-shadow:0 0 12px rgba(var(--r-facc15),0.3)':'')+'"></div>'
         +'<div style="font-size:10px;color:var(--text3);font-weight:600">'+m.label+'</div>'
         +'</div>';
     }).join('')
@@ -990,7 +991,7 @@ function renderDashWinners(winners){
     var meta=[c.format,c.angle_hook].filter(Boolean).join(' · ');
     return '<div onclick="showPage(\'brand\')" style="display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:8px;cursor:pointer;margin-bottom:4px" onmouseover="this.style.background=\'var(--bg3)\'" onmouseout="this.style.background=\'transparent\'">'
       +'<div style="font-size:16px">🏆</div>'
-      +'<div style="flex:1;min-width:0"><div style="font-size:13px;font-weight:600;color:var(--text)">'+ctEsc(c.page_name||'—')+'</div>'+(meta?'<div style="font-size:10.5px;color:#22c55e;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+ctEsc(meta)+'</div>':'')+'</div>'
+      +'<div style="flex:1;min-width:0"><div style="font-size:13px;font-weight:600;color:var(--text)">'+ctEsc(c.page_name||'—')+'</div>'+(meta?'<div style="font-size:10.5px;color:var(--h-22c55e);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+ctEsc(meta)+'</div>':'')+'</div>'
       +'</div>';
   }).join('');
 }
@@ -1001,7 +1002,7 @@ function renderDashProposals(proposals){
     box.innerHTML='<div style="text-align:center;padding:20px 0;color:var(--text3);font-size:12px">Wala pang proposal. Gumawa sa Proposal Builder.</div>';
     return;
   }
-  var statusMeta={'Draft':{c:'var(--text3)'},'Sent':{c:'#60a5fa'},'Accepted':{c:'#22c55e'},'Rejected':{c:'#ef4444'}};
+  var statusMeta={'Draft':{c:'var(--text3)'},'Sent':{c:'var(--h-60a5fa)'},'Accepted':{c:'var(--h-22c55e)'},'Rejected':{c:'var(--h-ef4444)'}};
   box.innerHTML=proposals.slice(0,4).map(function(p){
     var total=(p.pricing_items||[]).reduce(function(s,it){return s+(Number(it.amount)||0);},0);
     var st=p.status||'Draft';
@@ -1009,7 +1010,7 @@ function renderDashProposals(proposals){
     return '<div onclick="showPage(\'proposal-builder\')" style="display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:8px;cursor:pointer;margin-bottom:4px" onmouseover="this.style.background=\'var(--bg3)\'" onmouseout="this.style.background=\'transparent\'">'
       +'<div style="flex:1;min-width:0"><div style="font-size:13px;font-weight:600;color:var(--text)">'+ctEsc(p.client_name||'—')+'</div><div style="font-size:10.5px;color:var(--text3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+ctEsc(p.proposal_title||'Untitled')+'</div></div>'
       +'<div style="font-size:12.5px;font-weight:700;color:var(--yellow)">'+dashPeso(total)+'</div>'
-      +'<div style="font-size:10px;font-weight:650;color:'+sm.c+';padding:2px 8px;border-radius:20px;background:'+sm.c+'18">'+st+'</div>'
+      +'<div style="font-size:10px;font-weight:650;color:'+sm.c+';padding:2px 8px;border-radius:20px;background:color-mix(in srgb,'+sm.c+' 9%,transparent)">'+st+'</div>'
       +'</div>';
   }).join('');
 }
@@ -1209,9 +1210,9 @@ function fbSyncSummary(){
   var ed = fbEditors.find(function(e){ return e.id === editorId; });
   var who = ed ? (ed.name || ed.email) : null;
   box.classList.add('fb-on');
-  txt.innerHTML = 'Gagawa ng <b style="color:#facc15">1 row</b> na may <b style="color:#facc15">'
-    + n + ' freebies</b> sa <b style="color:#b9a5fc">' + escapeHtml(dest) + '</b>'
-    + (who ? ', naka-assign kay <b style="color:#f2f0ea">' + escapeHtml(who) + '</b>' : ', walang assigned editor');
+  txt.innerHTML = 'Gagawa ng <b style="color:var(--h-facc15)">1 row</b> na may <b style="color:var(--h-facc15)">'
+    + n + ' freebies</b> sa <b style="color:var(--h-b9a5fc)">' + escapeHtml(dest) + '</b>'
+    + (who ? ', naka-assign kay <b style="color:var(--h-f2f0ea)">' + escapeHtml(who) + '</b>' : ', walang assigned editor');
 }
 
 // Gumawa/mag-update ng freebies row sa For Upload (tinatawag ng save + generate)
@@ -1363,18 +1364,18 @@ async function npLoadHistory(){
   window._npHistRows = rows;
   window._npHistEditorMap = emap;
   var statusConf={
-    'New Input':{bg:'rgba(34,197,94,0.14)',c:'#4ade80'},
-    'Generating AI':{bg:'rgba(167,139,250,0.14)',c:'#a78bfa'},
-    'Ready for Editor':{bg:'rgba(250,204,21,0.14)',c:'#facc15'},
-    'In Production':{bg:'rgba(250,204,21,0.14)',c:'#facc15'},
-    'Approved / Done':{bg:'rgba(74,222,128,0.14)',c:'#4ade80'}
+    'New Input':{bg:'rgba(var(--r-22c55e),0.14)',c:'var(--h-4ade80)'},
+    'Generating AI':{bg:'rgba(var(--r-a78bfa),0.14)',c:'var(--h-a78bfa)'},
+    'Ready for Editor':{bg:'rgba(var(--r-facc15),0.14)',c:'var(--h-facc15)'},
+    'In Production':{bg:'rgba(var(--r-facc15),0.14)',c:'var(--h-facc15)'},
+    'Approved / Done':{bg:'rgba(var(--r-4ade80),0.14)',c:'var(--h-4ade80)'}
   };
   list.innerHTML = rows.map(function(p){
-    var cf=statusConf[p.status]||{bg:'rgba(255,255,255,0.06)',c:'#c8c8d0'};
+    var cf=statusConf[p.status]||{bg:'rgba(var(--r-ffffff),0.06)',c:'var(--h-c8c8d0)'};
     var editor=p.assigned_to&&emap[p.assigned_to]?emap[p.assigned_to]:'';
     var badge='<span style="background:'+cf.bg+';color:'+cf.c+';font-size:9px;font-weight:650;padding:2px 7px;border-radius:20px;white-space:nowrap">'+(p.status||'—')+'</span>';
     return '<div style="border-bottom:0.5px solid var(--border)">'
-      + '<div onclick="npToggleHist(\''+p.id+'\')" style="display:grid;grid-template-columns:14px 1.5fr 0.9fr;gap:8px;align-items:center;padding:10px 4px;cursor:pointer;transition:background .15s" onmouseover="this.style.background=\'rgba(255,255,255,0.02)\'" onmouseout="this.style.background=\'transparent\'">'
+      + '<div onclick="npToggleHist(\''+p.id+'\')" style="display:grid;grid-template-columns:14px 1.5fr 0.9fr;gap:8px;align-items:center;padding:10px 4px;cursor:pointer;transition:background .15s" onmouseover="this.style.background=\'rgba(var(--r-ffffff),0.02)\'" onmouseout="this.style.background=\'transparent\'">'
       +   '<svg id="np-hist-caret-'+p.id+'" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="var(--text3)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="transition:transform .2s"><polyline points="9 18 15 12 9 6"/></svg>'
       +   '<div style="min-width:0">'
       +     '<div style="font-size:12px;font-weight:600;color:var(--text);overflow:hidden;text-overflow:ellipsis;white-space:nowrap">'+escapeHtml(p.client_name||'—')+'</div>'
@@ -1407,7 +1408,7 @@ function npToggleHist(id){
     var disp=isLink
       ? '<a href="'+escapeHtml(v)+'" target="_blank" rel="noopener" style="color:var(--yellow);text-decoration:none;word-break:break-all">'+escapeHtml(v.length>40?v.slice(0,40)+'…':v)+'</a>'
       : escapeHtml(v);
-    return '<div style="display:flex;gap:8px;padding:4px 0;border-bottom:0.5px solid rgba(255,255,255,0.04)">'
+    return '<div style="display:flex;gap:8px;padding:4px 0;border-bottom:0.5px solid rgba(var(--r-ffffff),0.04)">'
       + '<span style="flex-shrink:0;width:78px;font-size:9.5px;color:var(--text3);text-transform:uppercase;letter-spacing:0.04em;font-weight:600;padding-top:1px">'+label+'</span>'
       + '<span style="flex:1;font-size:11.5px;color:var(--text2);line-height:1.5;min-width:0">'+disp+'</span>'
       + '</div>';
@@ -1431,7 +1432,7 @@ function npToggleHist(id){
     + fld('Video size',p.video_size)
     + fld('Duration',p.duration)
     + fld('Language',p.language)
-    + (colors?('<div style="display:flex;gap:8px;padding:4px 0;border-bottom:0.5px solid rgba(255,255,255,0.04)"><span style="flex-shrink:0;width:78px;font-size:9.5px;color:var(--text3);text-transform:uppercase;letter-spacing:0.04em;font-weight:600;padding-top:1px">Colors</span><span style="flex:1;font-size:11px;color:var(--text2)">'+colors+'</span></div>'):'')
+    + (colors?('<div style="display:flex;gap:8px;padding:4px 0;border-bottom:0.5px solid rgba(var(--r-ffffff),0.04)"><span style="flex-shrink:0;width:78px;font-size:9.5px;color:var(--text3);text-transform:uppercase;letter-spacing:0.04em;font-weight:600;padding-top:1px">Colors</span><span style="flex:1;font-size:11px;color:var(--text2)">'+colors+'</span></div>'):'')
     + fld('FB page',p.fb_page,true)
     + fld('Website',p.website,true)
     + fld('GDrive',p.gdrive_link,true)
@@ -1480,7 +1481,7 @@ function npRenderOrders(){
       + '<div class="npo-cardhead">'
         + '<div class="npo-cardtop">'
           + '<span class="npo-name"><span class="npo-dot"></span>'+escapeHtml(o.client_name||'Walang pangalan')
-            + '<span class="npo-check"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#111" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></span></span>'
+            + '<span class="npo-check"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="var(--h-111111)" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></span></span>'
           + '<svg class="npo-chev" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>'
         + '</div>'
         + '<div class="npo-meta"><span class="npo-date">'+npFmtDate(o.order_ts||o.created_at)+'</span>'
@@ -1923,11 +1924,11 @@ function renderProjectsTable(projects){
       <div onclick="toggleSelect('${p.id}',event)" style="display:flex;align-items:center;justify-content:center">
         <input type="checkbox" id="cb-${p.id}" class="proj-checkbox" style="cursor:pointer;width:14px;height:14px;accent-color:var(--yellow)" ${selectedProjects.has(p.id)?'checked':''}/>
       </div>
-      <div><div class="row-name">${p.client_name ? escapeHtml(p.client_name) : '<span style="color:#8a8a95;font-style:italic">Unnamed client</span>'} ${priorityBadge(p.priority)}</div><div class="row-sub">${p.video_size||''} · ${p.language||''}</div></div>
+      <div><div class="row-name">${p.client_name ? escapeHtml(p.client_name) : '<span style="color:var(--h-8a8a95);font-style:italic">Unnamed client</span>'} ${priorityBadge(p.priority)}</div><div class="row-sub">${p.video_size||''} · ${p.language||''}</div></div>
       <div class="row-meta">${p.business_type||'—'}</div>
       <div>${statusBadge(p.status)}</div>
       <div class="row-date" title="Created: ${fmtDate(p.created_at)}">${fmtDate(p.updated_at||p.created_at)}</div>
-      <div class="row-date">${p.deadline?getDeadlineStatus(p.deadline):'<span style="color:#7a7a85">—</span>'}</div>
+      <div class="row-date">${p.deadline?getDeadlineStatus(p.deadline):'<span style="color:var(--h-7a7a85)">—</span>'}</div>
       ${isAdmin?`<div onclick="deleteProjectRow('${p.id}',event)" class="proj-row-del" title="Delete">
         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 01-2 2H7a2 2 0 01-2-2V6M8 6V4a2 2 0 012-2h4a2 2 0 012 2v2"/></svg>
       </div>`:'<div></div>'}
@@ -1986,10 +1987,10 @@ function apBizSetActive(el){
 }
 function apBizPick(value, label, el){
   document.getElementById('ap-submit-biztype').value=value;
-  var lbl=document.getElementById('ap-biz-label'); if(lbl){ lbl.textContent=label; lbl.style.color='#f2f0ea'; }
+  var lbl=document.getElementById('ap-biz-label'); if(lbl){ lbl.textContent=label; lbl.style.color='var(--h-f2f0ea)'; }
   // kopyahin ang icon ng napiling item papunta sa button
   var iconWrap=document.getElementById('ap-biz-icon');
-  if(iconWrap && el){ var svg=el.querySelector('svg'); if(svg) iconWrap.innerHTML=svg.outerHTML; iconWrap.style.color=value?'#facc15':'#8a8a95'; }
+  if(iconWrap && el){ var svg=el.querySelector('svg'); if(svg) iconWrap.innerHTML=svg.outerHTML; iconWrap.style.color=value?'var(--h-facc15)':'var(--h-8a8a95)'; }
   var custom=document.getElementById('ap-submit-biztype-custom');
   if(custom){ custom.style.display='none'; custom.value=''; }
   apBizSetActive(el);
@@ -1997,9 +1998,9 @@ function apBizPick(value, label, el){
 }
 function apBizPickCustom(el){
   document.getElementById('ap-submit-biztype').value='__custom__';
-  var lbl=document.getElementById('ap-biz-label'); if(lbl){ lbl.textContent='Custom'; lbl.style.color='#f2f0ea'; }
+  var lbl=document.getElementById('ap-biz-label'); if(lbl){ lbl.textContent='Custom'; lbl.style.color='var(--h-f2f0ea)'; }
   var iconWrap=document.getElementById('ap-biz-icon');
-  if(iconWrap && el){ var svg=el.querySelector('svg'); if(svg) iconWrap.innerHTML=svg.outerHTML; iconWrap.style.color='#facc15'; }
+  if(iconWrap && el){ var svg=el.querySelector('svg'); if(svg) iconWrap.innerHTML=svg.outerHTML; iconWrap.style.color='var(--h-facc15)'; }
   apBizSetActive(el);
   var dd=document.getElementById('ap-biz-dd'); if(dd) dd.classList.remove('open');
   var custom=document.getElementById('ap-submit-biztype-custom');
@@ -2144,7 +2145,7 @@ async function submitApOutput(markDone){
     var bizSelEl=document.getElementById('ap-submit-biztype'); if(bizSelEl)bizSelEl.value='';
     var bizCustomEl=document.getElementById('ap-submit-biztype-custom'); if(bizCustomEl){bizCustomEl.style.display='none';bizCustomEl.value='';}
     var bizLbl=document.getElementById('ap-biz-label'); if(bizLbl){bizLbl.textContent='None';bizLbl.style.color='';}
-    var bizIcon=document.getElementById('ap-biz-icon'); if(bizIcon){bizIcon.innerHTML='<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><line x1="8" y1="12" x2="16" y2="12"/></svg>';bizIcon.style.color='#8a8a95';}
+    var bizIcon=document.getElementById('ap-biz-icon'); if(bizIcon){bizIcon.innerHTML='<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><line x1="8" y1="12" x2="16" y2="12"/></svg>';bizIcon.style.color='var(--h-8a8a95)';}
     var bizMenu=document.querySelector('#ap-biz-dd .ob-dd-menu'); if(bizMenu){bizMenu.querySelectorAll('.ob-dd-item').forEach(function(i,ix){i.classList.toggle('active',ix===0);});}
     document.getElementById('ap-submit-client-details').style.display='none';
     document.getElementById('ap-view-client-btn').textContent='👁';
@@ -2263,7 +2264,7 @@ async function loadApOutputsTable(){
       var e=perEditor[name];
       return '<div onclick="openUserStatsModal(\''+e.id+'\')" style="cursor:pointer;display:flex;align-items:center;gap:6px;padding:8px 14px;background:var(--bg3);border:0.5px solid var(--border2);border-radius:12px" title="View '+name+'\'s full stats">'
         +'<span style="font-size:13px;font-weight:700;color:var(--text)">'+e.count+'</span>'
-        +'<span style="font-size:10px;color:#9a9aa5">'+name+'</span>'
+        +'<span style="font-size:10px;color:var(--h-9a9aa5)">'+name+'</span>'
         +'</div>';
     }).join('');
   } else {
@@ -2326,7 +2327,7 @@ async function loadEditorPortal(){
       <div class="editor-card-actions">
         <button class="ghost-btn" onclick="openModal('${p.id}')">📄 View blueprint</button>
         ${p.status==='Ready for Editor'?`<button class="yellow-btn" onclick="markInProduction('${p.id}')">🎬 Start production</button>`:''}
-        ${p.status==='In Production'?`<button class="yellow-btn" style="background:var(--green-dim);color:var(--green);border:0.5px solid rgba(34,197,94,0.3)" onclick="quickApprove('${p.id}',event)">✅ Mark done</button>`:''}
+        ${p.status==='In Production'?`<button class="yellow-btn" style="background:var(--green-dim);color:var(--green);border:0.5px solid rgba(var(--r-22c55e),0.3)" onclick="quickApprove('${p.id}',event)">✅ Mark done</button>`:''}
       </div>
     </div>`).join(''):'<div class="table-empty"><div class="table-empty-icon">✅</div><div>No assigned projects yet</div><div style="font-size:11px;margin-top:4px;color:var(--text3)">Admin will assign projects to you</div></div>';
   loadEditorFreebiesTasks();
@@ -2373,9 +2374,9 @@ async function loadEditorFreebiesTasks(){
         + '<input class="form-input" id="fbtask-link-'+c.id+'" placeholder="Paste file link..." value="'+(c.file_link?escapeHtml(c.file_link):'')+'" style="font-size:11px;padding:6px 8px"/>'
         + '</div>';
     var statusCell=isDone
-      ? '<span style="background:rgba(74,222,128,0.14);color:#4ade80;font-size:10px;font-weight:650;padding:4px 10px;border-radius:20px;white-space:nowrap">✓ Done</span>'
+      ? '<span style="background:rgba(var(--r-4ade80),0.14);color:var(--h-4ade80);font-size:10px;font-weight:650;padding:4px 10px;border-radius:20px;white-space:nowrap">✓ Done</span>'
       : '<button class="yellow-btn" style="font-size:11px;padding:5px 10px;white-space:nowrap" onclick="freebiesQuickSubmit(\''+c.id+'\')">Submit</button>'
-        + '<span style="display:block;margin-top:4px;background:rgba(250,204,21,0.14);color:#facc15;font-size:9px;font-weight:650;padding:2px 8px;border-radius:20px;text-align:center">Pending</span>';
+        + '<span style="display:block;margin-top:4px;background:rgba(var(--r-facc15),0.14);color:var(--h-facc15);font-size:9px;font-weight:650;padding:2px 8px;border-radius:20px;text-align:center">Pending</span>';
     return '<div class="table-row" style="grid-template-columns:0.4fr 1.6fr 1.6fr 2fr 1fr 1.2fr;align-items:center">'
       +'<div style="color:var(--text3);font-size:11px">'+rowNum+'</div>'
       +'<div><div class="row-name">'+escapeHtml(clientLabel)+'</div><div class="row-sub">'+(c.freebies_count||0)+' freebies</div></div>'
@@ -2439,7 +2440,7 @@ async function loadUsers(){
       <div><div class="row-name">${u.name||'—'}</div><div class="row-sub">${u.email||''}</div></div>
       <div><span class="user-role-badge ${u.role==='admin'?'role-admin':'role-editor'}">${u.role}</span></div>
       <div class="row-date">${fmtDate(u.created_at)}</div>
-      <div><button class="ghost-btn" style="font-size:11px;padding:4px 10px;color:var(--red);border-color:rgba(239,68,68,0.2)" onclick="event.stopPropagation();deleteUser('${u.id}')">Remove</button></div>
+      <div><button class="ghost-btn" style="font-size:11px;padding:4px 10px;color:var(--red);border-color:rgba(var(--r-ef4444),0.2)" onclick="event.stopPropagation();deleteUser('${u.id}')">Remove</button></div>
     </div>`).join(''):'<div class="table-empty">No team members yet.</div>';
 }
 
@@ -2915,7 +2916,7 @@ function exportPDF(){
 async function loadClientAnalytics(){
   var box=document.getElementById('analytics-clients');
   if(!box) return;
-  box.innerHTML='<div style="padding:20px;color:#8a8a95;font-size:11.5px">Loading...</div>';
+  box.innerHTML='<div style="padding:20px;color:var(--h-8a8a95);font-size:11.5px">Loading...</div>';
 
   var[{data:outputs},{data:projects}]=await Promise.all([
     sb.from('project_outputs').select('project_id,type,created_at'),
@@ -2987,7 +2988,7 @@ async function loadAnalytics(){
 
   // Status breakdown
   const statuses=['New Input','Generating AI','Ready for Editor','In Production','Approved / Done'];
-  const colors={'New Input':'var(--text2)','Generating AI':'var(--purple)','Ready for Editor':'var(--green)','In Production':'var(--amber)','Approved / Done':'#4caf50'};
+  const colors={'New Input':'var(--text2)','Generating AI':'var(--purple)','Ready for Editor':'var(--green)','In Production':'var(--amber)','Approved / Done':'var(--h-4caf50)'};
   document.getElementById('analytics-status').innerHTML=statuses.map(s=>{
     const count=all.filter(p=>p.status===s).length;
     const pct=total>0?Math.round((count/total)*100):0;
@@ -3060,7 +3061,7 @@ async function setPriority(id, priority){
 
 function priorityBadge(p){
   if(!p||p==='normal')return '';
-  if(p==='urgent')return '<span style="font-size:9px;padding:2px 7px;border-radius:20px;background:#2a0a0a;color:#ef4444;border:0.5px solid rgba(239,68,68,0.3);font-weight:700">URGENT</span>';
+  if(p==='urgent')return '<span style="font-size:9px;padding:2px 7px;border-radius:20px;background:var(--h-2a0a0a);color:var(--h-ef4444);border:0.5px solid rgba(var(--r-ef4444),0.3);font-weight:700">URGENT</span>';
   if(p==='low')return '<span style="font-size:9px;padding:2px 7px;border-radius:20px;background:var(--bg4);color:var(--text3);border:0.5px solid var(--border3);font-weight:600">LOW</span>';
   return '';
 }
@@ -3322,7 +3323,7 @@ async function loadProfile(){
       +'<div class="stat-card c-amber" style="text-align:center"><div class="stat-label">In prod</div><div class="stat-val" style="color:var(--amber)">'+inProd+'</div></div>'
       +'<div class="stat-card c-green" style="text-align:center"><div class="stat-label">Completed</div><div class="stat-val" style="color:var(--green)">'+done+'</div></div>'
       +'</div>'
-      +(freebies.length?'<div style="margin-top:10px;font-size:11px;color:var(--text2)">🎁 Freebies done: <strong style="color:#4ade80">'+freebiesDone+' / '+freebies.length+'</strong></div>':'');
+      +(freebies.length?'<div style="margin-top:10px;font-size:11px;color:var(--text2)">🎁 Freebies done: <strong style="color:var(--h-4ade80)">'+freebiesDone+' / '+freebies.length+'</strong></div>':'');
   }
 
   // Recent submissions — quick self-service access to your own last few outputs
@@ -3439,7 +3440,7 @@ async function switchChatRoom(room){
   var activeEl=document.querySelector('[data-room="'+room+'"]');
   if(activeEl){
     activeEl.style.background='var(--yellow-dim)';
-    activeEl.style.border='0.5px solid rgba(250,204,21,0.2)';
+    activeEl.style.border='0.5px solid rgba(var(--r-facc15),0.2)';
   }
   // Update header
   var info=CHANNEL_INFO[room];
@@ -3541,7 +3542,7 @@ function renderMessages(messages){
     // Reply preview
     var replyHtml='';
     if(m.reply_to_text){
-      replyHtml='<div style="background:rgba(250,204,21,0.05);border-left:2px solid var(--yellow);padding:4px 8px;border-radius:4px;margin-bottom:4px;font-size:10px;color:var(--text3);overflow:hidden;text-overflow:ellipsis;white-space:nowrap">'
+      replyHtml='<div style="background:rgba(var(--r-facc15),0.05);border-left:2px solid var(--yellow);padding:4px 8px;border-radius:4px;margin-bottom:4px;font-size:10px;color:var(--text3);overflow:hidden;text-overflow:ellipsis;white-space:nowrap">'
         +'↩ '+escapeHtml(m.reply_to_text.substring(0,60))+'</div>';
     }
     // Reactions
@@ -3561,7 +3562,7 @@ function renderMessages(messages){
       +'<div style="max-width:65%;'+(isMe?'align-items:flex-end;':'')+'display:flex;flex-direction:column">'
       +'<div style="font-size:9px;color:var(--text3);margin-bottom:2px;'+(isMe?'text-align:right':'')+'">'+name+' · '+msgTime+(m.is_pinned?' 📌':'')+'</div>'
       +replyHtml
-      +'<div style="background:'+(isMe?'var(--yellow-dim)':'var(--bg3)')+';border:0.5px solid '+(isMe?'rgba(250,204,21,0.2)':'var(--border2)')+';border-radius:'+(isMe?'12px 4px 12px 12px':'4px 12px 12px 12px')+';padding:8px 12px;font-size:13px;color:'+(isMe?'var(--yellow)':'var(--text)')+';line-height:1.5;word-break:break-word">'+escapeHtml(m.message)+'</div>'
+      +'<div style="background:'+(isMe?'var(--yellow-dim)':'var(--bg3)')+';border:0.5px solid '+(isMe?'rgba(var(--r-facc15),0.2)':'var(--border2)')+';border-radius:'+(isMe?'12px 4px 12px 12px':'4px 12px 12px 12px')+';padding:8px 12px;font-size:13px;color:'+(isMe?'var(--yellow)':'var(--text)')+';line-height:1.5;word-break:break-word">'+escapeHtml(m.message)+'</div>'
       +(reactions?'<div style="display:flex;gap:4px;margin-top:4px;flex-wrap:wrap">'+reactions+'</div>':'')
       +'<div class="msg-actions" style="display:none;gap:4px;margin-top:4px;flex-wrap:wrap">'
       +'<button data-action="reply" data-id="'+m.id+'" data-name="'+name+'" data-text="'+escapeHtml(m.message).substring(0,50)+'" style="font-size:10px;padding:2px 8px;background:var(--bg3);border:0.5px solid var(--border2);border-radius:4px;cursor:pointer;color:var(--text2)">↩ Reply</button>'
@@ -3671,7 +3672,7 @@ async function togglePinnedMessages(){
   var pinned=data||[];
   var box=document.getElementById('pinned-messages');
   if(box)box.innerHTML=pinned.length?pinned.map(function(m){
-    return '<div style="font-size:11px;color:var(--text2);padding:4px 0;border-bottom:0.5px solid rgba(245,158,11,0.1)">'
+    return '<div style="font-size:11px;color:var(--text2);padding:4px 0;border-bottom:0.5px solid rgba(var(--r-f59e0b),0.1)">'
       +'<span style="color:var(--amber);font-weight:600">'+(m.profiles?.name||'?')+': </span>'+escapeHtml(m.message)+'</div>';
   }).join(''):'<div style="font-size:11px;color:var(--text3)">No pinned messages.</div>';
   section.style.display='block';
@@ -3799,7 +3800,7 @@ function renderAutomationScenes(){
       +'<div style="padding:8px">'
       +'<div style="font-size:9px;color:var(--text3);margin-bottom:4px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">'+(s.imagePrompt||s.videoPrompt||'').substring(0,50)+'...</div>'
       +'<div style="display:flex;gap:4px">'
-      +'<button class="gen-scene-btn" data-idx="'+i+'" style="flex:1;font-size:10px;padding:3px;background:var(--yellow-dim);border:0.5px solid rgba(250,204,21,0.2);border-radius:4px;color:var(--yellow);cursor:pointer">🎨 Gen</button>'
+      +'<button class="gen-scene-btn" data-idx="'+i+'" style="flex:1;font-size:10px;padding:3px;background:var(--yellow-dim);border:0.5px solid rgba(var(--r-facc15),0.2);border-radius:4px;color:var(--yellow);cursor:pointer">🎨 Gen</button>'
       +'<span id="scene-status-'+i+'" style="font-size:9px;color:var(--text3);display:flex;align-items:center"></span>'
       +'</div></div></div>';
   }).join('');
@@ -3965,7 +3966,7 @@ async function generateSceneImage(idx){
 function approveSceneImage(idx,url){
   if(autoOutputs[idx])autoOutputs[idx].approved=true;
   var btn=document.querySelector('#scene-img-container-'+idx+' .approve-scene');
-  if(btn){btn.textContent='✓';btn.style.background='rgba(250,204,21,0.8)';}
+  if(btn){btn.textContent='✓';btn.style.background='rgba(var(--r-facc15),0.8)';}
   // Check if all approved
   var allApproved=autoScenes.every(function(_,i){return autoOutputs[i]?.approved;});
   if(allApproved){
@@ -4476,9 +4477,9 @@ function renderBlueprintScenes(blueprintText, containerId){
       html+='<div style="font-size:9px;color:var(--text3);font-weight:600;text-transform:uppercase;margin-bottom:4px">Video Prompt</div>';
       html+='<div style="font-size:11px;color:var(--text2);margin-bottom:5px">'+vidPrompt.substring(0,120)+'...</div>';
       html+='<div style="display:flex;gap:5px;flex-wrap:wrap">';
-      html+='<button class="tool-btn higgs-btn" data-prompt="'+encodeURIComponent(vidPrompt)+'" data-type="video" style="font-size:10px;padding:3px 9px;background:var(--yellow-dim);border:0.5px solid rgba(250,204,21,0.2);border-radius:5px;color:var(--yellow);cursor:pointer;font-weight:600">⚡ Higgsfield</button>';
-      html+='<button class="tool-btn grok-btn" data-prompt="'+encodeURIComponent(vidPrompt)+'" data-type="video" style="font-size:10px;padding:3px 9px;background:var(--purple-dim);border:0.5px solid rgba(127,119,221,0.2);border-radius:5px;color:var(--purple);cursor:pointer;font-weight:600">⚡ Grok</button>';
-      html+='<button class="tool-btn veo-btn" data-prompt="'+encodeURIComponent(vidPrompt)+'" data-type="video" style="font-size:10px;padding:3px 9px;background:var(--amber-dim);border:0.5px solid rgba(245,158,11,0.2);border-radius:5px;color:var(--amber);cursor:pointer;font-weight:600">⚡ Veo</button>';
+      html+='<button class="tool-btn higgs-btn" data-prompt="'+encodeURIComponent(vidPrompt)+'" data-type="video" style="font-size:10px;padding:3px 9px;background:var(--yellow-dim);border:0.5px solid rgba(var(--r-facc15),0.2);border-radius:5px;color:var(--yellow);cursor:pointer;font-weight:600">⚡ Higgsfield</button>';
+      html+='<button class="tool-btn grok-btn" data-prompt="'+encodeURIComponent(vidPrompt)+'" data-type="video" style="font-size:10px;padding:3px 9px;background:var(--purple-dim);border:0.5px solid rgba(var(--r-7f77dd),0.2);border-radius:5px;color:var(--purple);cursor:pointer;font-weight:600">⚡ Grok</button>';
+      html+='<button class="tool-btn veo-btn" data-prompt="'+encodeURIComponent(vidPrompt)+'" data-type="video" style="font-size:10px;padding:3px 9px;background:var(--amber-dim);border:0.5px solid rgba(var(--r-f59e0b),0.2);border-radius:5px;color:var(--amber);cursor:pointer;font-weight:600">⚡ Veo</button>';
       html+='<button class="copy-btn" data-prompt="'+encodeURIComponent(vidPrompt)+'" style="font-size:10px;padding:3px 9px;background:var(--bg2);border:0.5px solid var(--border3);border-radius:5px;color:var(--text3);cursor:pointer">📋 Copy</button>';
       html+='</div></div>';
     }
@@ -4584,8 +4585,8 @@ async function loadWorkLogTasks(){
       +statusBadge(p.status)+' '+deadline
       +'</div></div>'
       +'<div style="display:flex;gap:6px">'
-      +'<button data-pid="'+p.id+'" data-pname="'+p.client_name+'" class="update-task-btn" style="font-size:10px;padding:3px 10px;background:var(--yellow-dim);border:0.5px solid rgba(250,204,21,0.2);border-radius:4px;color:var(--yellow);cursor:pointer;font-weight:600">📝 Update</button>'
-      +'<button data-pid="'+p.id+'" class="done-task-btn" style="font-size:10px;padding:3px 10px;background:var(--green-dim);border:0.5px solid rgba(34,197,94,0.2);border-radius:4px;color:var(--green);cursor:pointer;font-weight:600">✅ Done</button>'
+      +'<button data-pid="'+p.id+'" data-pname="'+p.client_name+'" class="update-task-btn" style="font-size:10px;padding:3px 10px;background:var(--yellow-dim);border:0.5px solid rgba(var(--r-facc15),0.2);border-radius:4px;color:var(--yellow);cursor:pointer;font-weight:600">📝 Update</button>'
+      +'<button data-pid="'+p.id+'" class="done-task-btn" style="font-size:10px;padding:3px 10px;background:var(--green-dim);border:0.5px solid rgba(var(--r-22c55e),0.2);border-radius:4px;color:var(--green);cursor:pointer;font-weight:600">✅ Done</button>'
       +'</div></div>';
   }).join('');
   // Attach handlers
@@ -4711,7 +4712,7 @@ function updateTimeInUI(){
   if(currentTimeInRecord){
     btn.style.background='var(--red-dim)';
     btn.style.color='var(--red)';
-    btn.style.borderColor='rgba(239,68,68,0.3)';
+    btn.style.borderColor='rgba(var(--r-ef4444),0.3)';
     btn.textContent='🔴 Time Out';
     btn.onclick=openTimeOutModal;
     var timeIn=new Date(currentTimeInRecord.time_in).toLocaleTimeString('en-PH',{hour:'2-digit',minute:'2-digit'});
@@ -4720,7 +4721,7 @@ function updateTimeInUI(){
   } else {
     btn.style.background='var(--green-dim)';
     btn.style.color='var(--green)';
-    btn.style.borderColor='rgba(34,197,94,0.3)';
+    btn.style.borderColor='rgba(var(--r-22c55e),0.3)';
     btn.textContent='🟢 Time In';
     btn.onclick=openTimeInModal;
     if(status)status.textContent='';
@@ -4988,7 +4989,7 @@ async function loadClients(){
       +'<div class="row-meta">'+(c.plan||'basic')+'</div>'
       +'<div><span style="font-size:10px;color:'+payColor+';font-weight:600">'+payIcon+' '+(c.payment_status||'unpaid')+'</span></div>'
       +'<div class="row-date">'+(c.payment_due||'—')+'</div>'
-      +'<div><button onclick="deleteClient(\''+c.id+'\')" class="ghost-btn" style="font-size:10px;padding:3px 8px;color:var(--red);border-color:rgba(239,68,68,0.2)">Remove</button></div>'
+      +'<div><button onclick="deleteClient(\''+c.id+'\')" class="ghost-btn" style="font-size:10px;padding:3px 8px;color:var(--red);border-color:rgba(var(--r-ef4444),0.2)">Remove</button></div>'
       +'</div>';
   }).join(''):'<div class="table-empty"><div class="table-empty-icon">👥</div>No clients yet.</div>';
 }
@@ -5044,7 +5045,7 @@ async function loadActivityLog(){
   var bodyEl=document.getElementById('activity-log-body');
   if(!bodyEl)return;
   if(!records.length){bodyEl.innerHTML='<div class="table-empty"><div class="table-empty-icon">📋</div>No activity yet.</div>';return;}
-  var actionColor={LOGIN:'var(--green)',TIME_IN:'var(--green)',TIME_OUT:'var(--red)',OUTPUT_ADDED:'var(--amber)',API_KEY_UPDATED:'var(--purple)',AVATAR_GENERATED:'var(--purple)',WORK_UPDATE:'var(--amber)',PROJECT_COMPLETED:'#4caf50'};
+  var actionColor={LOGIN:'var(--green)',TIME_IN:'var(--green)',TIME_OUT:'var(--red)',OUTPUT_ADDED:'var(--amber)',API_KEY_UPDATED:'var(--purple)',AVATAR_GENERATED:'var(--purple)',WORK_UPDATE:'var(--amber)',PROJECT_COMPLETED:'var(--h-4caf50)'};
   bodyEl.innerHTML=records.map(function(r){
     var name=r.profiles?.name||r.profiles?.email||'System';
     var time=new Date(r.created_at).toLocaleString('en-PH',{month:'short',day:'numeric',hour:'2-digit',minute:'2-digit'});
@@ -5072,7 +5073,7 @@ async function loadRevisions(projectId){
   el.innerHTML=revisions.map(function(r){
     var time=new Date(r.created_at).toLocaleDateString('en-PH',{month:'short',day:'numeric'});
     var doneBtn=r.is_done?'<span style="font-size:9px;color:var(--green);padding:1px 6px;border-radius:3px;background:var(--green-dim)">✓ Done</span>':'<button onclick="markRevisionDone(\''+r.id+'\')" style="font-size:9px;padding:1px 8px;background:var(--green-dim);color:var(--green);border:none;border-radius:3px;cursor:pointer">✓ Done</button>';
-    return '<div style="padding:7px 10px;background:var(--bg3);border:0.5px solid '+(r.is_done?'var(--border2)':'rgba(245,158,11,0.2)')+';border-radius:var(--radius);margin-bottom:4px;display:flex;align-items:flex-start;gap:8px">'
+    return '<div style="padding:7px 10px;background:var(--bg3);border:0.5px solid '+(r.is_done?'var(--border2)':'rgba(var(--r-f59e0b),0.2)')+';border-radius:var(--radius);margin-bottom:4px;display:flex;align-items:flex-start;gap:8px">'
       +'<div style="flex:1"><div style="font-size:11px;color:'+(r.is_done?'var(--text3)':'var(--text2)')+';'+(r.is_done?'text-decoration:line-through':'')+'">'+r.description+'</div>'
       +'<div style="font-size:9px;color:var(--text3);margin-top:2px">'+(r.profiles?.name||r.profiles?.email||'?')+' · '+time+'</div></div>'
       +doneBtn+'</div>';
@@ -5190,15 +5191,15 @@ function renderAutomationScenes(){
       +'<div style="font-size:9px;color:var(--text3);margin-bottom:6px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">'+(s.voiceover||s.imagePrompt||'').substring(0,50)+'...</div>'
       // Image generation
       +'<div style="display:flex;gap:4px;margin-bottom:6px">'
-      +'<button class="gen-scene-btn" data-idx="'+i+'" data-size="'+dalleSize+'" style="flex:1;font-size:10px;padding:4px;background:var(--yellow-dim);border:0.5px solid rgba(250,204,21,0.2);border-radius:4px;color:var(--yellow);cursor:pointer;font-weight:600">🎨 Gen Image</button>'
+      +'<button class="gen-scene-btn" data-idx="'+i+'" data-size="'+dalleSize+'" style="flex:1;font-size:10px;padding:4px;background:var(--yellow-dim);border:0.5px solid rgba(var(--r-facc15),0.2);border-radius:4px;color:var(--yellow);cursor:pointer;font-weight:600">🎨 Gen Image</button>'
       +'<span id="scene-status-'+i+'" style="font-size:9px;color:var(--text3);display:flex;align-items:center;padding:0 4px"></span>'
       +'</div>'
       // Video generation — editor picks model
       +'<div style="font-size:9px;color:var(--text3);margin-bottom:4px;font-weight:600;text-transform:uppercase">🎬 Generate Video:</div>'
       +'<div style="display:flex;gap:3px;flex-wrap:wrap">'
       +'<button class="gen-video-btn" data-idx="'+i+'" data-tool="higgsfield" style="font-size:9px;padding:3px 6px;background:var(--bg2);border:0.5px solid var(--border2);border-radius:4px;color:var(--text2);cursor:pointer">Higgsfield</button>'
-      +'<button class="gen-video-btn" data-idx="'+i+'" data-tool="grok" style="font-size:9px;padding:3px 6px;background:var(--purple-dim);border:0.5px solid rgba(127,119,221,0.2);border-radius:4px;color:var(--purple);cursor:pointer">Grok</button>'
-      +'<button class="gen-video-btn" data-idx="'+i+'" data-tool="veo" style="font-size:9px;padding:3px 6px;background:var(--amber-dim);border:0.5px solid rgba(245,158,11,0.2);border-radius:4px;color:var(--amber);cursor:pointer">Veo</button>'
+      +'<button class="gen-video-btn" data-idx="'+i+'" data-tool="grok" style="font-size:9px;padding:3px 6px;background:var(--purple-dim);border:0.5px solid rgba(var(--r-7f77dd),0.2);border-radius:4px;color:var(--purple);cursor:pointer">Grok</button>'
+      +'<button class="gen-video-btn" data-idx="'+i+'" data-tool="veo" style="font-size:9px;padding:3px 6px;background:var(--amber-dim);border:0.5px solid rgba(var(--r-f59e0b),0.2);border-radius:4px;color:var(--amber);cursor:pointer">Veo</button>'
       +'</div>'
       +'<div id="scene-video-status-'+i+'" style="font-size:9px;color:var(--text3);margin-top:4px"></div>'
       +'</div></div>';
@@ -5681,7 +5682,7 @@ function getLast6MonthsList(){
 async function loadMonthlyOutputSummary(){
   var box=document.getElementById('monthly-output-table');
   if(!box) return;
-  box.innerHTML='<div style="padding:20px;color:#8a8a95;font-size:11.5px">Loading...</div>';
+  box.innerHTML='<div style="padding:20px;color:var(--h-8a8a95);font-size:11.5px">Loading...</div>';
 
   var[{data:eds},{data:allOutputs}]=await Promise.all([
     sb.from('profiles').select('id,name,email').eq('role','editor').order('name'),
@@ -5721,7 +5722,7 @@ async function loadMonthlyOutputSummary(){
       var c=perMonth[m.key]||{total:0,video:0,image:0};
       total+=c.total; totalVideo+=c.video; totalImage+=c.image;
       var tip='🎬 '+c.video+' video · 🖼️ '+c.image+' image';
-      return '<div title="'+tip+'" style="text-align:center;cursor:default;color:'+(c.total>0?'#f2f0ea':'#7a7a85')+';font-weight:'+(c.total>0?'650':'400')+'">'+c.total+'</div>';
+      return '<div title="'+tip+'" style="text-align:center;cursor:default;color:'+(c.total>0?'var(--h-f2f0ea)':'var(--h-7a7a85)')+';font-weight:'+(c.total>0?'650':'400')+'">'+c.total+'</div>';
     }).join('');
     return '<div class="table-row" style="grid-template-columns:1.6fr repeat(6,0.7fr) 0.7fr">'
       + '<div><div class="row-name" style="cursor:pointer;text-decoration:underline;text-decoration-color:transparent" onmouseover="this.style.textDecorationColor=\'var(--yellow)\'" onmouseout="this.style.textDecorationColor=\'transparent\'" onclick="openUserStatsModal(\''+e.id+'\')">'+escapeHtml(e.name||e.email)+'</div></div>'
@@ -5802,7 +5803,7 @@ async function openUserStatsModal(userId){
     +months.map(function(m){
       var c=perMonth[m.key]||{total:0,video:0,image:0};
       var tip='🎬 '+c.video+' video · 🖼️ '+c.image+' image';
-      return '<div title="'+tip+'" style="text-align:center;color:'+(c.total>0?'#f2f0ea':'#7a7a85')+';font-weight:'+(c.total>0?'650':'400')+'">'+c.total+'</div>';
+      return '<div title="'+tip+'" style="text-align:center;color:'+(c.total>0?'var(--h-f2f0ea)':'var(--h-7a7a85)')+';font-weight:'+(c.total>0?'650':'400')+'">'+c.total+'</div>';
     }).join('')+'</div>';
   document.getElementById('us-monthly-table').innerHTML=mHead+mRow;
 
@@ -5971,7 +5972,7 @@ function renderFinBalanceChip(sales){
   var balanceRows=(sales||[]).filter(function(o){ return finBalAmt(o)>0; });
   if(!balanceRows.length){ chip.style.display='none'; return; }
   var totalBalance=balanceRows.reduce(function(s,o){ return s+finBalAmt(o); },0);
-  chip.innerHTML='<span class="fin-pill-ic">'+gIcon('triangle-alert','#f59e0b',13)+' '+balanceRows.length+' may balance — '+finPHP(totalBalance)+'</span>';
+  chip.innerHTML='<span class="fin-pill-ic">'+gIcon('triangle-alert','var(--h-f59e0b)',13)+' '+balanceRows.length+' may balance — '+finPHP(totalBalance)+'</span>';
   chip.style.display='';
 }
 
@@ -6031,7 +6032,7 @@ async function finAddPayment(id){
   var cache=window._finSalesCache||[], o=cache.find(function(x){ return x.id===id; }); if(!o) return;
   var bal=finBalAmt(o), chips=[];
   if(bal>0){ chips.push({label:'Buong balance '+finPHP(bal),value:bal}); if(bal>1) chips.push({label:'Kalahati '+finPHP(Math.round(bal/2)),value:Math.round(bal/2)}); }
-  var v=await uiDialog({title:'Add payment — '+(o.client_name||''),message:'Total '+finPHP(o.sales_amount)+' · Bayad na '+finPHP(finPaidAmt(o))+' · Balance '+finPHP(bal),icon:'hand-coins',iconColor:'74,222,128',
+  var v=await uiDialog({title:'Add payment — '+(o.client_name||''),message:'Total '+finPHP(o.sales_amount)+' · Bayad na '+finPHP(finPaidAmt(o))+' · Balance '+finPHP(bal),icon:'hand-coins',iconColor:'var(--r-4ade80)',
     input:{prefix:'₱',value:bal>0?String(bal):'',placeholder:'Magkano binayad ngayon'},chips:chips,okText:'Add payment'});
   if(v===null) return;
   var amt=parseFloat(String(v).replace(/[,₱\s]/g,''));
@@ -6100,12 +6101,12 @@ async function finRenderComparison(df,dt,curSales){
   if(prev>0){
     var pct=Math.round((cur-prev)/prev*100);
     val.textContent=(pct>=0?'↑ +':'↓ ')+pct+'%';
-    val.style.color=pct>=0?'var(--green)':'#f87171';
+    val.style.color=pct>=0?'var(--green)':'var(--h-f87171)';
     finCmpIcon(pct>=0?'trendingUp':'trendingDown');
   } else { val.textContent=cur>0?'↑ New':'—'; val.style.color=cur>0?'var(--green)':'var(--text3)'; finCmpIcon('trendingUp'); }
   var mx=Math.max(cur,prev,1);
   var bar=function(lbl,v,col){ return '<div class="fin-cb"><span>'+lbl+'</span><div class="fin-cb-t"><i style="width:'+Math.max(2,Math.round(v/mx*100))+'%;background:'+col+'"></i></div><b>'+finPHP(v)+'</b></div>'; };
-  var html='<div class="fin-cbars">'+bar(finShortDate(df)+'–'+finShortDate(end).replace(/^\D+/,''),cur,cur>=prev?'#4ade80':'#f87171')+bar(finShortDate(psS)+'–'+finShortDate(peS).replace(/^\D+/,''),prev,'rgba(255,255,255,.28)')+'</div>'
+  var html='<div class="fin-cbars">'+bar(finShortDate(df)+'–'+finShortDate(end).replace(/^\D+/,''),cur,cur>=prev?'var(--h-4ade80)':'var(--h-f87171)')+bar(finShortDate(psS)+'–'+finShortDate(peS).replace(/^\D+/,''),prev,'rgba(var(--r-ffffff),.28)')+'</div>'
     +'<div class="fin-cnote">'+(cur>=prev?'Mas mataas ng ':'Mas mababa ng ')+'<b>'+finPHP(Math.abs(cur-prev))+'</b> (parehong araw)</div>';
   finRenderDeltas(psS,peS,prev,data,isMonth?FIN_MON[ps.getMonth()]:'prev');
   var lastFull=isMonth?sumRange(psS,projFmtDate(pfe)):prev;
@@ -6159,8 +6160,8 @@ async function finRenderMonthCompare(){
   var pa=partial(ra), pb=partial(rb);
   var money=function(v){ return finPHP(v); };
   var fmt={sales:money,exp:money,net:money,orders:function(v){return v;},videos:function(v){return v;},paid:money,balance:money,ads:money,msgs:function(v){return Math.round(v).toLocaleString();},roas:function(v){return v.toFixed(2)+'x';},cpm:money};
-  var M=[['sales','Total Sales','hand-coins','#4ade80',0],['exp','Total Expenses','receipt','#f87171',1],['net','Net Profit','coins','#facc15',0],['orders','Orders','list-checks','#f59e0b',0],['videos','Total Videos','chart-column','#facc15',0],
-         ['paid','Total Paid','circle-check','#4ade80',0],['balance','Balance pa','clock','#f59e0b',1],['ads','Ads Spent','megaphone','#a78bfa',1],['msgs','Messages','phone','#f59e0b',0],['roas','True ROAS','trending-up','#4ade80',0],['cpm','Cost / Message','target','#a78bfa',1]];
+  var M=[['sales','Total Sales','hand-coins','var(--h-4ade80)',0],['exp','Total Expenses','receipt','var(--h-f87171)',1],['net','Net Profit','coins','var(--h-facc15)',0],['orders','Orders','list-checks','var(--h-f59e0b)',0],['videos','Total Videos','chart-column','var(--h-facc15)',0],
+         ['paid','Total Paid','circle-check','var(--h-4ade80)',0],['balance','Balance pa','clock','var(--h-f59e0b)',1],['ads','Ads Spent','megaphone','var(--h-a78bfa)',1],['msgs','Messages','phone','var(--h-f59e0b)',0],['roas','True ROAS','trending-up','var(--h-4ade80)',0],['cpm','Cost / Message','target','var(--h-a78bfa)',1]];
   var dline=function(k,a,b,inv){
     var d=b-a, good=inv?d<0:d>0, cls=d===0?'fin-n':(good?'fin-g':'fin-r');
     var pct=a?Math.round(d/Math.abs(a)*100):(b?100:0);
@@ -6177,7 +6178,7 @@ async function finRenderMonthCompare(){
   html+='<div class="fin-mc-tbl"><div class="fin-mc-row h"><span>Metric</span><span>'+na+'</span><span>'+nb+'</span><span style="text-align:right">Difference</span></div>';
   M.forEach(function(m){
     var k=m[0], a=A[k], b=B[k], mx=Math.max(Math.abs(a),Math.abs(b),0.0001);
-    var cell=function(v,strong){ return '<div class="fin-mc-cell"><b>'+fmt[k](v)+'</b><div class="fin-mc-bar"><i style="width:'+Math.max(1,Math.round(Math.abs(v)/mx*100))+'%;background:'+(strong?m[3]:'rgba(255,255,255,.25)')+'"></i></div></div>'; };
+    var cell=function(v,strong){ return '<div class="fin-mc-cell"><b>'+fmt[k](v)+'</b><div class="fin-mc-bar"><i style="width:'+Math.max(1,Math.round(Math.abs(v)/mx*100))+'%;background:'+(strong?m[3]:'rgba(var(--r-ffffff),.25)')+'"></i></div></div>'; };
     html+='<div class="fin-mc-row"><span class="lbl">'+gIcon(m[2],m[3],14)+m[1]+'</span>'+cell(a,false)+cell(b,true)+dline(k,a,b,m[4])+'</div>';
   });
   html+='</div>';
@@ -6187,7 +6188,7 @@ async function finRenderMonthCompare(){
     var lim=part.otherKey+'-'+String(Math.min(part.day,finMonthRange(part.otherKey).days)).padStart(2,'0');
     var same=part.other.rows.filter(function(o){ return o.order_date<=lim; }).reduce(function(t,o){return t+(Number(o.sales_amount)||0);},0);
     var dd=part.cur.sales-same, c2=dd>=0?'fin-g':'fin-r';
-    html+='<div class="fin-mc-note">'+gIcon('calendar-days','#facc15',13)+'<span>Hindi pa tapos ang '+part.name+' (day '+part.day+'). Sa parehong araw, '+part.on+' 1–'+part.day+': <b>'+money(same)+'</b> → <b class="'+c2+'">'+(dd>=0?'+':'−')+money(Math.abs(dd))+' ('+(same?(dd>=0?'+':'')+Math.round(dd/same*100)+'%':'—')+')</b></span></div>';
+    html+='<div class="fin-mc-note">'+gIcon('calendar-days','var(--h-facc15)',13)+'<span>Hindi pa tapos ang '+part.name+' (day '+part.day+'). Sa parehong araw, '+part.on+' 1–'+part.day+': <b>'+money(same)+'</b> → <b class="'+c2+'">'+(dd>=0?'+':'−')+money(Math.abs(dd))+' ('+(same?(dd>=0?'+':'')+Math.round(dd/same*100)+'%':'—')+')</b></span></div>';
   }
   body.innerHTML=html;
 }
@@ -6224,7 +6225,7 @@ var finCmpAnim=null, finCmpKind='';
 function finCmpIcon(kind){
   var box=document.getElementById('fin-cmp-lt'), ic=document.getElementById('fin-cmp-ic'); if(!box) return;
   var up=kind!=='trendingDown';
-  if(ic) ic.style.setProperty('--ic',up?'74,222,128':'248,113,113');
+  if(ic) ic.style.setProperty('--ic',up?'var(--r-4ade80)':'var(--r-f87171)');
   if(finCmpKind!==kind || !box.firstChild){
     if(finCmpAnim) finCmpAnim.destroy(); box.innerHTML='';
     finCmpAnim=atLottie(box,kind,up?[.29,.87,.5]:[.97,.44,.44]); finCmpKind=kind;
@@ -6270,19 +6271,19 @@ function renderAdsSpendChart(adsLog){
     var y=h-padBottom-barH;
     var isMax=val===maxVal;
     var dayLabel=String(a.spend_date||'').slice(8,10);
-    return '<rect x="'+x+'" y="'+y+'" width="'+barW+'" height="'+barH+'" rx="3" fill="'+(isMax?'#facc15':'#a78bfa')+'" fill-opacity="'+(isMax?'1':'0.75')+'"><title>'+fmtDate(a.spend_date)+': '+finPHP(val)+'</title></rect>'
-      +'<text x="'+(x+barW/2)+'" y="'+(h-8)+'" font-size="8" fill="#8a8a95" text-anchor="middle">'+dayLabel+'</text>';
+    return '<rect x="'+x+'" y="'+y+'" width="'+barW+'" height="'+barH+'" rx="3" fill="'+(isMax?'var(--h-facc15)':'var(--h-a78bfa)')+'" fill-opacity="'+(isMax?'1':'0.75')+'" data-tip="'+fmtDate(a.spend_date)+'|'+finPHP(val)+'"></rect>'
+      +'<text x="'+(x+barW/2)+'" y="'+(h-8)+'" font-size="8" fill="var(--h-8a8a95)" text-anchor="middle">'+dayLabel+'</text>';
   }).join('');
 
   var maxEntry=sorted.reduce(function(m,a){ return (Number(a.total_ads_spent)||0)>(Number(m.total_ads_spent)||0)?a:m; },sorted[0]);
   var cpmEntries=sorted.filter(function(a){return Number(a.cost_per_message)>0;});
   var bestCpm=cpmEntries.length?cpmEntries.reduce(function(m,a){return Number(a.cost_per_message)<Number(m.cost_per_message)?a:m;}):null;
 
-  wrap.innerHTML='<div class="form-card-title" style="margin-bottom:8px">'+gIcon('chart-column','#a78bfa',16)+' Daily ad spend trend</div>'
+  wrap.innerHTML='<div class="form-card-title" style="margin-bottom:8px">'+gIcon('chart-column','var(--h-a78bfa)',16)+' Daily ad spend trend</div>'
     +'<div style="overflow-x:auto;margin-bottom:10px;background:var(--bg4);border:0.5px solid var(--border2);border-radius:var(--radius);padding:10px"><svg width="'+w+'" height="'+h+'" viewBox="0 0 '+w+' '+h+'" style="display:block">'+bars+'</svg></div>'
     +'<div style="display:flex;gap:18px;flex-wrap:wrap;font-size:11px;color:var(--text3);margin-bottom:16px">'
-    +'<div class="fin-pill-ic">'+gIcon('trending-up','#f87171',13)+' Highest spend: <b style="color:var(--text)">'+fmtDate(maxEntry.spend_date)+'</b> — <b style="color:var(--purple)">'+finPHP(maxEntry.total_ads_spent)+'</b></div>'
-    +(bestCpm?'<div class="fin-pill-ic">'+gIcon('circle-check','#4ade80',13)+' Best cost/msg: <b style="color:var(--text)">'+fmtDate(bestCpm.spend_date)+'</b> — <b style="color:var(--green)">'+finPHP(bestCpm.cost_per_message)+'</b></div>':'')
+    +'<div class="fin-pill-ic">'+gIcon('trending-up','var(--h-f87171)',13)+' Highest spend: <b style="color:var(--text)">'+fmtDate(maxEntry.spend_date)+'</b> — <b style="color:var(--purple)">'+finPHP(maxEntry.total_ads_spent)+'</b></div>'
+    +(bestCpm?'<div class="fin-pill-ic">'+gIcon('circle-check','var(--h-4ade80)',13)+' Best cost/msg: <b style="color:var(--text)">'+fmtDate(bestCpm.spend_date)+'</b> — <b style="color:var(--green)">'+finPHP(bestCpm.cost_per_message)+'</b></div>':'')
     +'</div>';
 }
 
@@ -6300,12 +6301,12 @@ function renderFinAdsTable(adsLog){
       +'<div class="proj-row-del" title="Edit" onclick="editAdsSpend(\''+a.id+'\')" style="color:var(--yellow)"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z"/></svg></div>'
       +'<div class="proj-row-del" title="Delete" onclick="deleteAdsSpend(\''+a.id+'\')"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 01-2 2H7a2 2 0 01-2-2V6M8 6V4a2 2 0 012-2h4a2 2 0 012 2v2"/></svg></div>'
       +'</div>';
-  }).join(''):'<div class="table-empty"><div class="table-empty-icon">'+gIcon('megaphone','#a78bfa',30)+'</div>No ads spend logged in this period yet.</div>';
+  }).join(''):'<div class="table-empty"><div class="table-empty-icon">'+gIcon('megaphone','var(--h-a78bfa)',30)+'</div>No ads spend logged in this period yet.</div>';
 }
 
 function finStatusSelect(o,sc){
   var statuses=['Balance','Paid','Pending','Refunded'];
-  return '<select onchange="updateSaleStatus(\''+o.id+'\',this.value)" style="font-size:10px;font-weight:650;padding:3px 22px 3px 9px;border-radius:20px;background:'+sc+'22;color:'+sc+';border:0.5px solid '+sc+'55;cursor:pointer;appearance:auto">'
+  return '<select onchange="updateSaleStatus(\''+o.id+'\',this.value)" style="font-size:10px;font-weight:650;padding:3px 22px 3px 9px;border-radius:20px;background:color-mix(in srgb,'+sc+' 13%,transparent);color:'+sc+';border:0.5px solid color-mix(in srgb,'+sc+' 33%,transparent);cursor:pointer;appearance:auto">'
     +statuses.map(function(s){ return '<option value="'+s+'"'+((o.paid_status||'Balance')===s?' selected':'')+'>'+(s==='Paid'?'Fully Paid':s)+'</option>'; }).join('')
     +'</select>';
 }
@@ -6314,12 +6315,12 @@ function renderFinSalesTable(sales){
   var salesBody=document.getElementById('fin-sales-body');
   if(!salesBody) return;
   salesBody.innerHTML=sales.length?sales.map(function(o,i){
-    var statusColors={Paid:'#4ade80',Balance:'#facc15',Pending:'#fb923c',Refunded:'#f87171'};
-    var sc=statusColors[o.paid_status]||'#9a9aa5';
+    var statusColors={Paid:'var(--h-4ade80)',Balance:'var(--h-facc15)',Pending:'var(--h-fb923c)',Refunded:'var(--h-f87171)'};
+    var sc=statusColors[o.paid_status]||'var(--h-9a9aa5)';
     var subParts=[o.business||o.contact,o.notes].filter(Boolean);
     var pd=finPaidAmt(o), bl=finBalAmt(o), tt=Number(o.sales_amount)||0;
     var amtCell='<div style="font-weight:650;color:var(--green)">'+finPHP(tt)+'</div>'
-      +(o.paid_status==='Refunded'?'':(bl>0?'<div class="fin-amt-sub"><span>Paid <b style="color:#4ade80">'+finPHP(pd)+'</b></span><span>Bal <b style="color:#f59e0b">'+finPHP(bl)+'</b></span></div>':(tt>0?'<div class="fin-amt-sub"><b style="color:#4ade80">Fully paid</b></div>':'')))
+      +(o.paid_status==='Refunded'?'':(bl>0?'<div class="fin-amt-sub"><span>Paid <b style="color:var(--h-4ade80)">'+finPHP(pd)+'</b></span><span>Bal <b style="color:var(--h-f59e0b)">'+finPHP(bl)+'</b></span></div>':(tt>0?'<div class="fin-amt-sub"><b style="color:var(--h-4ade80)">Fully paid</b></div>':'')))
       ;
     return '<div class="table-row" style="grid-template-columns:0.4fr 0.9fr 1.6fr 0.9fr 0.6fr 1.25fr 1fr 1fr 32px 32px 32px;cursor:pointer" onclick="editSale(\''+o.id+'\')" title="Click to view / edit">'
       +'<div style="color:var(--text3);font-size:11px">'+(sales.length-i)+'</div>'
@@ -6328,13 +6329,13 @@ function renderFinSalesTable(sales){
       +'<div style="font-size:11px;color:var(--text2)">'+(o.order_package||'—')+'</div>'
       +'<div style="font-size:13px;font-weight:700;color:'+(finVideos(o)>1?'var(--yellow)':'var(--text2)')+'">'+finVideos(o)+'</div>'
       +'<div>'+amtCell+'</div>'
-      +'<div style="font-size:11px;color:var(--text2)">'+(o.va_name||'—')+(o.sale_source==='Organic'?' <span style="font-size:9px;font-weight:700;color:#4ade80;border:1px solid rgba(74,222,128,0.35);border-radius:8px;padding:1px 6px;margin-left:3px">'+gIcon('sprout','#4ade80',11)+' Organic</span>':'')+'</div>'
+      +'<div style="font-size:11px;color:var(--text2)">'+(o.va_name||'—')+(o.sale_source==='Organic'?' <span style="font-size:9px;font-weight:700;color:var(--h-4ade80);border:1px solid rgba(var(--r-4ade80),0.35);border-radius:8px;padding:1px 6px;margin-left:3px">'+gIcon('sprout','var(--h-4ade80)',11)+' Organic</span>':'')+'</div>'
       +'<div onclick="event.stopPropagation()">'+finStatusSelect(o,sc)+'</div>'
       +'<div class="proj-row-del" title="Edit" onclick="event.stopPropagation();editSale(\''+o.id+'\')"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z"/></svg></div>'
       +'<div class="proj-row-del" title="Generate Invoice" onclick="event.stopPropagation();openInvoiceModal(\''+o.id+'\')" style="color:var(--yellow)"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="9" y1="13" x2="15" y2="13"/><line x1="9" y1="17" x2="15" y2="17"/></svg></div>'
       +'<div class="proj-row-del" title="Delete" onclick="event.stopPropagation();deleteSale(\''+o.id+'\')"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 01-2 2H7a2 2 0 01-2-2V6M8 6V4a2 2 0 012-2h4a2 2 0 012 2v2"/></svg></div>'
       +'</div>';
-  }).join(''):'<div class="table-empty"><div class="table-empty-icon">'+gIcon('hand-coins','#4ade80',30)+'</div>No sales match'+(document.getElementById('fin-sales-search')?.value?' your search.':' in this period yet.')+'</div>';
+  }).join(''):'<div class="table-empty"><div class="table-empty-icon">'+gIcon('hand-coins','var(--h-4ade80)',30)+'</div>No sales match'+(document.getElementById('fin-sales-search')?.value?' your search.':' in this period yet.')+'</div>';
 }
 
 async function promptFinTarget(){
@@ -6343,7 +6344,7 @@ async function promptFinTarget(){
   var cmp=window._finCmp||{}, chips=[];
   if(cmp.lastFull>0){ chips.push({label:'Last month '+finPHP(cmp.lastFull),value:Math.round(cmp.lastFull)}); chips.push({label:'+20% vs last month',value:Math.round(cmp.lastFull*1.2/1000)*1000}); }
   if(cmp.best>0) chips.push({label:'Best month '+finPHP(cmp.best),value:Math.round(cmp.best)});
-  var input=await uiDialog({title:'Set sales target',message:'Para sa napiling date range. Lalabas sa "Gap to Target" kung magkano pa kulang.',icon:'target',iconColor:'167,139,250',
+  var input=await uiDialog({title:'Set sales target',message:'Para sa napiling date range. Lalabas sa "Gap to Target" kung magkano pa kulang.',icon:'target',iconColor:'var(--r-a78bfa)',
     input:{prefix:'₱',value:current||'',placeholder:'e.g. 200000'},chips:chips,okText:'Save target'});
   if(input===null) return;
   var val=parseFloat(String(input).replace(/[,₱\s]/g,''));
@@ -6478,7 +6479,7 @@ function editAdsSpend(id){
   document.getElementById('fin-ads-msgs').value=entry.total_messages||0;
   document.getElementById('fin-ads-notes').value=entry.notes||'';
   var titleEl=document.getElementById('fin-ads-form-title');
-  if(titleEl){ titleEl.innerHTML=gIcon('pencil','#facc15',14)+' Editing ads spend — '+ctEsc(fmtDate(entry.spend_date)); titleEl.style.display=''; }
+  if(titleEl){ titleEl.innerHTML=gIcon('pencil','var(--h-facc15)',14)+' Editing ads spend — '+ctEsc(fmtDate(entry.spend_date)); titleEl.style.display=''; }
   var submitBtn=document.getElementById('fin-ads-submit-btn');
   if(submitBtn) submitBtn.innerHTML='Update ads spend';
   var cancelBtn=document.getElementById('fin-ads-cancel-edit-btn');
@@ -6606,7 +6607,7 @@ function editSale(id){
   finSalePayCalc();
   document.getElementById('fin-sale-notes').value=sale.notes||'';
   var titleEl=document.getElementById('fin-sale-form-title');
-  if(titleEl){ titleEl.innerHTML=gIcon('pencil','#facc15',14)+' Editing sale — '+ctEsc(sale.client_name||''); titleEl.style.display=''; }
+  if(titleEl){ titleEl.innerHTML=gIcon('pencil','var(--h-facc15)',14)+' Editing sale — '+ctEsc(sale.client_name||''); titleEl.style.display=''; }
   var submitBtn=document.getElementById('fin-sale-submit-btn');
   if(submitBtn) submitBtn.innerHTML='Update sale';
   var cancelBtn=document.getElementById('fin-sale-cancel-edit-btn');
@@ -6673,7 +6674,7 @@ function editExpense(id){
   document.getElementById('fin-exp-amount').value=entry.amount||0;
   document.getElementById('fin-exp-notes').value=entry.notes||'';
   var titleEl=document.getElementById('fin-exp-form-title');
-  if(titleEl){ titleEl.innerHTML=gIcon('pencil','#facc15',14)+' Editing expense — '+ctEsc(entry.item_name||''); titleEl.style.display=''; }
+  if(titleEl){ titleEl.innerHTML=gIcon('pencil','var(--h-facc15)',14)+' Editing expense — '+ctEsc(entry.item_name||''); titleEl.style.display=''; }
   var submitBtn=document.getElementById('fin-exp-submit-btn');
   if(submitBtn) submitBtn.innerHTML='Update expense';
   var cancelBtn=document.getElementById('fin-exp-cancel-edit-btn');
@@ -6784,7 +6785,7 @@ async function finHistLoad(){
     finHistIndex('s',R[0]); finHistIndex('e',R[1].concat(R[2]));
     finHist.ready=true;
   }catch(e){
-    if(!finHist.ready){ var b=document.getElementById('fin-hy-body'); if(b) b.innerHTML='<div class="table-empty"><div class="table-empty-icon">'+gIcon('triangle-alert','#f59e0b',30)+'</div>Hindi ma-load ang yearly data: '+ctEsc(e.message||e)+'</div>'; }
+    if(!finHist.ready){ var b=document.getElementById('fin-hy-body'); if(b) b.innerHTML='<div class="table-empty"><div class="table-empty-icon">'+gIcon('triangle-alert','var(--h-f59e0b)',30)+'</div>Hindi ma-load ang yearly data: '+ctEsc(e.message||e)+'</div>'; }
     else showNotif('Hindi na-refresh ang yearly data: '+(e.message||e),'error');
     return finHist.ready;
   }
@@ -6863,7 +6864,7 @@ function finHistPeriod(S){
 }
 function finSetBest(byMonth){
   var bestM=Object.keys(byMonth).sort(function(a,b){ return byMonth[b]-byMonth[a]; })[0], best=document.getElementById('fin-best-sub');
-  if(best) best.innerHTML=bestM?'<span class="fin-pill-ic">'+gIcon('crown','#facc15',12)+' Best month:</span> <b>'+finHistName(bestM)+'</b> · <b>'+finPHP(byMonth[bestM])+'</b>':'';
+  if(best) best.innerHTML=bestM?'<span class="fin-pill-ic">'+gIcon('crown','var(--h-facc15)',12)+' Best month:</span> <b>'+finHistName(bestM)+'</b> · <b>'+finPHP(byMonth[bestM])+'</b>':'';
   return bestM?byMonth[bestM]:0;
 }
 function finHistGrowth(Y){
@@ -6919,7 +6920,7 @@ function finHistCards(S,P){
   set('hy-e-lbl',pre+' Expenses'); val('hy-e',P.e.c?P.e.t:null);
   set('hy-e-sub',!P.e.c?'Wala pang naka-encode':P.short?recs('e'):'<b>'+P.e.c+'</b> buwan may expenses');
   var mg=finHistMargin(P.n.t,P.ns);
-  set('hy-n-lbl',pre+' Net Profit'); val('hy-n',P.n.c?P.n.t:null,P.n.c&&P.n.t<0?'#f87171':'var(--green)');
+  set('hy-n-lbl',pre+' Net Profit'); val('hy-n',P.n.c?P.n.t:null,P.n.c&&P.n.t<0?'var(--h-f87171)':'var(--green)');
   set('hy-n-sub',!P.n.c?'Kailangan muna ng expenses':[mg?'<b>'+mg+'</b> ng sales':'',P.miss.length?'base sa <b>'+P.n.c+'</b> buwan na may expenses':''].filter(Boolean).join(' · '));
   if(P.short){
     set('hy-a-lbl','Average Sales / Day'); val('hy-a',P.s.c?P.s.t/P.gone:null); set('hy-a-sub',P.s.c?'Base sa <b>'+P.gone+'</b> araw':'');
@@ -6930,8 +6931,8 @@ function finHistCards(S,P){
   set('hy-b-lbl',P.short?'Best Day':'Best Month'); val('hy-b',P.best?P.bestV:null); set('hy-b-sub',P.best?finHistName(P.best):'');
   // Paalala: ano ang hindi kasama sa bilang
   var names=function(a){ return a.length>3?a.length+' buwan':a.map(finHistName).join(', '); }, h='';
-  if(P.part.length) h+='<div class="fin-hy-note">'+gIcon('calendar-days','#facc15',14)+'<span class="tx">Monthly total lang ang naka-encode sa <b>'+names(P.part)+'</b>, kaya hindi ito mahahati per araw. Mga naka-record sa system lang ang bilang dito. Piliin ang buong buwan para makita ang total.</span></div>';
-  if(P.miss.length) h+='<div class="fin-hy-note">'+gIcon('receipt','#facc15',14)+'<span class="tx">Wala pang expenses ang <b>'+names(P.miss)+'</b>, kaya hindi pa kasama sa net profit.</span>'+(finHistCanEdit()&&P.miss.some(function(k){ return k<S.cur; })?'<button type="button" class="ghost-btn" onclick="finHistFill()">Ilagay ang expenses</button>':'')+'</div>';
+  if(P.part.length) h+='<div class="fin-hy-note">'+gIcon('calendar-days','var(--h-facc15)',14)+'<span class="tx">Monthly total lang ang naka-encode sa <b>'+names(P.part)+'</b>, kaya hindi ito mahahati per araw. Mga naka-record sa system lang ang bilang dito. Piliin ang buong buwan para makita ang total.</span></div>';
+  if(P.miss.length) h+='<div class="fin-hy-note">'+gIcon('receipt','var(--h-facc15)',14)+'<span class="tx">Wala pang expenses ang <b>'+names(P.miss)+'</b>, kaya hindi pa kasama sa net profit.</span>'+(finHistCanEdit()&&P.miss.some(function(k){ return k<S.cur; })?'<button type="button" class="ghost-btn" onclick="finHistFill()">Ilagay ang expenses</button>':'')+'</div>';
   set('hy-note',h);
 }
 
@@ -7014,7 +7015,7 @@ function finHistPaintYears(S){
   document.getElementById('fin-hy-years').innerHTML=S.years.slice().reverse().map(function(y){
     var g=finHistGrowth(y), mg=y.n.c?finHistMargin(y.n.t,y.ns):'';
     return '<div class="fin-hy-yr'+(finHist.view.kind==='y'+y.y?' on':'')+'"><div class="t"><span>'+y.y+(y.y===S.cy?' <small>to date</small>':'')+'</span><button type="button" onclick="finHistView(\'y'+y.y+'\')" aria-label="Tingnan ang '+y.y+'">Tingnan</button></div>'
-      +line('Sales',y.s,'var(--green)')+line('Expenses',y.e,'#f87171')
+      +line('Sales',y.s,'var(--green)')+line('Expenses',y.e,'var(--h-f87171)')
       +'<div class="ln net"><span>Net profit</span><b class="'+(!y.n.c?'':y.n.t<0?'fin-r':'fin-g')+'">'+(y.n.c?finHistMoney(finHistRound(y.n.t)):'—')+'</b></div>'
       +'<div class="fin-sub">'+(mg?'<b>'+mg+'</b> ng sales ang net · ':'')+'sales avg <b>'+(y.s.dc?finPHP(Math.round(y.s.dt/y.s.dc)):'—')+'</b>/month'+(g?'<br>Sales '+g:'')
       +(y.miss.length?'<br><span class="fin-hy-miss">'+y.miss.length+' buwan wala pang expenses</span>':'')+'</div></div>';
@@ -7098,15 +7099,15 @@ async function loadFinancePage(){
     .then(function(res){ window._finAllSalesEver=res.data||[]; finPopulateClientDatalist(); });
 
   if(salesErr){
-    salesBody.innerHTML='<div class="table-empty"><div class="table-empty-icon">'+gIcon('triangle-alert','#f59e0b',30)+'</div>Couldn\'t load sales — make sure the <code>sales_orders</code> table exists in Supabase (see setup SQL).</div>';
+    salesBody.innerHTML='<div class="table-empty"><div class="table-empty-icon">'+gIcon('triangle-alert','var(--h-f59e0b)',30)+'</div>Couldn\'t load sales — make sure the <code>sales_orders</code> table exists in Supabase (see setup SQL).</div>';
   }
   if(expErr){
-    expBody.innerHTML='<div class="table-empty"><div class="table-empty-icon">'+gIcon('triangle-alert','#f59e0b',30)+'</div>Couldn\'t load expenses — make sure the <code>business_expenses</code> table exists in Supabase (see setup SQL).</div>';
+    expBody.innerHTML='<div class="table-empty"><div class="table-empty-icon">'+gIcon('triangle-alert','var(--h-f59e0b)',30)+'</div>Couldn\'t load expenses — make sure the <code>business_expenses</code> table exists in Supabase (see setup SQL).</div>';
   }
   sales=sales||[]; expenses=expenses||[]; adsLog=adsLog||[];
   if(adsErr){
     var adsBodyErr=document.getElementById('fin-ads-body');
-    if(adsBodyErr) adsBodyErr.innerHTML='<div class="table-empty"><div class="table-empty-icon">'+gIcon('triangle-alert','#f59e0b',30)+'</div>Couldn\'t load ads spend — make sure the <code>ads_spend_log</code> table exists in Supabase (see setup SQL).</div>';
+    if(adsBodyErr) adsBodyErr.innerHTML='<div class="table-empty"><div class="table-empty-icon">'+gIcon('triangle-alert','var(--h-f59e0b)',30)+'</div>Couldn\'t load ads spend — make sure the <code>ads_spend_log</code> table exists in Supabase (see setup SQL).</div>';
   }
 
   // ── Stats ──
@@ -7129,7 +7130,7 @@ async function loadFinancePage(){
   if(finCompareOn()) finRenderMonthCompare();
   finHist.p=finHistLoad();
   finRenderComparison(df,dt,totalSales);
-  var elN=document.getElementById('fin-stat-net'); if(elN){ elN.textContent=finPHP(net); elN.style.color=net>=0?'var(--green)':'#f87171'; }
+  var elN=document.getElementById('fin-stat-net'); if(elN){ elN.textContent=finPHP(net); elN.style.color=net>=0?'var(--green)':'var(--h-f87171)'; }
   var elA=document.getElementById('fin-stat-ads'); if(elA)elA.textContent=finPHP(totalAds);
   var elCpm=document.getElementById('fin-stat-cpm'); if(elCpm)elCpm.textContent=finPHP(avgCpm);
   var elMsgs=document.getElementById('fin-stat-msgs'); if(elMsgs)elMsgs.textContent=totalMsgs;
@@ -7138,7 +7139,7 @@ async function loadFinancePage(){
   var adRoas=totalAds>0?(totalSales/totalAds):0;
   // True ROAS = Total sales ÷ Total expenses (ads + iba pang gastos)
   var netRoas=allExpenses>0?totalSales/allExpenses:0;
-  var elRoas=document.getElementById('fin-stat-roas'); if(elRoas){ elRoas.textContent=netRoas.toFixed(2)+'x'; elRoas.style.color=netRoas>=1?'var(--green)':'#f87171'; }
+  var elRoas=document.getElementById('fin-stat-roas'); if(elRoas){ elRoas.textContent=netRoas.toFixed(2)+'x'; elRoas.style.color=netRoas>=1?'var(--green)':'var(--h-f87171)'; }
   var elRoasS=document.getElementById('fin-stat-roas-sub'); if(elRoasS) elRoasS.innerHTML=allExpenses>0?'Sales ÷ Total Expenses · Ads lang: <b>'+adRoas.toFixed(2)+'x</b>':'Walang expenses sa period na ito';
   var avgDaily=adsLog.length?(totalAds/adsLog.length):0;
   var elAvgDaily=document.getElementById('fin-stat-avgdaily'); if(elAvgDaily)elAvgDaily.textContent=finPHP(avgDaily);
@@ -7161,7 +7162,7 @@ async function loadFinancePage(){
       if(gapLabelEl) gapLabelEl.textContent='(of '+finPHP(target)+')';
       if(gapValEl){
         gapValEl.textContent=gap>0?finPHP(gap)+' to go':'Target hit! +'+finPHP(-gap);
-        gapValEl.style.color=gap>0?'#facc15':'#4ade80';
+        gapValEl.style.color=gap>0?'var(--h-facc15)':'var(--h-4ade80)';
         gapValEl.style.fontSize='22px';
         gapValEl.style.letterSpacing='-0.3px';
         gapValEl.style.textDecoration='none';
@@ -7190,9 +7191,9 @@ async function loadFinancePage(){
     var vaNames=Object.keys(perVa).sort(function(a,b){return perVa[b].sales-perVa[a].sales;});
     vaBoard.innerHTML=vaNames.length?vaNames.map(function(name,i){
       var v=perVa[name];
-      var mc=i===0?'250,204,21':i===1?'203,213,225':i===2?'217,140,80':'161,161,170';
+      var mc=i===0?'var(--r-facc15)':i===1?'var(--r-cbd5e1)':i===2?'var(--r-d98c50)':'var(--r-a1a1aa)';
       var medal='<span class="fin-medal" style="--ic:'+mc+'">'+gIcon(i===0?'crown':i<3?'award':'user','rgb('+mc+')',18)+'</span>';
-      return '<div style="display:flex;align-items:center;gap:10px;padding:10px 16px;background:'+(i===0?'rgba(250,204,21,0.08)':'var(--bg3)')+';border:0.5px solid '+(i===0?'rgba(250,204,21,0.3)':'var(--border2)')+';border-radius:12px">'
+      return '<div style="display:flex;align-items:center;gap:10px;padding:10px 16px;background:'+(i===0?'rgba(var(--r-facc15),0.08)':'var(--bg3)')+';border:0.5px solid '+(i===0?'rgba(var(--r-facc15),0.3)':'var(--border2)')+';border-radius:12px">'
         +medal
         +'<div><div style="font-size:12px;font-weight:700;color:var(--text)">'+name+'</div>'
         +'<div style="font-size:11px;color:var(--green);font-weight:650">'+finPHP(v.sales)+'</div>'
@@ -7205,12 +7206,12 @@ async function loadFinancePage(){
   var dailyBody=document.getElementById('fin-daily-body');
   if(dailyBody){
     if(!df||!dt){
-      dailyBody.innerHTML='<div class="table-empty"><div class="table-empty-icon">'+gIcon('calendar-days','#f59e0b',30)+'</div>Pick a specific date range above to see the daily breakdown.</div>';
+      dailyBody.innerHTML='<div class="table-empty"><div class="table-empty-icon">'+gIcon('calendar-days','var(--h-f59e0b)',30)+'</div>Pick a specific date range above to see the daily breakdown.</div>';
     } else {
       var start=new Date(df+'T00:00:00'), end=new Date(dt+'T00:00:00');
       var spanDays=Math.round((end-start)/86400000)+1;
       if(spanDays>62){
-        dailyBody.innerHTML='<div class="table-empty"><div class="table-empty-icon">'+gIcon('calendar-days','#f59e0b',30)+'</div>Range is over 2 months — narrow it down (e.g. This Month) for a readable daily list.</div>';
+        dailyBody.innerHTML='<div class="table-empty"><div class="table-empty-icon">'+gIcon('calendar-days','var(--h-f59e0b)',30)+'</div>Range is over 2 months — narrow it down (e.g. This Month) for a readable daily list.</div>';
       } else {
         var byDate={};
         sales.forEach(function(o){
@@ -7227,7 +7228,7 @@ async function loadFinancePage(){
             +'<div class="row-date">'+fmtDate(key)+'</div>'
             +'<div style="font-size:11px;color:var(--text2)">'+info.count+'</div>'
             +'<div style="font-weight:650;color:'+(hasSale?'var(--green)':'var(--text3)')+'">'+finPHP(info.total)+'</div>'
-            +'<div><span style="font-size:10px;font-weight:650;padding:3px 9px;border-radius:20px;background:'+(hasSale?'rgba(74,222,128,0.14);color:#4ade80':'rgba(239,68,68,0.1);color:#f87171')+'">'+(hasSale?'Has Sale':'No Sale')+'</span></div>'
+            +'<div><span style="font-size:10px;font-weight:650;padding:3px 9px;border-radius:20px;background:'+(hasSale?'rgba(var(--r-4ade80),0.14);color:var(--h-4ade80)':'rgba(var(--r-ef4444),0.1);color:var(--h-f87171)')+'">'+(hasSale?'Has Sale':'No Sale')+'</span></div>'
             +'</div>');
         }
         dailyBody.innerHTML=rows.reverse().join('');
@@ -7251,12 +7252,12 @@ async function loadFinancePage(){
         +'<div class="row-date">'+fmtDate(e.expense_date)+'</div>'
         +'<div style="font-size:11px;color:var(--text2)">'+(e.category||'—')+'</div>'
         +'<div class="row-name">'+(e.item_name||'—')+'</div>'
-        +'<div style="font-weight:650;color:#f87171">'+finPHP(e.amount)+'</div>'
+        +'<div style="font-weight:650;color:var(--h-f87171)">'+finPHP(e.amount)+'</div>'
         +'<div style="font-size:11px;color:var(--text3)">'+(e.notes||'—')+'</div>'
         +'<div class="proj-row-del" title="Edit" onclick="editExpense(\''+e.id+'\')" style="color:var(--yellow)"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z"/></svg></div>'
         +'<div class="proj-row-del" title="Delete" onclick="deleteExpense(\''+e.id+'\')"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 01-2 2H7a2 2 0 01-2-2V6M8 6V4a2 2 0 012-2h4a2 2 0 012 2v2"/></svg></div>'
         +'</div>';
-    }).join(''):'<div class="table-empty"><div class="table-empty-icon">'+gIcon('receipt','#f87171',30)+'</div>No expenses in this period yet.</div>';
+    }).join(''):'<div class="table-empty"><div class="table-empty-icon">'+gIcon('receipt','var(--h-f87171)',30)+'</div>No expenses in this period yet.</div>';
   }
 }
 
@@ -7603,7 +7604,7 @@ async function quickAssignModal(projectId, e){
   if(!picker){
     picker=document.createElement('div');
     picker.id='quick-assign-picker';
-    picker.style.cssText='position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);background:var(--bg2);border:0.5px solid var(--border2);border-radius:var(--radius-lg);padding:1.25rem;z-index:9999;min-width:280px;box-shadow:0 16px 48px rgba(0,0,0,0.6)';
+    picker.style.cssText='position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);background:var(--bg2);border:0.5px solid var(--border2);border-radius:var(--radius-lg);padding:1.25rem;z-index:9999;min-width:280px;box-shadow:0 16px 48px rgba(var(--r-shadow),calc(0.6*var(--shk)))';
     document.body.appendChild(picker);
   }
   picker.innerHTML='<div style="font-size:13px;font-weight:700;color:var(--text);margin-bottom:4px">Assign project</div>'
@@ -7901,7 +7902,7 @@ async function startAutoGenerate() {
     // Update prompt row status
     var row = document.getElementById('ic-prompt-row-' + i);
     var rowStatus = document.getElementById('ic-prompt-status-' + i);
-    if (row) row.style.borderColor = 'rgba(250,204,21,0.4)';
+    if (row) row.style.borderColor = 'rgba(var(--r-facc15),0.4)';
     if (rowStatus) rowStatus.innerHTML = '<span class="spinner"></span>';
 
     // Update card
@@ -7931,7 +7932,7 @@ async function startAutoGenerate() {
         card.appendChild(dlBtn);
       }
 
-      if (row) row.style.borderColor = 'rgba(34,197,94,0.3)';
+      if (row) row.style.borderColor = 'rgba(var(--r-22c55e),0.3)';
       if (rowStatus) rowStatus.innerHTML = '<span style="color:var(--green)">✓ Done</span>';
 
     } catch(e) {
@@ -8119,12 +8120,12 @@ function fuRenderClientDd(filter){
   var f = (filter||'').trim().toLowerCase();
   var items = fuClientOptions.filter(function(o){ return !f || o.name.toLowerCase().indexOf(f)>=0; });
   if (!items.length){
-    list.innerHTML = '<div style="padding:10px 11px;font-size:12px;color:#7a7a85">No match — use \'Type new\' below</div>';
+    list.innerHTML = '<div style="padding:10px 11px;font-size:12px;color:var(--h-7a7a85)">No match — use \'Type new\' below</div>';
     return;
   }
   list.innerHTML = items.map(function(o){
     return '<div class="fu-dd-item" onclick="fuClientDdPick(\''+o.id+'\', \''+o.name.replace(/'/g,"\\'").replace(/"/g,'&quot;')+'\')">'
-      + '<span class="fu-dd-dot" style="background:rgba(255,255,255,0.2)"></span>'
+      + '<span class="fu-dd-dot" style="background:rgba(var(--r-ffffff),0.2)"></span>'
       + escapeHtml(o.name) + '</div>';
   }).join('');
 }
@@ -8144,7 +8145,7 @@ function fuClientDdFilter(v){ fuRenderClientDd(v); }
 function fuClientDdSetLabel(text, isPlaceholder){
   var dd = document.getElementById('fu-dd-client');
   var lbl = dd ? dd.querySelector('[data-label]') : null;
-  if (lbl){ lbl.textContent = text; lbl.style.color = isPlaceholder ? '#8a8a95' : '#f2f2f5'; }
+  if (lbl){ lbl.textContent = text; lbl.style.color = isPlaceholder ? 'var(--h-8a8a95)' : 'var(--h-f2f2f5)'; }
 }
 function fuClientDdPick(pid, name){
   document.getElementById('fu-client-select').value = pid;      // real project id
@@ -8256,12 +8257,12 @@ async function loadFuHistory(){
   box.innerHTML=fuHistoryItems.map(function(h){
     var act=(h.action||'').toLowerCase();
     var conf={
-      'published':{bg:'rgba(94,234,212,0.14)',c:'#5eead4',t:'Published'},
-      'unpublished':{bg:'rgba(251,146,60,0.15)',c:'#fb923c',t:'Unpublished'},
-      'done':{bg:'rgba(250,204,21,0.14)',c:'#facc15',t:'Done'},
-      'uploaded':{bg:'rgba(96,165,250,0.14)',c:'#7db4fb',t:'Uploaded'}
+      'published':{bg:'rgba(var(--r-5eead4),0.14)',c:'var(--h-5eead4)',t:'Published'},
+      'unpublished':{bg:'rgba(var(--r-fb923c),0.15)',c:'var(--h-fb923c)',t:'Unpublished'},
+      'done':{bg:'rgba(var(--r-facc15),0.14)',c:'var(--h-facc15)',t:'Done'},
+      'uploaded':{bg:'rgba(var(--r-60a5fa),0.14)',c:'var(--h-7db4fb)',t:'Uploaded'}
     };
-    var cf=conf[act]||{bg:'rgba(255,255,255,0.06)',c:'#c8c8d0',t:(h.action||'\u2014')};
+    var cf=conf[act]||{bg:'rgba(var(--r-ffffff),0.06)',c:'var(--h-c8c8d0)',t:(h.action||'\u2014')};
     var badge='<span style="background:'+cf.bg+';color:'+cf.c+';font-size:10px;font-weight:650;padding:3px 9px;border-radius:20px">'+cf.t+'</span>';
     var when=h.created_at?new Date(h.created_at).toLocaleString('en-PH',{month:'short',day:'numeric',year:'numeric',hour:'numeric',minute:'2-digit'}):'\u2014';
     return '<div class="ob-hist-row">'
@@ -8378,25 +8379,25 @@ function filterForUpload(){
 var CONNECTORS = [
   {
     id: 'openai', name: 'OpenAI', sub: 'GPT Image 2 — static ad creatives',
-    icon: '◉', iconBg: 'rgba(74,222,128,0.1)', iconColor: '#6ee7a0',
+    icon: '◉', iconBg: 'rgba(var(--r-4ade80),0.1)', iconColor: 'var(--h-6ee7a0)',
     placeholder: 'sk-...', keyUrl: 'https://platform.openai.com/api-keys',
     keyUrlLabel: 'platform.openai.com', available: true
   },
   {
     id: 'grok', name: 'Grok — xAI', sub: 'Image at text generation',
-    icon: '𝕏', iconBg: 'rgba(255,255,255,0.06)', iconColor: '#e8e8ec',
+    icon: '𝕏', iconBg: 'rgba(var(--r-ffffff),0.06)', iconColor: 'var(--h-e8e8ec)',
     placeholder: 'xai-...', keyUrl: 'https://console.x.ai',
     keyUrlLabel: 'console.x.ai', available: true
   },
   {
     id: 'gemini', name: 'Google Gemini / Veo', sub: 'Image at video generation',
-    icon: '◆', iconBg: 'rgba(96,165,250,0.12)', iconColor: '#7db4fb',
+    icon: '◆', iconBg: 'rgba(var(--r-60a5fa),0.12)', iconColor: 'var(--h-7db4fb)',
     placeholder: 'AIza...', keyUrl: 'https://aistudio.google.com/apikey',
     keyUrlLabel: 'aistudio.google.com', available: true
   },
   {
     id: 'flow', name: 'Google Flow', sub: 'Walang public API — hindi maikokonekta',
-    icon: '▶', iconBg: 'rgba(255,255,255,0.04)', iconColor: '#8a8a95',
+    icon: '▶', iconBg: 'rgba(var(--r-ffffff),0.04)', iconColor: 'var(--h-8a8a95)',
     available: false,
     note: 'Ang Flow ay consumer app lang — walang API na pwedeng tawagin mula dito. Para magamit ang Flow account mo, kailangan ng browser extension (AdFlow), hindi sa loob ng AdGenius Marketing Agency.'
   }
@@ -8435,8 +8436,8 @@ function renderConnectors(){
       return '<div class="conn-card unavailable">'
         + '<div class="conn-top">'
         +   '<div class="conn-ico" style="background:'+c.iconBg+';color:'+c.iconColor+'">'+c.icon+'</div>'
-        +   '<div style="flex:1"><div class="conn-name" style="color:#8a8a95">'+c.name+'</div><div class="conn-sub">'+c.sub+'</div></div>'
-        +   '<span class="conn-badge" style="background:rgba(255,255,255,0.04);color:#8a8a95;border:0.5px solid rgba(255,255,255,0.08)">Unavailable</span>'
+        +   '<div style="flex:1"><div class="conn-name" style="color:var(--h-8a8a95)">'+c.name+'</div><div class="conn-sub">'+c.sub+'</div></div>'
+        +   '<span class="conn-badge" style="background:rgba(var(--r-ffffff),0.04);color:var(--h-8a8a95);border:0.5px solid rgba(var(--r-ffffff),0.08)">Unavailable</span>'
         + '</div>'
         + '<div class="conn-body"><div class="conn-note" style="margin-top:0">'+c.note+'</div></div>'
         + '</div>';
@@ -8445,22 +8446,22 @@ function renderConnectors(){
     var st = connectorState[c.id];
     var isConn = st && st.masked;
     var badge = isConn
-      ? '<span class="conn-badge" style="background:rgba(74,222,128,0.16);color:#6ee7a0;border:0.5px solid rgba(74,222,128,0.35)">● Connected</span>'
-      : '<span class="conn-badge" style="background:rgba(255,255,255,0.05);color:#8a8a95;border:0.5px solid rgba(255,255,255,0.1)">Not connected</span>';
+      ? '<span class="conn-badge" style="background:rgba(var(--r-4ade80),0.16);color:var(--h-6ee7a0);border:0.5px solid rgba(var(--r-4ade80),0.35)">● Connected</span>'
+      : '<span class="conn-badge" style="background:rgba(var(--r-ffffff),0.05);color:var(--h-8a8a95);border:0.5px solid rgba(var(--r-ffffff),0.1)">Not connected</span>';
 
     var body;
     if (isConn){
       var tested = '';
-      if (st.status === 'working') tested = 'Huling na-test: <b style="color:#6ee7a0">gumagana</b>';
-      else if (st.status === 'failed') tested = 'Huling na-test: <b style="color:#f87171">hindi gumana</b>';
+      if (st.status === 'working') tested = 'Huling na-test: <b style="color:var(--h-6ee7a0)">gumagana</b>';
+      else if (st.status === 'failed') tested = 'Huling na-test: <b style="color:var(--h-f87171)">hindi gumana</b>';
       else tested = 'Hindi pa na-test';
       if (st.lastTested) tested += ' · ' + new Date(st.lastTested).toLocaleString('en-PH', { month:'short', day:'numeric', hour:'numeric', minute:'2-digit' });
 
       body = '<div class="conn-body">'
         + '<div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">'
-        +   '<span style="font-family:ui-monospace,monospace;font-size:12px;color:#9a9aa5;flex:1;min-width:180px">'+st.masked+'</span>'
+        +   '<span style="font-family:ui-monospace,monospace;font-size:12px;color:var(--h-9a9aa5);flex:1;min-width:180px">'+st.masked+'</span>'
         +   '<button class="conn-btn ghost" onclick="testConnector(\''+c.id+'\')" id="conn-test-'+c.id+'">Test</button>'
-        +   '<button class="conn-btn" onclick="disconnectConnector(\''+c.id+'\')" style="background:rgba(239,68,68,0.12);color:#f87171;border:0.5px solid rgba(239,68,68,0.3)">Disconnect</button>'
+        +   '<button class="conn-btn" onclick="disconnectConnector(\''+c.id+'\')" style="background:rgba(var(--r-ef4444),0.12);color:var(--h-f87171);border:0.5px solid rgba(var(--r-ef4444),0.3)">Disconnect</button>'
         + '</div>'
         + '<div class="conn-note">'+tested+'</div>'
         + '</div>';
@@ -8468,7 +8469,7 @@ function renderConnectors(){
       body = '<div class="conn-body">'
         + '<input class="conn-in" id="conn-key-'+c.id+'" placeholder="'+c.placeholder+'" autocomplete="off"/>'
         + '<div style="display:flex;gap:9px;margin-top:10px">'
-        +   '<button class="conn-btn" onclick="saveConnector(\''+c.id+'\')" style="background:var(--yellow,#facc15);color:#111" id="conn-save-'+c.id+'">Connect</button>'
+        +   '<button class="conn-btn" onclick="saveConnector(\''+c.id+'\')" style="background:var(--yellow,var(--h-facc15));color:var(--h-111111)" id="conn-save-'+c.id+'">Connect</button>'
         + '</div>'
         + '<div class="conn-note">Kunin ang key sa <a class="conn-link" href="'+c.keyUrl+'" target="_blank" rel="noopener">'+c.keyUrlLabel+'</a> — kailangan ng billing account.</div>'
         + '</div>';
@@ -8593,14 +8594,14 @@ function fuToggleArchive(){
   var btn = document.getElementById('fu-archive-btn');
   if (btn){
     if (forUploadState.showArchive){
-      btn.style.background = 'rgba(250,204,21,0.16)';
+      btn.style.background = 'rgba(var(--r-facc15),0.16)';
       btn.style.color = 'var(--yellow)';
-      btn.style.borderColor = 'rgba(250,204,21,0.45)';
+      btn.style.borderColor = 'rgba(var(--r-facc15),0.45)';
       btn.innerHTML = "<svg width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='1.8' style='vertical-align:-2px;margin-right:6px'><rect x='2' y='4' width='20' height='5' rx='1'/><path d='M4 9v9a2 2 0 002 2h12a2 2 0 002-2V9'/><line x1='10' y1='13' x2='14' y2='13'/></svg>Viewing Archive — back to Active";
     } else {
-      btn.style.background = 'var(--bg2,#17171b)';
-      btn.style.color = 'var(--text2,#c8c8d0)';
-      btn.style.borderColor = 'rgba(255,255,255,0.09)';
+      btn.style.background = 'var(--bg2,var(--h-17171b))';
+      btn.style.color = 'var(--text2,var(--h-c8c8d0))';
+      btn.style.borderColor = 'rgba(var(--r-ffffff),0.09)';
       btn.innerHTML = "<svg width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='1.8' style='vertical-align:-2px;margin-right:6px'><rect x='2' y='4' width='20' height='5' rx='1'/><path d='M4 9v9a2 2 0 002 2h12a2 2 0 002-2V9'/><line x1='10' y1='13' x2='14' y2='13'/></svg>Archive (tracking)";
     }
   }
@@ -8614,32 +8615,32 @@ function fuCountdown(expiresAt){
   var h = Math.floor(ms / (1000*60*60));
   var m = Math.floor((ms % (1000*60*60)) / (1000*60));
   var label = h > 0 ? ('Archives in ' + h + 'h') : ('Archives in ' + m + 'm');
-  return '<div style="font-size:9px;color:#f5a623;margin-top:4px;font-weight:600;display:flex;align-items:center;gap:3px"><svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>' + label + '</div>';
+  return '<div style="font-size:9px;color:var(--h-f5a623);margin-top:4px;font-weight:600;display:flex;align-items:center;gap:3px"><svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>' + label + '</div>';
 }
 
 function fuPageBadge(page){
-  if (!page) return '<span style="color:#8a8a95">—</span>';
+  if (!page) return '<span style="color:var(--h-8a8a95)">—</span>';
   var styles = {
-    'VIRAL UGC':       { bg:'rgba(167,139,250,0.16)', c:'#b9a5fc', bd:'rgba(167,139,250,0.4)' },
-    'HCSI':            { bg:'rgba(250,204,21,0.16)',  c:'#fbd94f', bd:'rgba(250,204,21,0.4)' },
-    'AI UNIVERSITY':   { bg:'rgba(96,165,250,0.16)',  c:'#7db4fb', bd:'rgba(96,165,250,0.4)' },
-    'MERCH CREATIVES': { bg:'rgba(74,222,128,0.16)',  c:'#6ee7a0', bd:'rgba(74,222,128,0.4)' },
-    'BATIK MALONG':    { bg:'rgba(244,114,182,0.16)', c:'#f792c4', bd:'rgba(244,114,182,0.4)' },
-    'BATIK BAG':       { bg:'rgba(251,146,60,0.16)',  c:'#fcae72', bd:'rgba(251,146,60,0.4)' }
+    'VIRAL UGC':       { bg:'rgba(var(--r-a78bfa),0.16)', c:'var(--h-b9a5fc)', bd:'rgba(var(--r-a78bfa),0.4)' },
+    'HCSI':            { bg:'rgba(var(--r-facc15),0.16)',  c:'var(--h-fbd94f)', bd:'rgba(var(--r-facc15),0.4)' },
+    'AI UNIVERSITY':   { bg:'rgba(var(--r-60a5fa),0.16)',  c:'var(--h-7db4fb)', bd:'rgba(var(--r-60a5fa),0.4)' },
+    'MERCH CREATIVES': { bg:'rgba(var(--r-4ade80),0.16)',  c:'var(--h-6ee7a0)', bd:'rgba(var(--r-4ade80),0.4)' },
+    'BATIK MALONG':    { bg:'rgba(var(--r-f472b6),0.16)', c:'var(--h-f792c4)', bd:'rgba(var(--r-f472b6),0.4)' },
+    'BATIK BAG':       { bg:'rgba(var(--r-fb923c),0.16)',  c:'var(--h-fcae72)', bd:'rgba(var(--r-fb923c),0.4)' }
   };
-  var s = styles[page] || { bg:'rgba(255,255,255,0.06)', c:'#c8c8d0', bd:'rgba(255,255,255,0.12)' };
+  var s = styles[page] || { bg:'rgba(var(--r-ffffff),0.06)', c:'var(--h-c8c8d0)', bd:'rgba(var(--r-ffffff),0.12)' };
   return '<span style="font-size:9px;padding:4px 12px;border-radius:20px;background:'+s.bg+';color:'+s.c+';border:0.5px solid '+s.bd+';font-weight:750;letter-spacing:0.03em">'+escapeHtml(page)+'</span>';
 }
 
 function fuStaffChip(name){
   name = name || 'Unknown';
   var initial = name.trim().charAt(0).toUpperCase();
-  var colors = ['#f472b6','#38bdf8','#a78bfa','#34d399','#fbbf24','#fb7185','#22d3ee','#c084fc'];
+  var colors = ['var(--h-f472b6)','var(--h-38bdf8)','var(--h-a78bfa)','var(--h-34d399)','var(--h-fbbf24)','var(--h-fb7185)','var(--h-22d3ee)','var(--h-c084fc)'];
   var idx = 0; for (var i=0;i<name.length;i++){ idx += name.charCodeAt(i); }
   var col = colors[idx % colors.length];
   return '<div style="display:flex;align-items:center;gap:9px">'
-    + '<div style="width:28px;height:28px;border-radius:50%;background:'+col+'26;border:0.5px solid '+col+'66;color:'+col+';display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:750;flex-shrink:0">'+initial+'</div>'
-    + '<span style="font-size:12px;font-weight:600;color:#d4d4dc">'+escapeHtml(name)+'</span>'
+    + '<div style="width:28px;height:28px;border-radius:50%;background:color-mix(in srgb,'+col+' 15%,transparent);border:0.5px solid color-mix(in srgb,'+col+' 40%,transparent);color:'+col+';display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:750;flex-shrink:0">'+initial+'</div>'
+    + '<span style="font-size:12px;font-weight:600;color:var(--h-d4d4dc)">'+escapeHtml(name)+'</span>'
     + '</div>';
 }
 
@@ -8702,8 +8703,8 @@ function renderForUpload(){
   var items = forUploadState.filtered;
   if (!items.length){
     body.innerHTML = '<div class="table-empty"><div class="table-empty-icon">'
-      + '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#8a8a95" stroke-width="1.5"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>'
-      + '</div>No creatives yet in <b style="color:#facc15">'+escapeHtml(fuActiveCat)+'</b>. Click "Add creative" above!</div>';
+      + '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="var(--h-8a8a95)" stroke-width="1.5"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>'
+      + '</div>No creatives yet in <b style="color:var(--h-facc15)">'+escapeHtml(fuActiveCat)+'</b>. Click "Add creative" above!</div>';
     return;
   }
   body.innerHTML = items.map(function(c){
@@ -8714,17 +8715,17 @@ function renderForUpload(){
     var isPublished = c.status === 'Published';
     var adCopy = c.ad_copy
       ? '<button class="fu-adcopy-btn" data-id="'+c.id+'" style="cursor:pointer;color:var(--yellow);background:none;border:none;font-size:11px;font-weight:600;display:inline-flex;align-items:center;gap:4px;padding:0"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>View</button>'
-      : '<span style="color:#8a8a95">—</span>';
-    var fileLink = c.file_link ? '<a href="'+c.file_link+'" target="_blank" style="color:var(--yellow);font-size:11px;font-weight:600;display:inline-flex;align-items:center;gap:4px"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10 13a5 5 0 007 0l3-3a5 5 0 00-7-7l-1 1"/><path d="M14 11a5 5 0 00-7 0l-3 3a5 5 0 007 7l1-1"/></svg>Open</a>' : '<span style="color:#8a8a95">—</span>';
+      : '<span style="color:var(--h-8a8a95)">—</span>';
+    var fileLink = c.file_link ? '<a href="'+c.file_link+'" target="_blank" style="color:var(--yellow);font-size:11px;font-weight:600;display:inline-flex;align-items:center;gap:4px"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10 13a5 5 0 007 0l3-3a5 5 0 00-7-7l-1 1"/><path d="M14 11a5 5 0 00-7 0l-3 3a5 5 0 007 7l1-1"/></svg>Open</a>' : '<span style="color:var(--h-8a8a95)">—</span>';
     var headline = c.headline
-      ? '<button class="fu-headline-btn" data-headline="'+escapeHtml(c.headline)+'" title="Click to copy" style="cursor:pointer;background:none;border:none;color:#d4d4dc;font-size:11px;text-align:left;padding:0;display:inline-flex;align-items:center;gap:5px">'+escapeHtml(c.headline.substring(0,26))+(c.headline.length>26?'…':'')+'<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="#8a8a95" stroke-width="2" style="flex-shrink:0"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg></button>'
-      : '<span style="color:#8a8a95">—</span>';
+      ? '<button class="fu-headline-btn" data-headline="'+escapeHtml(c.headline)+'" title="Click to copy" style="cursor:pointer;background:none;border:none;color:var(--h-d4d4dc);font-size:11px;text-align:left;padding:0;display:inline-flex;align-items:center;gap:5px">'+escapeHtml(c.headline.substring(0,26))+(c.headline.length>26?'…':'')+'<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="var(--h-8a8a95)" stroke-width="2" style="flex-shrink:0"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg></button>'
+      : '<span style="color:var(--h-8a8a95)">—</span>';
 
     // ── CAPSULE STATUS DROPDOWN ──
     var isDone = c.status === 'Done';
-    var pillText  = isPublished ? '#4ade80' : (isDone ? '#facc15' : '#f87171');
-    var pillBorder= isPublished ? 'rgba(34,197,94,0.45)' : (isDone ? 'rgba(250,204,21,0.45)' : 'rgba(239,68,68,0.45)');
-    var pillBg    = isPublished ? 'linear-gradient(180deg,rgba(34,197,94,0.22),rgba(34,197,94,0.12))' : (isDone ? 'linear-gradient(180deg,rgba(250,204,21,0.22),rgba(250,204,21,0.12))' : 'linear-gradient(180deg,rgba(239,68,68,0.22),rgba(239,68,68,0.12))');
+    var pillText  = isPublished ? 'var(--h-4ade80)' : (isDone ? 'var(--h-facc15)' : 'var(--h-f87171)');
+    var pillBorder= isPublished ? 'rgba(var(--r-22c55e),0.45)' : (isDone ? 'rgba(var(--r-facc15),0.45)' : 'rgba(var(--r-ef4444),0.45)');
+    var pillBg    = isPublished ? 'linear-gradient(180deg,rgba(var(--r-22c55e),0.22),rgba(var(--r-22c55e),0.12))' : (isDone ? 'linear-gradient(180deg,rgba(var(--r-facc15),0.22),rgba(var(--r-facc15),0.12))' : 'linear-gradient(180deg,rgba(var(--r-ef4444),0.22),rgba(var(--r-ef4444),0.12))');
     var statusCell =
       '<div class="fu-status-dd" id="fu-sdd-'+c.id+'">'
       + '<button class="fu-status-pill" onclick="fuStatusToggle(\''+c.id+'\')" style="background:'+pillBg+';color:'+pillText+';border:0.5px solid '+pillBorder+'">'
@@ -8733,9 +8734,9 @@ function renderForUpload(){
       +   '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"/></svg>'
       + '</button>'
       + '<div class="fu-status-menu">'
-      +   '<div class="fu-status-opt" onclick="fuStatusPick(\''+c.id+'\',\'Unpublished\')"><span class="fu-pill-dot" style="background:#f87171"></span>Unpublished</div>'
-      +   '<div class="fu-status-opt" onclick="fuStatusPick(\''+c.id+'\',\'Done\')"><span class="fu-pill-dot" style="background:#facc15"></span>Done</div>'
-      +   '<div class="fu-status-opt" onclick="fuStatusPick(\''+c.id+'\',\'Published\')"><span class="fu-pill-dot" style="background:#4ade80"></span>Published</div>'
+      +   '<div class="fu-status-opt" onclick="fuStatusPick(\''+c.id+'\',\'Unpublished\')"><span class="fu-pill-dot" style="background:var(--h-f87171)"></span>Unpublished</div>'
+      +   '<div class="fu-status-opt" onclick="fuStatusPick(\''+c.id+'\',\'Done\')"><span class="fu-pill-dot" style="background:var(--h-facc15)"></span>Done</div>'
+      +   '<div class="fu-status-opt" onclick="fuStatusPick(\''+c.id+'\',\'Published\')"><span class="fu-pill-dot" style="background:var(--h-4ade80)"></span>Published</div>'
       + '</div>'
       + (isPublished ? fuCountdown(c.expires_at) : '')
       + '</div>';
@@ -8745,24 +8746,24 @@ function renderForUpload(){
       ? '<div class="fu-newclient">'
         + '<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>'
         + '<span>'+escapeHtml(c.client_name)+'</span></div>'
-      : '<span style="color:#7a7a85;font-size:11px">—</span>';
+      : '<span style="color:var(--h-7a7a85);font-size:11px">—</span>';
     var tagsCell = '';
-    if (c.is_freebies) tagsCell += '<span class="fu-row-tag" style="background:rgba(74,222,128,0.14);color:#6ee7a0;border:0.5px solid rgba(74,222,128,0.3)">Freebies</span>';
-    if (c.is_direct_client) tagsCell += '<span class="fu-row-tag" style="background:rgba(96,165,250,0.14);color:#7db4fb;border:0.5px solid rgba(96,165,250,0.3)">Direct client</span>';
-    if (!tagsCell) tagsCell = '<span style="color:#7a7a85;font-size:11px">—</span>';
+    if (c.is_freebies) tagsCell += '<span class="fu-row-tag" style="background:rgba(var(--r-4ade80),0.14);color:var(--h-6ee7a0);border:0.5px solid rgba(var(--r-4ade80),0.3)">Freebies</span>';
+    if (c.is_direct_client) tagsCell += '<span class="fu-row-tag" style="background:rgba(var(--r-60a5fa),0.14);color:var(--h-7db4fb);border:0.5px solid rgba(var(--r-60a5fa),0.3)">Direct client</span>';
+    if (!tagsCell) tagsCell = '<span style="color:var(--h-7a7a85);font-size:11px">—</span>';
 
     return '<div class="table-row fu-row" style="grid-template-columns:1fr 1.5fr 1fr 0.9fr 0.9fr 0.6fr 0.65fr 1.1fr 1fr 1.1fr;align-items:center">'
       + '<div>'+fuStaffChip(c.owner_name)+'</div>'
-      + '<div><div class="row-name" style="font-weight:600;color:#f4f4f7">'+escapeHtml(c.project_name||'—')+'</div>'+namingTag+fuFreebiesTag(c)+'</div>'
+      + '<div><div class="row-name" style="font-weight:600;color:var(--h-f4f4f7)">'+escapeHtml(c.project_name||'—')+'</div>'+namingTag+fuFreebiesTag(c)+'</div>'
       + '<div>'+newClientCell+'</div>'
       + '<div>'+fuPageBadge(c.content_type)+'</div>'
       + '<div style="display:flex;flex-wrap:wrap;gap:3px">'+tagsCell+'</div>'
       + '<div>'+adCopy+'</div>'
       + '<div>'+fileLink+'</div>'
       + '<div>'+headline+'</div>'
-      + '<div><div style="font-size:12px;font-weight:600;color:#e8e8ec">'+dateMain+'</div><div style="font-size:9px;color:#7a7a85;margin-top:1px">'+dateYear+' · '+dateTime+'</div></div>'
+      + '<div><div style="font-size:12px;font-weight:600;color:var(--h-e8e8ec)">'+dateMain+'</div><div style="font-size:9px;color:var(--h-7a7a85);margin-top:1px">'+dateYear+' · '+dateTime+'</div></div>'
       + '<div style="display:flex;align-items:center;gap:8px">'+statusCell
-      +   (currentUserRole==='admin'?'<button class="fu-del-btn" data-id="'+c.id+'" style="background:none;border:none;color:#8a8a95;cursor:pointer;font-size:12px">✕</button>':'')
+      +   (currentUserRole==='admin'?'<button class="fu-del-btn" data-id="'+c.id+'" style="background:none;border:none;color:var(--h-8a8a95);cursor:pointer;font-size:12px">✕</button>':'')
       + '</div>'
       + '</div>';
   }).join('');
@@ -8978,7 +8979,7 @@ function fuFreebiesTag(c){
   var n = parseInt(c && c.freebies_count, 10) || 0;
   if (!n) return '';
   return '<div style="display:inline-flex;align-items:center;gap:5px;margin-top:5px;font-size:9.5px;font-weight:650;'
-    + 'padding:3px 9px;border-radius:20px;background:rgba(250,204,21,0.12);color:#facc15;border:0.5px solid rgba(250,204,21,0.28)">'
+    + 'padding:3px 9px;border-radius:20px;background:rgba(var(--r-facc15),0.12);color:var(--h-facc15);border:0.5px solid rgba(var(--r-facc15),0.28)">'
     + '<svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">'
     + '<polyline points="20 12 20 22 4 22 4 12"/><rect x="2" y="7" width="20" height="5"/><line x1="12" y1="22" x2="12" y2="7"/>'
     + '<path d="M12 7H7.5a2.5 2.5 0 010-5C11 2 12 7 12 7z"/><path d="M12 7h4.5a2.5 2.5 0 000-5C13 2 12 7 12 7z"/></svg>'
@@ -9036,14 +9037,14 @@ function fuUpdateCatCounts(){
 }
 
 function fuCatBadge(cat){
-  if (!cat) return '<span style="color:#7a7a85;font-size:11px">—</span>';
+  if (!cat) return '<span style="color:var(--h-7a7a85);font-size:11px">—</span>';
   var styles = {
-    'Video editor team':             { bg:'rgba(250,204,21,0.16)',  c:'#facc15', bd:'rgba(250,204,21,0.4)',  short:'Video editor team' },
-    'Viral clients freebies images': { bg:'rgba(167,139,250,0.16)', c:'#b9a5fc', bd:'rgba(167,139,250,0.4)', short:'Viral clients freebies' },
-    'Viral direct video':            { bg:'rgba(74,222,128,0.16)',  c:'#6ee7a0', bd:'rgba(74,222,128,0.4)',  short:'Viral direct video' },
-    "Dell's direct client outputs":  { bg:'rgba(96,165,250,0.16)',  c:'#7db4fb', bd:'rgba(96,165,250,0.4)',  short:"Dell's direct outputs" }
+    'Video editor team':             { bg:'rgba(var(--r-facc15),0.16)',  c:'var(--h-facc15)', bd:'rgba(var(--r-facc15),0.4)',  short:'Video editor team' },
+    'Viral clients freebies images': { bg:'rgba(var(--r-a78bfa),0.16)', c:'var(--h-b9a5fc)', bd:'rgba(var(--r-a78bfa),0.4)', short:'Viral clients freebies' },
+    'Viral direct video':            { bg:'rgba(var(--r-4ade80),0.16)',  c:'var(--h-6ee7a0)', bd:'rgba(var(--r-4ade80),0.4)',  short:'Viral direct video' },
+    "Dell's direct client outputs":  { bg:'rgba(var(--r-60a5fa),0.16)',  c:'var(--h-7db4fb)', bd:'rgba(var(--r-60a5fa),0.4)',  short:"Dell's direct outputs" }
   };
-  var s = styles[cat] || { bg:'rgba(255,255,255,0.06)', c:'#9a9aa5', bd:'rgba(255,255,255,0.1)', short:cat };
+  var s = styles[cat] || { bg:'rgba(var(--r-ffffff),0.06)', c:'var(--h-9a9aa5)', bd:'rgba(var(--r-ffffff),0.1)', short:cat };
   return '<span title="'+escapeHtml(cat)+'" style="display:inline-block;font-size:9.5px;font-weight:600;padding:4px 10px;border-radius:20px;background:'+s.bg+';color:'+s.c+';border:0.5px solid '+s.bd+';white-space:nowrap">'+escapeHtml(s.short)+'</span>';
 }
 
@@ -9077,7 +9078,7 @@ function fuFormPageCustom(itemEl){
     if (itemEl) itemEl.classList.add('active');
     dd.classList.remove('open');
   }
-  if (dot) dot.style.background = 'rgba(255,255,255,0.25)';
+  if (dot) dot.style.background = 'rgba(var(--r-ffffff),0.25)';
   if (hidden) hidden.value = '';
   if (custom){ custom.style.display = 'block'; custom.focus(); }
 }
@@ -9382,14 +9383,14 @@ document.addEventListener('click', function(e){
   }
 });
 function obTagColor(tag){
-  var presets={'Brand promo':'#facc15','Announcement':'#60a5fa','Recruitment':'#a78bfa','Testimonial':'#4ade80','Behind the scenes':'#f472b6'};
+  var presets={'Brand promo':'var(--h-facc15)','Announcement':'var(--h-60a5fa)','Recruitment':'var(--h-a78bfa)','Testimonial':'var(--h-4ade80)','Behind the scenes':'var(--h-f472b6)'};
   if(presets[tag]) return presets[tag];
-  var palette=['#facc15','#60a5fa','#a78bfa','#4ade80','#f472b6','#fb923c','#22d3ee','#c084fc'];
+  var palette=['var(--h-facc15)','var(--h-60a5fa)','var(--h-a78bfa)','var(--h-4ade80)','var(--h-f472b6)','var(--h-fb923c)','var(--h-22d3ee)','var(--h-c084fc)'];
   var h=0; for(var i=0;i<tag.length;i++){ h=(h*31+tag.charCodeAt(i))>>>0; }
   return palette[h%palette.length];
 }
 function obTagBadge(tag){
-  if(!tag) return '<span style="color:#7a7a85">—</span>';
+  if(!tag) return '<span style="color:var(--h-7a7a85)">—</span>';
   var c=obTagColor(tag);
   return '<span style="display:inline-flex;align-items:center;gap:5px;font-size:10px;color:'+c+'"><span style="width:6px;height:6px;border-radius:50%;background:'+c+';display:inline-block"></span>'+escapeHtml(tag)+'</span>';
 }
@@ -9397,14 +9398,14 @@ function obTagBadge(tag){
 // brand-based accent color para sa color strip (match kahit nasaan sa name)
 function obBrandColor(name){
   var n=(name||'').toUpperCase();
-  if(n.indexOf('ACU')>=0) return '#FACC15';               // yellow
-  if(n.indexOf('VUP')>=0||n.indexOf('VIRAL')>=0) return '#a78bfa'; // purple
-  if(n.indexOf('GLUTA')>=0) return '#4ade80';             // green
-  if(n.indexOf('FATBURNER')>=0) return '#fb923c';         // orange
-  if(n.indexOf('COLLAGEN')>=0) return '#f472b6';          // pink
-  if(n.indexOf('SLIM')>=0) return '#22d3ee';              // cyan
+  if(n.indexOf('ACU')>=0) return 'var(--h-facc15)';               // yellow
+  if(n.indexOf('VUP')>=0||n.indexOf('VIRAL')>=0) return 'var(--h-a78bfa)'; // purple
+  if(n.indexOf('GLUTA')>=0) return 'var(--h-4ade80)';             // green
+  if(n.indexOf('FATBURNER')>=0) return 'var(--h-fb923c)';         // orange
+  if(n.indexOf('COLLAGEN')>=0) return 'var(--h-f472b6)';          // pink
+  if(n.indexOf('SLIM')>=0) return 'var(--h-22d3ee)';              // cyan
   // fallback: consistent auto-color base sa name hash
-  var palette=['#60a5fa','#a78bfa','#4ade80','#f472b6','#fb923c','#22d3ee','#c084fc','#facc15'];
+  var palette=['var(--h-60a5fa)','var(--h-a78bfa)','var(--h-4ade80)','var(--h-f472b6)','var(--h-fb923c)','var(--h-22d3ee)','var(--h-c084fc)','var(--h-facc15)'];
   var h=0; for(var i=0;i<n.length;i++){ h=(h*31+n.charCodeAt(i))>>>0; }
   return palette[h%palette.length];
 }
@@ -9454,13 +9455,13 @@ function obRenderWinnerFilter(){
   var XICO='<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>';
   var opts=[
     {v:'',label:'All',ic:'',c:'var(--text2)'},
-    {v:'Winner',label:'Winner',ic:TROPHY,c:'#22c55e'},
-    {v:'Testing',label:'Testing',ic:FLASK,c:'#f59e0b'},
-    {v:'Killed',label:'Killed',ic:XICO,c:'#ef4444'}
+    {v:'Winner',label:'Winner',ic:TROPHY,c:'var(--h-22c55e)'},
+    {v:'Testing',label:'Testing',ic:FLASK,c:'var(--h-f59e0b)'},
+    {v:'Killed',label:'Killed',ic:XICO,c:'var(--h-ef4444)'}
   ];
   el.innerHTML=opts.map(function(o){
     var active=obWinnerFilterVal===o.v;
-    return '<button type="button" onclick="obSetWinnerFilter(\''+o.v+'\')" style="font-size:11px;font-weight:650;padding:5px 12px;border-radius:20px;cursor:pointer;display:inline-flex;align-items:center;gap:5px;background:'+(active?o.c+'22':'transparent')+';color:'+(active?o.c:'var(--text3)')+';border:0.5px solid '+(active?o.c+'55':'var(--border2)')+'">'+(o.ic?o.ic:'')+o.label+'</button>';
+    return '<button type="button" onclick="obSetWinnerFilter(\''+o.v+'\')" style="font-size:11px;font-weight:650;padding:5px 12px;border-radius:20px;cursor:pointer;display:inline-flex;align-items:center;gap:5px;background:'+(active?'color-mix(in srgb,'+o.c+' 13%,transparent)':'transparent')+';color:'+(active?o.c:'var(--text3)')+';border:0.5px solid '+(active?'color-mix(in srgb,'+o.c+' 33%,transparent)':'var(--border2)')+'">'+(o.ic?o.ic:'')+o.label+'</button>';
   }).join('');
 }
 function obSetWinnerFilter(v){
@@ -9546,10 +9547,10 @@ function obBuildRowHtml(c,isAdmin){
     var date=c.created_at?new Date(c.created_at).toLocaleDateString('en-PH',{month:'short',day:'numeric'}):'\u2014';
     var st=c.status||'Pending approval';
     var stColors={
-      'Pending approval':{bg:'rgba(251,146,60,0.15)',c:'#fb923c'},
-      'Draft':{bg:'rgba(138,135,129,0.15)',c:'#a6a39c'},
-      'Approved':{bg:'rgba(96,165,250,0.15)',c:'#7db4fb'},
-      'Published':{bg:'rgba(94,234,212,0.14)',c:'#5eead4'}
+      'Pending approval':{bg:'rgba(var(--r-fb923c),0.15)',c:'var(--h-fb923c)'},
+      'Draft':{bg:'rgba(var(--r-8a8781),0.15)',c:'var(--h-a6a39c)'},
+      'Approved':{bg:'rgba(var(--r-60a5fa),0.15)',c:'var(--h-7db4fb)'},
+      'Published':{bg:'rgba(var(--r-5eead4),0.14)',c:'var(--h-5eead4)'}
     };
     var sc=stColors[st]||stColors['Pending approval'];
     var brandColor=obBrandColor(c.page_name);
@@ -9557,28 +9558,28 @@ function obBuildRowHtml(c,isAdmin){
     var TROPHY='<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 14.66V17a1 1 0 0 1-1 1 2 2 0 0 0-2 2v2"/><path d="M14 14.66V17a1 1 0 0 0 1 1 2 2 0 0 1 2 2v2"/><path d="M17.916 10H19.5A2.5 2.5 0 0 0 22 7.5V5a1 1 0 0 0-1-1h-3"/><path d="M4 22h16"/><path d="M6 9a6 6 0 0 0 12 0V3a1 1 0 0 0-1-1H7a1 1 0 0 0-1 1z"/><path d="M6.084 10H4.5A2.5 2.5 0 0 1 2 7.5V5a1 1 0 0 1 1-1h3"/></svg>';
     var FLASK='<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2v6a2 2 0 0 0 .245.96l5.51 10.08A2 2 0 0 1 18 22H6a2 2 0 0 1-1.755-2.96l5.51-10.08A2 2 0 0 0 10 8V2"/><path d="M6.453 15h11.094"/><path d="M8.5 2h7"/></svg>';
     var XICO='<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>';
-    var winMeta={'Winner':{c:'#22c55e',bg:'rgba(34,197,94,0.14)',ic:TROPHY},'Testing':{c:'#f59e0b',bg:'rgba(245,158,11,0.14)',ic:FLASK},'Killed':{c:'#ef4444',bg:'rgba(239,68,68,0.14)',ic:XICO}};
+    var winMeta={'Winner':{c:'var(--h-22c55e)',bg:'rgba(var(--r-22c55e),0.14)',ic:TROPHY},'Testing':{c:'var(--h-f59e0b)',bg:'rgba(var(--r-f59e0b),0.14)',ic:FLASK},'Killed':{c:'var(--h-ef4444)',bg:'rgba(var(--r-ef4444),0.14)',ic:XICO}};
     var wm=winMeta[winStatus]||winMeta['Testing'];
     var isAdmin=currentUserRole==='admin';
 
     var winnerBadge='<div class="ob-status-dd" id="ob-wdd-'+c.id+'" style="position:relative">'
-      +'<button class="ob-winpill" onclick="obWinnerToggle(\''+c.id+'\')" style="background:'+wm.bg+';color:'+wm.c+';border-color:'+wm.c+'44">'
+      +'<button class="ob-winpill" onclick="obWinnerToggle(\''+c.id+'\')" style="background:'+wm.bg+';color:'+wm.c+';border-color:color-mix(in srgb,'+wm.c+' 27%,transparent)">'
       +wm.ic+' '+winStatus
       +'<svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="6 9 12 15 18 9"/></svg>'
       +'</button>'
-      +'<div class="ob-status-menu" style="display:none;position:absolute;right:0;margin-top:4px;background:#16161a;border:0.5px solid rgba(255,255,255,0.1);border-radius:9px;padding:4px;z-index:100;min-width:112px">'
-      +'<div onclick="obWinnerPick(\''+c.id+'\',\'Winner\')" style="padding:7px 10px;border-radius:6px;font-size:11px;color:#c9c6be;cursor:pointer;display:flex;align-items:center;gap:7px">'+TROPHY+' Winner</div>'
-      +'<div onclick="obWinnerPick(\''+c.id+'\',\'Testing\')" style="padding:7px 10px;border-radius:6px;font-size:11px;color:#c9c6be;cursor:pointer;display:flex;align-items:center;gap:7px">'+FLASK+' Testing</div>'
-      +'<div onclick="obWinnerPick(\''+c.id+'\',\'Killed\')" style="padding:7px 10px;border-radius:6px;font-size:11px;color:#c9c6be;cursor:pointer;display:flex;align-items:center;gap:7px">'+XICO+' Killed</div>'
+      +'<div class="ob-status-menu" style="display:none;position:absolute;right:0;margin-top:4px;background:var(--h-16161a);border:0.5px solid rgba(var(--r-ffffff),0.1);border-radius:9px;padding:4px;z-index:100;min-width:112px">'
+      +'<div onclick="obWinnerPick(\''+c.id+'\',\'Winner\')" style="padding:7px 10px;border-radius:6px;font-size:11px;color:var(--h-c9c6be);cursor:pointer;display:flex;align-items:center;gap:7px">'+TROPHY+' Winner</div>'
+      +'<div onclick="obWinnerPick(\''+c.id+'\',\'Testing\')" style="padding:7px 10px;border-radius:6px;font-size:11px;color:var(--h-c9c6be);cursor:pointer;display:flex;align-items:center;gap:7px">'+FLASK+' Testing</div>'
+      +'<div onclick="obWinnerPick(\''+c.id+'\',\'Killed\')" style="padding:7px 10px;border-radius:6px;font-size:11px;color:var(--h-c9c6be);cursor:pointer;display:flex;align-items:center;gap:7px">'+XICO+' Killed</div>'
       +'</div></div>';
 
     var statusPill='<div class="ob-status-dd" id="ob-sdd-'+c.id+'" style="position:relative">'
-      +'<button class="ob-statuspill" onclick="obStatusToggle(\''+c.id+'\')" style="background:'+sc.bg+';color:'+sc.c+';border-color:'+sc.c+'44">'
+      +'<button class="ob-statuspill" onclick="obStatusToggle(\''+c.id+'\')" style="background:'+sc.bg+';color:'+sc.c+';border-color:color-mix(in srgb,'+sc.c+' 27%,transparent)">'
       +st+'<svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"/></svg></button>'
-      +'<div class="ob-status-menu" style="display:none;position:absolute;margin-top:4px;background:#16161a;border:0.5px solid rgba(255,255,255,0.1);border-radius:9px;padding:4px;z-index:100;min-width:150px">'
-      +'<div onclick="obStatusPick(\''+c.id+'\',\'Pending approval\')" style="padding:7px 10px;border-radius:6px;font-size:11px;color:#c9c6be;cursor:pointer">Pending approval</div>'
-      +'<div onclick="obStatusPick(\''+c.id+'\',\'Approved\')" style="padding:7px 10px;border-radius:6px;font-size:11px;color:#c9c6be;cursor:pointer">Approved</div>'
-      +'<div onclick="obStatusPick(\''+c.id+'\',\'Published\')" style="padding:7px 10px;border-radius:6px;font-size:11px;color:#c9c6be;cursor:pointer">Published</div>'
+      +'<div class="ob-status-menu" style="display:none;position:absolute;margin-top:4px;background:var(--h-16161a);border:0.5px solid rgba(var(--r-ffffff),0.1);border-radius:9px;padding:4px;z-index:100;min-width:150px">'
+      +'<div onclick="obStatusPick(\''+c.id+'\',\'Pending approval\')" style="padding:7px 10px;border-radius:6px;font-size:11px;color:var(--h-c9c6be);cursor:pointer">Pending approval</div>'
+      +'<div onclick="obStatusPick(\''+c.id+'\',\'Approved\')" style="padding:7px 10px;border-radius:6px;font-size:11px;color:var(--h-c9c6be);cursor:pointer">Approved</div>'
+      +'<div onclick="obStatusPick(\''+c.id+'\',\'Published\')" style="padding:7px 10px;border-radius:6px;font-size:11px;color:var(--h-c9c6be);cursor:pointer">Published</div>'
       +'</div></div>';
 
     var approveBtn=(isAdmin && st==='Pending approval')
@@ -9729,16 +9730,16 @@ function obRenderHistoryRows(){
   box.innerHTML=rows.map(function(h){
     var isPub=h.action==='published';
     var badge=isPub
-      ? '<span style="background:rgba(94,234,212,0.14);color:#5eead4;font-size:10px;font-weight:650;padding:3px 9px;border-radius:20px">Published</span>'
-      : '<span style="background:rgba(251,146,60,0.15);color:#fb923c;font-size:10px;font-weight:650;padding:3px 9px;border-radius:20px">Unpublished</span>';
+      ? '<span style="background:rgba(var(--r-5eead4),0.14);color:var(--h-5eead4);font-size:10px;font-weight:650;padding:3px 9px;border-radius:20px">Published</span>'
+      : '<span style="background:rgba(var(--r-fb923c),0.15);color:var(--h-fb923c);font-size:10px;font-weight:650;padding:3px 9px;border-radius:20px">Unpublished</span>';
     var when=h.created_at?new Date(h.created_at).toLocaleString('en-PH',{month:'short',day:'numeric',year:'numeric',hour:'numeric',minute:'2-digit'}):'—';
-    var tagCell=h.tag?obTagBadge(h.tag):'<span style="color:#7a7a85">—</span>';
+    var tagCell=h.tag?obTagBadge(h.tag):'<span style="color:var(--h-7a7a85)">—</span>';
     var linkCell=h.link_url
       ? '<a href="'+escapeHtml(h.link_url)+'" target="_blank" rel="noopener" style="color:var(--yellow);font-size:11px;font-weight:600">Open</a>'
-      : '<span style="color:#7a7a85">—</span>';
+      : '<span style="color:var(--h-7a7a85)">—</span>';
     var editCell=h.creative_id
       ? '<div class="proj-row-del" title="Edit creative (winner tag, ads manager link, atbp.)" onclick="openObBrandDetailModal(\''+h.creative_id+'\')" style="color:var(--yellow)"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z"/></svg></div>'
-      : '<span style="color:#7a7a85">—</span>';
+      : '<span style="color:var(--h-7a7a85)">—</span>';
     var cr=obHistCreatives[h.creative_id];
     var nm=(cr&&cr.page_name)||h.page_name||'—';
     var subTxt=cr?[cr.format,cr.angle_hook].filter(Boolean).join(' · '):'';
@@ -9870,9 +9871,9 @@ function obUpdateRow(id){
 
 // ---- Detail modal (script/concept/angle/format + winner) ----
 var OB_WINNER_STATES=[
-  {key:'Winner', ic:'<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px"><path d="M10 14.66V17a1 1 0 0 1-1 1 2 2 0 0 0-2 2v2"/><path d="M14 14.66V17a1 1 0 0 0 1 1 2 2 0 0 1 2 2v2"/><path d="M17.916 10H19.5A2.5 2.5 0 0 0 22 7.5V5a1 1 0 0 0-1-1h-3"/><path d="M4 22h16"/><path d="M6 9a6 6 0 0 0 12 0V3a1 1 0 0 0-1-1H7a1 1 0 0 0-1 1z"/><path d="M6.084 10H4.5A2.5 2.5 0 0 1 2 7.5V5a1 1 0 0 1 1-1h3"/></svg>', c:'#22c55e'},
-  {key:'Testing', ic:'<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px"><path d="M14 2v6a2 2 0 0 0 .245.96l5.51 10.08A2 2 0 0 1 18 22H6a2 2 0 0 1-1.755-2.96l5.51-10.08A2 2 0 0 0 10 8V2"/><path d="M6.453 15h11.094"/><path d="M8.5 2h7"/></svg>', c:'#f59e0b'},
-  {key:'Killed', ic:'<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>', c:'#ef4444'}
+  {key:'Winner', ic:'<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px"><path d="M10 14.66V17a1 1 0 0 1-1 1 2 2 0 0 0-2 2v2"/><path d="M14 14.66V17a1 1 0 0 0 1 1 2 2 0 0 1 2 2v2"/><path d="M17.916 10H19.5A2.5 2.5 0 0 0 22 7.5V5a1 1 0 0 0-1-1h-3"/><path d="M4 22h16"/><path d="M6 9a6 6 0 0 0 12 0V3a1 1 0 0 0-1-1H7a1 1 0 0 0-1 1z"/><path d="M6.084 10H4.5A2.5 2.5 0 0 1 2 7.5V5a1 1 0 0 1 1-1h3"/></svg>', c:'var(--h-22c55e)'},
+  {key:'Testing', ic:'<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px"><path d="M14 2v6a2 2 0 0 0 .245.96l5.51 10.08A2 2 0 0 1 18 22H6a2 2 0 0 1-1.755-2.96l5.51-10.08A2 2 0 0 0 10 8V2"/><path d="M6.453 15h11.094"/><path d="M8.5 2h7"/></svg>', c:'var(--h-f59e0b)'},
+  {key:'Killed', ic:'<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>', c:'var(--h-ef4444)'}
 ];
 async function openObBrandDetailModal(id){
   var c=obItems.find(function(x){ return x.id===id; });
@@ -9909,7 +9910,7 @@ async function openObBrandDetailModal(id){
   picker.setAttribute('data-current',cur);
   picker.innerHTML=OB_WINNER_STATES.map(function(w){
     var active=w.key===cur;
-    return '<button type="button" onclick="obdSetWinner(\''+w.key+'\')" data-winner="'+w.key+'" style="font-size:11px;font-weight:650;padding:5px 11px;border-radius:20px;cursor:pointer;background:'+(active?w.c+'22':'transparent')+';color:'+(active?w.c:'var(--text3)')+';border:0.5px solid '+(active?w.c+'55':'var(--border2)')+'">'+w.ic+' '+w.key+'</button>';
+    return '<button type="button" onclick="obdSetWinner(\''+w.key+'\')" data-winner="'+w.key+'" style="font-size:11px;font-weight:650;padding:5px 11px;border-radius:20px;cursor:pointer;background:'+(active?'color-mix(in srgb,'+w.c+' 13%,transparent)':'transparent')+';color:'+(active?w.c:'var(--text3)')+';border:0.5px solid '+(active?'color-mix(in srgb,'+w.c+' 33%,transparent)':'var(--border2)')+'">'+w.ic+' '+w.key+'</button>';
   }).join('');
 
   // ---- Strategy cascading dropdowns, pre-filled with this creative's saved values ----
@@ -9959,9 +9960,9 @@ function obdSetWinner(key){
   document.querySelectorAll('#obd-winner-picker button').forEach(function(btn){
     var w=OB_WINNER_STATES.find(function(x){return x.key===btn.getAttribute('data-winner');});
     var active=btn.getAttribute('data-winner')===key;
-    btn.style.background=active?w.c+'22':'transparent';
+    btn.style.background=active?'color-mix(in srgb,'+w.c+' 13%,transparent)':'transparent';
     btn.style.color=active?w.c:'var(--text3)';
-    btn.style.border='0.5px solid '+(active?w.c+'55':'var(--border2)');
+    btn.style.border='0.5px solid '+(active?'color-mix(in srgb,'+w.c+' 33%,transparent)':'var(--border2)');
   });
   document.getElementById('obd-winner-picker').setAttribute('data-current',key);
 }
@@ -10062,17 +10063,17 @@ async function loadObAnalytics(){
       return '<div style="display:flex;align-items:center;gap:10px;padding:8px 0;border-top:0.5px solid var(--border)">'
         +'<span style="flex:1;font-size:12px;color:var(--text2)">'+escapeHtml(k)+'</span>'
         +'<span style="font-size:11px;color:var(--text3)">'+d.winners+'/'+d.total+' winners</span>'
-        +'<span style="font-size:11px;font-weight:700;color:'+(pct>=50?'#22c55e':pct>0?'#f59e0b':'var(--text3)')+';min-width:38px;text-align:right">'+pct+'%</span>'
+        +'<span style="font-size:11px;font-weight:700;color:'+(pct>=50?'var(--h-22c55e)':pct>0?'var(--h-f59e0b)':'var(--text3)')+';min-width:38px;text-align:right">'+pct+'%</span>'
         +'</div>';
     }).join('');
   }
 
   statsBox.innerHTML='<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px;margin-bottom:20px">'
     +statCard('Total creatives',total,'var(--text)')
-    +statCard('🏆 Winners',winners.length,'#22c55e')
-    +statCard('🧪 Testing',testing.length,'#f59e0b')
-    +statCard('❌ Killed',killed.length,'#ef4444')
-    +statCard('Win rate',winRate+'%','#a78bfa')
+    +statCard('🏆 Winners',winners.length,'var(--h-22c55e)')
+    +statCard('🧪 Testing',testing.length,'var(--h-f59e0b)')
+    +statCard('❌ Killed',killed.length,'var(--h-ef4444)')
+    +statCard('Win rate',winRate+'%','var(--h-a78bfa)')
     +'</div>';
 
   breakBox.innerHTML='<div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:8px">'
@@ -10131,13 +10132,13 @@ function obRenderWinnersList(){
     var strategyHtml=strategyBits.length?'<div style="font-size:11px;color:var(--text2);margin-bottom:6px;line-height:1.6;background:var(--bg3);border-radius:6px;padding:8px 10px;">'+strategyBits.join('<br>')+'</div>':'';
     var res=c.results||{};
     var resBits=[res.ctr?('CTR '+res.ctr):'', res.cpc?('CPC '+res.cpc):'', res.cpa?('CPA '+res.cpa):'', res.roas?('ROAS '+res.roas):'', res.hookRate?('Hook Rate '+res.hookRate):'', res.holdRate?('Hold Rate '+res.holdRate):''].filter(Boolean);
-    var resHtml=resBits.length?'<div style="display:flex;gap:10px;flex-wrap:wrap;font-size:11px;color:#22c55e;margin-bottom:6px;font-weight:600;">'+resBits.map(function(b){return '<span>'+b+'</span>';}).join('')+'</div>':'';
+    var resHtml=resBits.length?'<div style="display:flex;gap:10px;flex-wrap:wrap;font-size:11px;color:var(--h-22c55e);margin-bottom:6px;font-weight:600;">'+resBits.map(function(b){return '<span>'+b+'</span>';}).join('')+'</div>':'';
     return '<div class="form-card" style="padding:12px 14px;margin-bottom:8px;cursor:pointer" onclick="openObBrandDetailModal(\''+c.id+'\')">'
       +'<div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:4px">'
       +'<div style="font-size:13px;font-weight:700">🏆 '+escapeHtml(c.page_name||'—')+'</div>'
       +'<span style="font-size:10px;color:var(--text3)">📝 View full details →</span>'
       +'</div>'
-      +(meta?'<div style="font-size:11px;color:#22c55e;margin-bottom:6px">'+escapeHtml(meta)+'</div>':'')
+      +(meta?'<div style="font-size:11px;color:var(--h-22c55e);margin-bottom:6px">'+escapeHtml(meta)+'</div>':'')
       +resHtml
       +strategyHtml
       +(c.concept?'<div style="font-size:11.5px;color:var(--text2);margin-bottom:4px"><b style="color:var(--text3);font-weight:600">Concept:</b> '+escapeHtml(c.concept)+'</div>':'')
@@ -10473,23 +10474,23 @@ function ctRenderSide(rows){
     var W=buckets.length*20, H=130, max=Math.max(1,Math.max.apply(null,buckets.map(function(b){return b.c;})));
     var step=all?1:(buckets.length>20?5:2);
     var svg='<svg viewBox="0 0 '+W+' '+(H+18)+'" preserveAspectRatio="none">';
-    [0.25,0.5,0.75,1].forEach(function(g){ var yy=H-H*g; svg+='<line x1="0" x2="'+W+'" y1="'+yy+'" y2="'+yy+'" stroke="rgba(255,255,255,.05)" stroke-width="1"/>'; });
+    [0.25,0.5,0.75,1].forEach(function(g){ var yy=H-H*g; svg+='<line x1="0" x2="'+W+'" y1="'+yy+'" y2="'+yy+'" stroke="rgba(var(--r-ffffff),.05)" stroke-width="1"/>'; });
     buckets.forEach(function(b,i){
       var x=i*20+4, bw=12, hc=b.c/max*H, hw=b.w/max*H;
       svg+='<g><title>'+(all?b.lab:CT_MON[+ctMonth.slice(5)-1].slice(0,3)+' '+b.lab)+': '+b.c+' call'+(b.c===1?'':'s')+', '+b.w+' won</title>'
         +'<rect x="'+(x-2)+'" y="0" width="'+(bw+4)+'" height="'+H+'" fill="transparent"/>'
-        +(b.c?'<rect class="b" x="'+x+'" y="'+(H-hc)+'" width="'+bw+'" height="'+hc+'" rx="3" fill="url(#ctg)"/>':'<rect x="'+x+'" y="'+(H-2)+'" width="'+bw+'" height="2" rx="1" fill="rgba(255,255,255,.08)"/>')
-        +(b.w?'<rect x="'+x+'" y="'+(H-hw)+'" width="'+bw+'" height="'+hw+'" rx="3" fill="#4ade80"/>':'')
-        +((i%step===0||i===buckets.length-1)?'<text x="'+(x+bw/2)+'" y="'+(H+14)+'" text-anchor="middle" font-size="9" fill="rgba(255,255,255,.35)">'+b.lab+'</text>':'')
+        +(b.c?'<rect class="b" x="'+x+'" y="'+(H-hc)+'" width="'+bw+'" height="'+hc+'" rx="3" fill="url(#ctg)"/>':'<rect x="'+x+'" y="'+(H-2)+'" width="'+bw+'" height="2" rx="1" fill="rgba(var(--r-ffffff),.08)"/>')
+        +(b.w?'<rect x="'+x+'" y="'+(H-hw)+'" width="'+bw+'" height="'+hw+'" rx="3" fill="var(--h-4ade80)"/>':'')
+        +((i%step===0||i===buckets.length-1)?'<text x="'+(x+bw/2)+'" y="'+(H+14)+'" text-anchor="middle" font-size="9" fill="rgba(var(--r-ffffff),.35)">'+b.lab+'</text>':'')
         +'</g>';
     });
-    svg+='<defs><linearGradient id="ctg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#facc15"/><stop offset="1" stop-color="#facc15" stop-opacity=".35"/></linearGradient></defs></svg>';
+    svg+='<defs><linearGradient id="ctg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--h-facc15)"/><stop offset="1" stop-color="var(--h-facc15)" stop-opacity=".35"/></linearGradient></defs></svg>';
     box.innerHTML=svg;
   }
   // ---- pipeline ----
   var pipe=document.getElementById('ct-pipeline');
   if(pipe){
-    var ST=[['Prospect','#a78bfa'],['Negotiating','#f59e0b'],['Won','#4ade80'],['Lost','#f87171'],['Cold Lead','#71717a']];
+    var ST=[['Prospect','var(--h-a78bfa)'],['Negotiating','var(--h-f59e0b)'],['Won','var(--h-4ade80)'],['Lost','var(--h-f87171)'],['Cold Lead','var(--h-71717a)']];
     var tot=rows.length||1;
     pipe.innerHTML='<div class="ct-pipe">'+ST.map(function(s){
       var r=rows.filter(function(c){ return (c.deal_status||'Prospect')===s[0]; });
@@ -10512,10 +10513,10 @@ function ctRenderSide(rows){
     var openDeals=rows.filter(function(c){ return c.deal_status==='Negotiating'; });
     var item=function(icon,color,l,v,s){ return '<div class="ct-ins"><div class="ct-ins-l">'+gIcon(icon,color,12)+l+'</div><div class="ct-ins-v">'+v+'</div><div class="ct-ins-s">'+s+'</div></div>'; };
     ins.innerHTML=rows.length?(
-      item('calendar-days','#facc15','Best day',bestDay?finShortDate(bestDay):'—',bestDay?byDay[bestDay]+' calls':'')
-      +item('chart-line','#a78bfa','Avg / active day',avg.toFixed(1),active+' active day'+(active===1?'':'s'))
-      +item('crown','#facc15','Top closer',ctEsc(topVA||'—'),topVA?byVA[topVA].w+' won · '+byVA[topVA].n+' calls':'')
-      +item('refresh-cw','#f59e0b','Follow-ups',fu,openDeals.length+' negotiating · '+ctPeso(openDeals.reduce(function(t,c){return t+(Number(c.est_value)||0);},0)))
+      item('calendar-days','var(--h-facc15)','Best day',bestDay?finShortDate(bestDay):'—',bestDay?byDay[bestDay]+' calls':'')
+      +item('chart-line','var(--h-a78bfa)','Avg / active day',avg.toFixed(1),active+' active day'+(active===1?'':'s'))
+      +item('crown','var(--h-facc15)','Top closer',ctEsc(topVA||'—'),topVA?byVA[topVA].w+' won · '+byVA[topVA].n+' calls':'')
+      +item('refresh-cw','var(--h-f59e0b)','Follow-ups',fu,openDeals.length+' negotiating · '+ctPeso(openDeals.reduce(function(t,c){return t+(Number(c.est_value)||0);},0)))
     ):'<div class="ct-ins-s" style="grid-column:1/-1;padding:8px 0">Wala pang calls sa period na ito.</div>';
   }
 }
@@ -10525,7 +10526,7 @@ function renderCallLogs(){
   if(!body)return;
   var isAdmin=currentUserRole==='admin';
   var rows=ctFilteredLogs();
-  if(!rows.length){ body.innerHTML='<div class="table-empty"><div class="table-empty-icon">'+gIcon('phone','#f59e0b',30)+'</div>No calls logged yet.</div>'; return; }
+  if(!rows.length){ body.innerHTML='<div class="table-empty"><div class="table-empty-icon">'+gIcon('phone','var(--h-f59e0b)',30)+'</div>No calls logged yet.</div>'; return; }
   body.innerHTML=rows.map(function(c){
     var dealColor=c.deal_status==='Won'?'var(--green)':c.deal_status==='Lost'?'var(--red)':c.deal_status==='Negotiating'?'var(--amber)':c.deal_status==='Cold Lead'?'var(--text3)':'var(--purple)';
     var callDate='—',callTime='';
@@ -10534,17 +10535,17 @@ function renderCallLogs(){
       callDate=projFmtDate(d);
       callTime=d.toLocaleTimeString('en-PH',{hour:'numeric',minute:'2-digit',hour12:true});
     }
-    var vaLine=isAdmin&&c.agent_name?'<div class="row-sub fin-pill-ic" style="font-size:10px">'+gIcon('user','#a1a1aa',11)+' '+ctEsc(c.agent_name)+'</div>':'';
+    var vaLine=isAdmin&&c.agent_name?'<div class="row-sub fin-pill-ic" style="font-size:10px">'+gIcon('user','var(--h-a1a1aa)',11)+' '+ctEsc(c.agent_name)+'</div>':'';
     var fuCount=Number(c.follow_up_count)||0;
-    var followUpTag=fuCount>0?'<span style="display:inline-block;margin-left:6px;font-size:9px;font-weight:700;padding:1px 6px;border-radius:10px;background:rgba(245,158,11,0.15);color:var(--amber);vertical-align:middle"><span class="fin-pill-ic">'+gIcon('refresh-cw','#f59e0b',10)+' F/U x'+fuCount+'</span></span>':'';
-    var noteIcon=c.notes?'<span title="'+ctEsc(c.notes)+'" style="margin-left:6px;font-size:11px;cursor:help;vertical-align:middle">'+gIcon('sticky-note','#facc15',13)+'</span>':'';
+    var followUpTag=fuCount>0?'<span style="display:inline-block;margin-left:6px;font-size:9px;font-weight:700;padding:1px 6px;border-radius:10px;background:rgba(var(--r-f59e0b),0.15);color:var(--amber);vertical-align:middle"><span class="fin-pill-ic">'+gIcon('refresh-cw','var(--h-f59e0b)',10)+' F/U x'+fuCount+'</span></span>':'';
+    var noteIcon=c.notes?'<span title="'+ctEsc(c.notes)+'" style="margin-left:6px;font-size:11px;cursor:help;vertical-align:middle">'+gIcon('sticky-note','var(--h-facc15)',13)+'</span>':'';
     return '<div class="table-row" style="grid-template-columns:1.6fr 1.3fr 1.1fr 1fr 0.9fr 160px;cursor:pointer" onclick="editCallLog(\''+c.id+'\')" title="Click to view / edit">'
       +'<div><div class="row-name">'+ctEsc(c.client||'—')+followUpTag+noteIcon+'</div><div class="row-sub">'+ctEsc(c.contact||'')+'</div>'+vaLine+'</div>'
       +'<div><div class="row-meta" style="font-size:11px">'+ctEsc(c.phone||'—')+'</div><div class="row-sub">'+ctEsc(c.package||'')+'</div></div>'
       +'<div><div class="row-meta" style="font-size:11px">'+callDate+'</div><div class="row-sub">'+callTime+'</div><div class="row-sub" style="font-size:10px">'+ctEsc(c.call_status||'')+'</div></div>'
       +'<div><span style="font-size:10px;color:'+dealColor+';font-weight:700">'+ctEsc(c.deal_status||'Prospect')+'</span></div>'
       +'<div class="row-meta" style="font-size:11px;color:'+(Number(c.est_value)>0?'var(--amber)':'var(--text3)')+'">'+ctPeso(c.est_value)+'</div>'
-      +'<div style="display:flex;gap:4px" onclick="event.stopPropagation()"><button onclick="bumpFollowUp(\''+c.id+'\')" class="ghost-btn" title="Log another follow-up" style="font-size:10px;padding:3px 6px"><span class="fin-pill-ic">'+gIcon('refresh-cw','#f59e0b',11)+'+1</span></button><button onclick="editCallLog(\''+c.id+'\')" class="ghost-btn" style="font-size:10px;padding:3px 6px">Edit</button><button onclick="deleteCallLog(\''+c.id+'\')" class="ghost-btn" style="font-size:10px;padding:3px 6px;color:var(--red);border-color:rgba(239,68,68,0.2)">Del</button></div>'
+      +'<div style="display:flex;gap:4px" onclick="event.stopPropagation()"><button onclick="bumpFollowUp(\''+c.id+'\')" class="ghost-btn" title="Log another follow-up" style="font-size:10px;padding:3px 6px"><span class="fin-pill-ic">'+gIcon('refresh-cw','var(--h-f59e0b)',11)+'+1</span></button><button onclick="editCallLog(\''+c.id+'\')" class="ghost-btn" style="font-size:10px;padding:3px 6px">Edit</button><button onclick="deleteCallLog(\''+c.id+'\')" class="ghost-btn" style="font-size:10px;padding:3px 6px;color:var(--red);border-color:rgba(var(--r-ef4444),0.2)">Del</button></div>'
       +'</div>';
   }).join('');
 }
@@ -10561,7 +10562,7 @@ function renderVAPerformance(){
     if((c.deal_status||'')==='Won'){ byVA[k].won++; }
   });
   var list=Object.keys(byVA).map(function(k){return byVA[k];}).sort(function(a,b){return b.value-a.value;});
-  if(!list.length){ body.innerHTML='<div class="table-empty"><div class="table-empty-icon">'+gIcon('chart-column','#facc15',30)+'</div>No data yet.</div>'; return; }
+  if(!list.length){ body.innerHTML='<div class="table-empty"><div class="table-empty-icon">'+gIcon('chart-column','var(--h-facc15)',30)+'</div>No data yet.</div>'; return; }
   body.innerHTML=list.map(function(v){
     var conv=v.total?Math.round(v.won/v.total*100):0;
     return '<div class="table-row" style="grid-template-columns:2fr 1fr 1fr 1fr 1.2fr;cursor:default">'
@@ -10713,10 +10714,10 @@ var atDrawerId=null, atDraft=null;
 var atAnims={}, atRowAnims=[];
 var AT_STATUSES=['In Progress','Done','Not Done'];
 var AT_TAG_SUGG=['Retargeting','Winner','Testing','Scaling','New launch','Optimization'];
-var AT_TAG_COLORS={Retargeting:'#60a5fa',Winner:'#34d399',Testing:'#a78bfa',Scaling:'#f5c518','New launch':'#f472b6',Optimization:'#fb923c'};
-var AT_AV_COLORS=['#f5c518','#fb923c','#f472b6','#a78bfa','#60a5fa','#34d399','#22d3ee','#fda4af','#c4b5fd','#86efac','#fcd34d'];
+var AT_TAG_COLORS={Retargeting:'var(--h-60a5fa)',Winner:'var(--h-34d399)',Testing:'var(--h-a78bfa)',Scaling:'var(--h-f5c518)','New launch':'var(--h-f472b6)',Optimization:'var(--h-fb923c)'};
+var AT_AV_COLORS=['var(--h-f5c518)','var(--h-fb923c)','var(--h-f472b6)','var(--h-a78bfa)','var(--h-60a5fa)','var(--h-34d399)','var(--h-22d3ee)','var(--h-fda4af)','var(--h-c4b5fd)','var(--h-86efac)','var(--h-fcd34d)'];
 
-function atStatusColor(s){ return s==='Done'?'#34d399':s==='Not Done'?'#f87171':'#f5a524'; }
+function atStatusColor(s){ return s==='Done'?'var(--h-34d399)':s==='Not Done'?'var(--h-f87171)':'var(--h-f5a524)'; }
 function atIsHistory(t){ return t.status==='Done'||t.status==='Not Done'; }
 function atTaskAssignees(t){
   if(Array.isArray(t.assignees)&&t.assignees.length) return t.assignees;
@@ -10748,7 +10749,7 @@ function atBuildInitials(){
 }
 function atAvatar(a){ return '<span class="atx-av" style="background:'+atAvColor(a.id)+'" title="'+ctEsc(a.name||'')+'">'+ctEsc(AT_INI[a.id]||atInitials(a.name))+'</span>'; }
 function atTagChip(t,removeFn){
-  return '<span class="atx-tag"><i style="background:'+(AT_TAG_COLORS[t]||'#8a857a')+'"></i>'+ctEsc(t)
+  return '<span class="atx-tag"><i style="background:'+(AT_TAG_COLORS[t]||'var(--h-8a857a)')+'"></i>'+ctEsc(t)
     +(removeFn?'<span class="atx-tag-x" onclick="'+removeFn+'(\''+ctEsc(t).replace(/'/g,"\\'")+'\')">\u00d7</span>':'')+'</span>';
 }
 function atBrand(p,h){ return (p&&AT_BRAND[p])?'<img class="atx-brand" style="height:'+(h||12)+'px" src="'+AT_BRAND[p]+'" alt="'+(p==='meta'?'Meta':'TikTok')+'">':''; }
@@ -10886,7 +10887,7 @@ function renderAdvertiserTasks(){
   var cnt={'In Progress':0,'Done':0,'Not Done':0};
   base.forEach(function(t){ var s=t.status||'In Progress'; if(cnt[s]!=null) cnt[s]++; });
   var pl=atPeriodLabel();
-  var stats=[['In Progress','In progress',cnt['In Progress'],'#f5a524'],['Done','Done '+pl,cnt['Done'],'#34d399'],['Not Done','Not done '+pl,cnt['Not Done'],'#f87171'],['','Total',base.length,'var(--yellow)']];
+  var stats=[['In Progress','In progress',cnt['In Progress'],'var(--h-f5a524)'],['Done','Done '+pl,cnt['Done'],'var(--h-34d399)'],['Not Done','Not done '+pl,cnt['Not Done'],'var(--h-f87171)'],['','Total',base.length,'var(--yellow)']];
   var pEl=document.getElementById('at-period');
   if(pEl) pEl.innerHTML=[['today','Today'],['7d','7 days'],['all','All time']].map(function(o){
     return '<button class="'+(atPeriod===o[0]?'on':'')+'" onclick="atSetPeriod(\''+o[0]+'\')">'+o[1]+'</button>';
@@ -11397,8 +11398,8 @@ function renderSalesDashboard(){
       genderEl.innerHTML='<div class="form-card" style="padding:12px 14px">'
         +'<div class="form-card-title" style="margin-bottom:8px"><span>👥</span> Gender monitoring summary</div>'
         +'<div style="display:flex;gap:20px;align-items:center;flex-wrap:wrap">'
-        +'<div><span style="font-size:20px;font-weight:800;color:#f472b6">'+fPct+'%</span> <span style="font-size:11px;color:var(--text3)">Female ('+totalFemale+')</span></div>'
-        +'<div><span style="font-size:20px;font-weight:800;color:#60a5fa">'+mPct+'%</span> <span style="font-size:11px;color:var(--text3)">Male ('+totalMale+')</span></div>'
+        +'<div><span style="font-size:20px;font-weight:800;color:var(--h-f472b6)">'+fPct+'%</span> <span style="font-size:11px;color:var(--text3)">Female ('+totalFemale+')</span></div>'
+        +'<div><span style="font-size:20px;font-weight:800;color:var(--h-60a5fa)">'+mPct+'%</span> <span style="font-size:11px;color:var(--text3)">Male ('+totalMale+')</span></div>'
         +'<div><span style="font-size:20px;font-weight:800;color:var(--text)">'+totalGenderCount+'</span> <span style="font-size:11px;color:var(--text3)">Total Inquiries</span></div>'
         +'</div></div>';
     }
@@ -11595,7 +11596,7 @@ function renderSalesEntries(){
       +'<div class="row-meta" style="color:var(--amber)">'+stMoney(e.adspent,p.currency)+'</div>'
       +'<div class="row-meta">'+stRoas(e.order_value,e.adspent)+'</div>'
       +'<div class="row-meta">'+(e.order_qty||0)+'</div>'
-      +'<div><button onclick="deleteSalesEntry(\''+e.id+'\')" class="ghost-btn" style="font-size:10px;padding:3px 8px;color:var(--red);border-color:rgba(239,68,68,0.2)">Del</button></div>'
+      +'<div><button onclick="deleteSalesEntry(\''+e.id+'\')" class="ghost-btn" style="font-size:10px;padding:3px 8px;color:var(--red);border-color:rgba(var(--r-ef4444),0.2)">Del</button></div>'
       +'</div>';
   }).join('');
 
@@ -11633,7 +11634,7 @@ function gePreviewPct(){
   if(!el) return;
   if(!total){ el.textContent=''; return; }
   var fp=Math.round(f/total*100), mp=100-fp;
-  el.innerHTML='Preview: <b style="color:#f472b6">'+fp+'% Female</b> · <b style="color:#60a5fa">'+mp+'% Male</b> · Total: '+total;
+  el.innerHTML='Preview: <b style="color:var(--h-f472b6)">'+fp+'% Female</b> · <b style="color:var(--h-60a5fa)">'+mp+'% Male</b> · Total: '+total;
 }
 
 async function saveGenderEntry(){
@@ -11697,7 +11698,7 @@ function renderGenderEntries(){
       +'<div class="row-meta">'+(e.male_count||0)+'</div>'
       +'<div class="row-meta" style="font-size:11px">'+fp+'% / '+mp+'%</div>'
       +'<div class="row-meta">'+total+'</div>'
-      +'<div><button onclick="deleteGenderEntry(\''+e.id+'\')" class="ghost-btn" style="font-size:10px;padding:3px 8px;color:var(--red);border-color:rgba(239,68,68,0.2)">Del</button></div>'
+      +'<div><button onclick="deleteGenderEntry(\''+e.id+'\')" class="ghost-btn" style="font-size:10px;padding:3px 8px;color:var(--red);border-color:rgba(var(--r-ef4444),0.2)">Del</button></div>'
       +'</div>';
   }).join('');
 
@@ -11761,7 +11762,7 @@ function renderSalesPagesTable(){
       +'<div class="row-meta" style="font-size:11px">'+ctEsc(p.assigned_name||'—')+'</div>'
       +'<div class="row-meta" style="font-size:11px">'+ctEsc(p.currency||'PHP')+'</div>'
       +'<div class="row-meta" style="font-size:11px">'+(p.client_user_id?'✅ Meron':'—')+'</div>'
-      +'<div><button onclick="deleteSalesPage(\''+p.id+'\')" class="ghost-btn" style="font-size:10px;padding:3px 8px;color:var(--red);border-color:rgba(239,68,68,0.2)">Del</button></div>'
+      +'<div><button onclick="deleteSalesPage(\''+p.id+'\')" class="ghost-btn" style="font-size:10px;padding:3px 8px;color:var(--red);border-color:rgba(var(--r-ef4444),0.2)">Del</button></div>'
       +'</div>';
   }).join('');
 }
@@ -11792,7 +11793,7 @@ var ctActiveExpanded={};    // active card expand state {id:true}
 var CT_STATUSES=['To Do','In Progress','Done','Published'];
 
 function ctTrackStatusColor(s){
-  return s==='Published'?'#34d399':s==='Done'?'var(--green)':s==='In Progress'?'var(--amber)':'var(--text3)';
+  return s==='Published'?'var(--h-34d399)':s==='Done'?'var(--green)':s==='In Progress'?'var(--amber)':'var(--text3)';
 }
 function ctIsWebsite(name){ return /WEBSITE/i.test(name||''); }
 function ctPageKind(name){
@@ -11803,8 +11804,8 @@ function ctPageKind(name){
 function ctKindTag(name){
   var k=ctPageKind(name);
   return k==='website'
-    ? '<span style="font-size:8.5px;font-weight:700;padding:2px 6px;border-radius:5px;text-transform:uppercase;letter-spacing:0.04em;background:rgba(91,157,255,0.12);color:#5b9dff">Website</span>'
-    : '<span style="font-size:8.5px;font-weight:700;padding:2px 6px;border-radius:5px;text-transform:uppercase;letter-spacing:0.04em;background:rgba(250,204,21,0.14);color:#FACC15">Messaging</span>';
+    ? '<span style="font-size:8.5px;font-weight:700;padding:2px 6px;border-radius:5px;text-transform:uppercase;letter-spacing:0.04em;background:rgba(var(--r-5b9dff),0.12);color:var(--h-5b9dff)">Website</span>'
+    : '<span style="font-size:8.5px;font-weight:700;padding:2px 6px;border-radius:5px;text-transform:uppercase;letter-spacing:0.04em;background:rgba(var(--r-facc15),0.14);color:var(--h-facc15)">Messaging</span>';
 }
 // creative is "complete" kapag lahat ng pages Done na
 function ctIsComplete(r){
@@ -11853,10 +11854,10 @@ function ctRenderPending(){
   wrap.querySelectorAll('.ct-pending-chip').forEach(function(el){ el.remove(); });
   ctPendingTags.forEach(function(p,i){
     var web=ctPageKind(p)==='website';
-    var dot=web?'#5b9dff':'#FACC15';
+    var dot=web?'var(--h-5b9dff)':'var(--h-facc15)';
     var s=document.createElement('span');
     s.className='ct-chip ct-pending-chip';
-    s.style.background='rgba(255,255,255,0.03)';
+    s.style.background='rgba(var(--r-ffffff),0.03)';
     s.style.color='var(--text)';
     s.style.border='0.5px solid var(--border2)';
     s.innerHTML='<span style="width:6px;height:6px;border-radius:50%;background:'+dot+'"></span>'+ctEsc(p)+'<span class="ct-chip-x" onclick="ctDelPending('+i+')">\u00d7</span>';
@@ -11917,7 +11918,7 @@ async function loadCreativeTrack(){
     var items='<div class="ct-dd-item'+(curP===''?' sel':'')+'" onclick="ctDdPick(\'ct-dd-page\',\'\',\'All pages\')"><svg class="ct-dd-tick" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>All pages</div>';
     items+=names.map(function(n){
       var web=ctPageKind(n)==='website';
-      var dot=web?'#5b9dff':'#FACC15';
+      var dot=web?'var(--h-5b9dff)':'var(--h-facc15)';
       return '<div class="ct-dd-item'+(curP===n?' sel':'')+'" onclick="ctDdPick(\'ct-dd-page\',\''+ctEsc(n).replace(/'/g,"\\'")+'\',\''+ctEsc(n).replace(/'/g,"\\'")+'\')"><svg class="ct-dd-tick" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg><span class="ct-dd-sdot" style="background:'+dot+'"></span>'+ctEsc(n)+'</div>';
     }).join('');
     pm.innerHTML=items;
@@ -11990,18 +11991,18 @@ function renderCreativeTrack(){
     var doneN=tags.filter(function(t){ return (t.status||'To Do')==='Done'; }).length;
     var pct=tags.length?Math.round(doneN/tags.length*100):0;
     var link=r.link
-      ? '<a href="'+ctEsc(r.link)+'" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;gap:5px;color:#5b9dff;font-size:11px;text-decoration:none">'+CTIC.link+' Open link</a>'
+      ? '<a href="'+ctEsc(r.link)+'" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;gap:5px;color:var(--h-5b9dff);font-size:11px;text-decoration:none">'+CTIC.link+' Open link</a>'
       : '<span style="color:var(--text3);font-size:11px">no link</span>';
 
     var tagRows=tags.length
       ? tags.map(function(t,ti){
           var pub=(t.status||'To Do')==='Done'||(t.status||'To Do')==='Published';
-          return '<div style="display:flex;align-items:center;gap:9px;padding:8px 10px;border-radius:9px;background:'+(pub?'rgba(34,197,94,0.05)':'var(--bg3)')+';border:0.5px solid '+(pub?'rgba(34,197,94,0.15)':'var(--border)')+';margin-bottom:5px">'
-            +'<span style="width:8px;height:8px;border-radius:50%;background:'+ctTrackStatusColor(t.status)+';flex-shrink:0'+(pub?';box-shadow:0 0 7px rgba(34,197,94,0.5)':'')+'"></span>'
+          return '<div style="display:flex;align-items:center;gap:9px;padding:8px 10px;border-radius:9px;background:'+(pub?'rgba(var(--r-22c55e),0.05)':'var(--bg3)')+';border:0.5px solid '+(pub?'rgba(var(--r-22c55e),0.15)':'var(--border)')+';margin-bottom:5px">'
+            +'<span style="width:8px;height:8px;border-radius:50%;background:'+ctTrackStatusColor(t.status)+';flex-shrink:0'+(pub?';box-shadow:0 0 7px rgba(var(--r-22c55e),0.5)':'')+'"></span>'
             +'<span style="flex:1;font-size:12px;font-weight:600">'+ctEsc(t.page)+'</span>'
             +ctKindTag(t.page)
             +ctTagStatusSelect(r.id,ti,t.status)
-            +'<button onclick="deleteCtTag(\''+r.id+'\','+ti+')" class="ghost-btn" style="font-size:10px;padding:4px 7px;color:var(--red);border-color:rgba(239,68,68,0.2)">'+CTIC.x+'</button>'
+            +'<button onclick="deleteCtTag(\''+r.id+'\','+ti+')" class="ghost-btn" style="font-size:10px;padding:4px 7px;color:var(--red);border-color:rgba(var(--r-ef4444),0.2)">'+CTIC.x+'</button>'
             +'</div>';
         }).join('')
       : '<div style="font-size:11px;color:var(--text3);padding:8px 0">Walang page na naka-tag pa.</div>';
@@ -12017,9 +12018,9 @@ function renderCreativeTrack(){
       +(r.created_at?'<span style="font-size:10.5px;color:var(--text3);display:inline-flex;align-items:center;gap:4px"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>Added '+ctFmtDateTime(r.created_at)+'</span>':'')
       +'</div></div></div>'
       +'<div style="display:flex;align-items:center;gap:8px;flex-shrink:0">'
-      +'<div style="width:70px;height:6px;border-radius:6px;background:rgba(255,255,255,0.07);overflow:hidden"><div style="height:100%;width:'+pct+'%;background:linear-gradient(90deg,var(--yellow),var(--green));border-radius:6px;transition:0.4s"></div></div>'
-      +'<span style="font-size:10px;font-weight:700;padding:3px 9px;border-radius:20px;background:'+(pct===100?'rgba(34,197,94,0.12)':'rgba(250,204,21,0.1)')+';color:'+(pct===100?'var(--green)':'var(--yellow)')+'">'+doneN+' / '+tags.length+' done</span>'
-      +'<button onclick="event.stopPropagation();deleteCreativeTrack(\''+r.id+'\')" class="ghost-btn" style="font-size:10px;padding:4px 8px;color:var(--red);border-color:rgba(239,68,68,0.2)">'+CTIC.trash+'</button>'
+      +'<div style="width:70px;height:6px;border-radius:6px;background:rgba(var(--r-ffffff),0.07);overflow:hidden"><div style="height:100%;width:'+pct+'%;background:linear-gradient(90deg,var(--yellow),var(--green));border-radius:6px;transition:0.4s"></div></div>'
+      +'<span style="font-size:10px;font-weight:700;padding:3px 9px;border-radius:20px;background:'+(pct===100?'rgba(var(--r-22c55e),0.12)':'rgba(var(--r-facc15),0.1)')+';color:'+(pct===100?'var(--green)':'var(--yellow)')+'">'+doneN+' / '+tags.length+' done</span>'
+      +'<button onclick="event.stopPropagation();deleteCreativeTrack(\''+r.id+'\')" class="ghost-btn" style="font-size:10px;padding:4px 8px;color:var(--red);border-color:rgba(var(--r-ef4444),0.2)">'+CTIC.trash+'</button>'
       +'</div></div>'
       +'<div class="ct-act-body" style="max-height:'+(open?'2000px':'0')+';overflow:hidden;transition:max-height 0.4s cubic-bezier(.4,0,.2,1)">'
       +'<div style="padding:0 16px 16px">'
@@ -12054,7 +12055,7 @@ function renderCreativeArchive(){
     var pageRows=tags.map(function(t){
       var pub=(t.status||'To Do')==='Done'||(t.status||'To Do')==='Published';
       return '<div style="display:flex;align-items:center;gap:10px;padding:7px 11px;border-radius:8px;background:var(--bg3);border:0.5px solid var(--border);margin-bottom:5px">'
-        +'<span style="width:7px;height:7px;border-radius:50%;background:'+ctTrackStatusColor(t.status)+(pub?';box-shadow:0 0 6px rgba(34,197,94,0.5)':'')+'"></span>'
+        +'<span style="width:7px;height:7px;border-radius:50%;background:'+ctTrackStatusColor(t.status)+(pub?';box-shadow:0 0 6px rgba(var(--r-22c55e),0.5)':'')+'"></span>'
         +'<span style="flex:1;font-size:12px;font-weight:600">'+ctEsc(t.page)+'</span>'
         +ctKindTag(t.page)
         +'<span style="font-size:10px;font-weight:700;color:'+ctTrackStatusColor(t.status)+';display:flex;align-items:center;gap:4px">'+(pub?CTIC.check:'')+ctEsc(t.status||'To Do')+'</span>'
@@ -12067,11 +12068,11 @@ function renderCreativeArchive(){
       +'<span class="ct-arch-chev" style="display:grid;place-items:center;color:'+(open?'var(--yellow)':'var(--text3)')+';transition:transform 0.25s;transform:rotate('+(open?'90':'0')+'deg)">'+CTIC.chev+'</span>'
       +'<div><div style="font-size:14px;font-weight:600">'+ctEsc(r.title||'\u2014')+'</div>'
       +'<div style="font-size:12px;color:var(--text3);display:flex;align-items:center;gap:8px;margin-top:2px">'+tags.length+' pages \u00b7 archived '+dstr
-      +' <span style="background:rgba(91,157,255,0.1);color:#5b9dff;padding:1px 6px;border-radius:4px;font-size:10px;font-weight:700">'+web+' web</span>'
-      +' <span style="background:rgba(250,204,21,0.12);color:#FACC15;padding:1px 6px;border-radius:4px;font-size:10px;font-weight:700">'+msg+' msg</span></div></div>'
+      +' <span style="background:rgba(var(--r-5b9dff),0.1);color:var(--h-5b9dff);padding:1px 6px;border-radius:4px;font-size:10px;font-weight:700">'+web+' web</span>'
+      +' <span style="background:rgba(var(--r-facc15),0.12);color:var(--h-facc15);padding:1px 6px;border-radius:4px;font-size:10px;font-weight:700">'+msg+' msg</span></div></div>'
       +'</div>'
       +'<div style="display:flex;gap:8px;align-items:center">'
-      +'<span style="font-size:10px;font-weight:700;color:var(--green);background:rgba(34,197,94,0.1);padding:3px 10px;border-radius:20px;text-transform:uppercase;letter-spacing:0.04em;display:inline-flex;align-items:center;gap:4px">'+CTIC.check+'Done</span>'
+      +'<span style="font-size:10px;font-weight:700;color:var(--green);background:rgba(var(--r-22c55e),0.1);padding:3px 10px;border-radius:20px;text-transform:uppercase;letter-spacing:0.04em;display:inline-flex;align-items:center;gap:4px">'+CTIC.check+'Done</span>'
       +link
       +'<button class="icon-btn2 ok" title="Restore to Active" onclick="event.stopPropagation();ctRestore(\''+r.id+'\')">'+CTIC.restore+'</button>'
       +'<button class="icon-btn2 danger" title="Delete" onclick="event.stopPropagation();deleteCreativeTrack(\''+r.id+'\',true)">'+CTIC.trash+'</button>'
@@ -12197,7 +12198,7 @@ function ctAnimateArchive(cid){
   var el=document.querySelector('.ct-active-card[data-id="'+cid+'"]');
   if(!el) return;
   el.style.borderColor='var(--green)';
-  el.style.boxShadow='0 0 0 1px var(--green),0 0 24px rgba(34,197,94,0.25)';
+  el.style.boxShadow='0 0 0 1px var(--green),0 0 24px rgba(var(--r-22c55e),0.25)';
   setTimeout(function(){
     el.style.transform='translateX(120%) scale(0.96)';
     el.style.opacity='0';
@@ -12249,12 +12250,12 @@ function ctRenderManage(){
   if(!rows.length){ list.innerHTML='<div style="font-size:12px;color:var(--text3);padding:12px;text-align:center">Wala pang preset page. Mag-add sa baba.</div>'; return; }
   list.innerHTML=rows.map(function(p){
     var web=p.kind==='website';
-    var dot=web?'#5b9dff':'#FACC15';
+    var dot=web?'var(--h-5b9dff)':'var(--h-facc15)';
     return '<div style="display:flex;align-items:center;gap:10px;background:var(--bg3);border:0.5px solid var(--border);border-radius:9px;padding:9px 12px;margin-bottom:6px">'
       +'<span style="width:7px;height:7px;border-radius:50%;background:'+dot+'"></span>'
       +'<span style="flex:1;font-size:13px;font-weight:600">'+ctEsc(p.name)+'</span>'
-      +'<span style="font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:0.04em;padding:2px 6px;border-radius:4px;background:'+(web?'rgba(91,157,255,0.1)':'rgba(250,204,21,0.12)')+';color:'+dot+'">'+(web?'Website':'Messaging')+'</span>'
-      +'<button onclick="ctDelPreset(\''+p.id+'\')" class="ghost-btn" style="font-size:10px;padding:4px 7px;color:var(--red);border-color:rgba(239,68,68,0.2)">'+CTIC.x+'</button>'
+      +'<span style="font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:0.04em;padding:2px 6px;border-radius:4px;background:'+(web?'rgba(var(--r-5b9dff),0.1)':'rgba(var(--r-facc15),0.12)')+';color:'+dot+'">'+(web?'Website':'Messaging')+'</span>'
+      +'<button onclick="ctDelPreset(\''+p.id+'\')" class="ghost-btn" style="font-size:10px;padding:4px 7px;color:var(--red);border-color:rgba(var(--r-ef4444),0.2)">'+CTIC.x+'</button>'
       +'</div>';
   }).join('');
 }
@@ -12349,8 +12350,8 @@ function renderClientOnb(){
     var p=obProgress(c);
     var doneCount=(c.steps||[]).filter(function(x){return x.done;}).length;
     var pill=p>=100
-      ? '<span style="font-size:10px;font-weight:600;padding:2px 8px;border-radius:999px;background:rgba(34,197,94,0.12);color:#22c55e;border:0.5px solid rgba(34,197,94,0.3)">\u2713 Onboarded</span>'
-      : '<span style="font-size:10px;font-weight:600;padding:2px 8px;border-radius:999px;background:rgba(245,158,11,0.12);color:var(--amber);border:0.5px solid rgba(245,158,11,0.3)">In progress</span>';
+      ? '<span style="font-size:10px;font-weight:600;padding:2px 8px;border-radius:999px;background:rgba(var(--r-22c55e),0.12);color:var(--h-22c55e);border:0.5px solid rgba(var(--r-22c55e),0.3)">\u2713 Onboarded</span>'
+      : '<span style="font-size:10px;font-weight:600;padding:2px 8px;border-radius:999px;background:rgba(var(--r-f59e0b),0.12);color:var(--amber);border:0.5px solid rgba(var(--r-f59e0b),0.3)">In progress</span>';
     return '<div class="form-card" style="padding:14px;margin-bottom:10px;cursor:pointer" onclick="openClientOnbModal(\''+c.id+'\')">'
       +'<div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:8px">'
       +'<div><div class="row-name" style="font-size:13px;font-weight:600">'+ctEsc(c.name||'\u2014')+'</div>'
@@ -12380,9 +12381,9 @@ function obCheckEmailMatch(){
     return;
   }
   if(clientLoginEmails.indexOf(email)>=0){
-    box.innerHTML='<span style="color:#22c55e">\u2713 May katugmang login account. Makikita ni client ang dashboard.</span>';
+    box.innerHTML='<span style="color:var(--h-22c55e)">\u2713 May katugmang login account. Makikita ni client ang dashboard.</span>';
   } else {
-    box.innerHTML='<span style="color:#f59e0b">\u26a0 Walang login account na tugma sa email na ito.</span>'
+    box.innerHTML='<span style="color:var(--h-f59e0b)">\u26a0 Walang login account na tugma sa email na ito.</span>'
       +(clientLoginEmails.length?'<br><span style="color:var(--text3)">Available: </span>'+clientLoginEmails.map(function(e){
         return '<button type="button" onclick="obPickEmail(\''+e.replace(/'/g,"")+'\')" class="ghost-btn" style="font-size:10px;padding:2px 7px;margin:2px 3px 0 0">'+ctEsc(e)+'</button>';
       }).join(''):'');
@@ -12437,7 +12438,7 @@ function obRenderStepsEdit(){
     var attachList=s.files.map(function(f,fi){
       return '<div style="display:flex;align-items:center;gap:6px;padding:3px 0 3px 30px">'
         +'<span style="flex:1;font-size:11px;color:var(--text2)">📎 '+ctEsc(f.label||f.url)+'</span>'
-        +'<button class="ghost-btn" onclick="obDelStepFile('+i+','+fi+')" style="font-size:9px;padding:1px 5px;color:var(--red);border-color:rgba(239,68,68,0.2)">\u2715</button>'
+        +'<button class="ghost-btn" onclick="obDelStepFile('+i+','+fi+')" style="font-size:9px;padding:1px 5px;color:var(--red);border-color:rgba(var(--r-ef4444),0.2)">\u2715</button>'
         +'</div>';
     }).join('');
     return '<div style="border-bottom:0.5px solid var(--border);padding:4px 0">'
@@ -12445,7 +12446,7 @@ function obRenderStepsEdit(){
       +'<div class="ob-check'+(s.done?' done':'')+'" onclick="obToggleStep('+i+')">'+(s.done?'\u2713':'')+'</div>'
       +'<span style="flex:1;font-size:12.5px'+(s.done?';color:var(--text3);text-decoration:line-through':'')+'">'+ctEsc(s.label)+'</span>'
       +'<button class="ghost-btn" onclick="obAddStepFilePrompt('+i+')" style="font-size:10px;padding:2px 6px">📎 Attach</button>'
-      +'<button class="ghost-btn" onclick="obDelStep('+i+')" style="font-size:10px;padding:2px 6px;color:var(--red);border-color:rgba(239,68,68,0.2)">\u2715</button>'
+      +'<button class="ghost-btn" onclick="obDelStep('+i+')" style="font-size:10px;padding:2px 6px;color:var(--red);border-color:rgba(var(--r-ef4444),0.2)">\u2715</button>'
       +'</div>'
       +attachList
       +'</div>';
@@ -12516,9 +12517,9 @@ function obRenderFilesEdit(){
     var items=groups[cat.key]; if(!items||!items.length) return;
     html+='<div style="margin-top:10px"><div style="font-size:10px;font-weight:600;color:var(--text2);text-transform:uppercase;letter-spacing:0.06em;margin-bottom:2px">'+cat.icon+' '+cat.label+'</div>';
     html+=items.map(function(it){
-      var upTag=it.f.uploaded?' <span style="font-size:9px;color:#34d399;border:0.5px solid rgba(52,211,153,0.3);border-radius:4px;padding:0 4px">uploaded</span>':' <span style="font-size:9px;color:var(--text3);border:0.5px solid var(--border2);border-radius:4px;padding:0 4px">link</span>';
-      return '<div class="ob-step"><span style="flex:1;font-size:12px"><a href="'+ctEsc(it.f.url)+'" target="_blank" rel="noopener" style="color:var(--accent,#378ADD);text-decoration:none">'+ctEsc(it.f.label||it.f.url)+'</a>'+upTag+'</span>'
-        +'<button class="ghost-btn" onclick="obDelFile('+it.i+')" style="font-size:10px;padding:2px 6px;color:var(--red);border-color:rgba(239,68,68,0.2)">\u2715</button></div>';
+      var upTag=it.f.uploaded?' <span style="font-size:9px;color:var(--h-34d399);border:0.5px solid rgba(var(--r-34d399),0.3);border-radius:4px;padding:0 4px">uploaded</span>':' <span style="font-size:9px;color:var(--text3);border:0.5px solid var(--border2);border-radius:4px;padding:0 4px">link</span>';
+      return '<div class="ob-step"><span style="flex:1;font-size:12px"><a href="'+ctEsc(it.f.url)+'" target="_blank" rel="noopener" style="color:var(--accent,var(--h-378add));text-decoration:none">'+ctEsc(it.f.label||it.f.url)+'</a>'+upTag+'</span>'
+        +'<button class="ghost-btn" onclick="obDelFile('+it.i+')" style="font-size:10px;padding:2px 6px;color:var(--red);border-color:rgba(var(--r-ef4444),0.2)">\u2715</button></div>';
     }).join('');
     html+='</div>';
   });
@@ -12732,8 +12733,8 @@ async function loadClientMaterials(){
     html+=items.map(function(f){
       var safeUrl=ctEsc(f.url);
       return '<div class="ob-step"><span style="flex:1;font-size:12.5px">📄 '+ctEsc(f.label||f.url)+'</span>'
-        +'<button onclick="obPreviewFile(\''+safeUrl+'\',\''+ctEsc((f.label||'file')).replace(/'/g,"")+'\')" class="ghost-btn" style="font-size:10px;padding:3px 8px;color:var(--accent,#378ADD)">👁 View</button>'
-        +'<a href="'+safeUrl+'" target="_blank" rel="noopener" class="ghost-btn" style="font-size:10px;padding:3px 8px;text-decoration:none;color:var(--accent,#378ADD)">Open</a>'
+        +'<button onclick="obPreviewFile(\''+safeUrl+'\',\''+ctEsc((f.label||'file')).replace(/'/g,"")+'\')" class="ghost-btn" style="font-size:10px;padding:3px 8px;color:var(--accent,var(--h-378add))">👁 View</button>'
+        +'<a href="'+safeUrl+'" target="_blank" rel="noopener" class="ghost-btn" style="font-size:10px;padding:3px 8px;text-decoration:none;color:var(--accent,var(--h-378add))">Open</a>'
         +'<button onclick="obCopyLink(\''+safeUrl+'\',this)" class="ghost-btn" style="font-size:10px;padding:3px 8px">📋 Copy</button></div>';
     }).join('');
     html+='</div>';
@@ -12766,8 +12767,8 @@ async function loadClientCreatives(){
     +rows.map(function(r){
       var tag=(Array.isArray(r.tags)?r.tags:[]).find(function(t){ return (t.page||'').toLowerCase().trim()===clientName.toLowerCase().trim(); })||{};
       var st=tag.status||'To Do';
-      var col=st==='Published'?'#34d399':st==='Done'?'var(--green)':st==='In Progress'?'var(--amber)':'var(--text3)';
-      var link=r.link?'<a href="'+ctEsc(r.link)+'" target="_blank" rel="noopener" style="color:var(--accent,#378ADD);font-size:11px;text-decoration:none">🔗 Open</a>':'<span style="color:var(--text3);font-size:11px">\u2014</span>';
+      var col=st==='Published'?'var(--h-34d399)':st==='Done'?'var(--green)':st==='In Progress'?'var(--amber)':'var(--text3)';
+      var link=r.link?'<a href="'+ctEsc(r.link)+'" target="_blank" rel="noopener" style="color:var(--accent,var(--h-378add));font-size:11px;text-decoration:none">🔗 Open</a>':'<span style="color:var(--text3);font-size:11px">\u2014</span>';
       return '<div class="table-row" style="grid-template-columns:2fr 1fr 1.1fr">'
         +'<div><div class="row-name">'+ctEsc(r.title||'\u2014')+'</div>'+(r.notes?'<div class="row-sub">'+ctEsc(r.notes)+'</div>':'')+'</div>'
         +'<div>'+link+'</div>'
@@ -12810,7 +12811,7 @@ function obClosePreview(){
 function obCopyLink(url, btn){
   try{
     navigator.clipboard.writeText(url).then(function(){
-      var orig=btn.textContent; btn.textContent='\u2713 Copied'; btn.style.color='#22c55e';
+      var orig=btn.textContent; btn.textContent='\u2713 Copied'; btn.style.color='var(--h-22c55e)';
       setTimeout(function(){ btn.textContent=orig; btn.style.color=''; },1500);
     }).catch(function(){
       // fallback
@@ -12841,13 +12842,13 @@ async function renderClientOnbView(){
     var atts=Array.isArray(s.files)?s.files:[];
     var attHtml=atts.length?'<div style="padding:2px 0 6px 30px;display:flex;flex-wrap:wrap;gap:6px">'+atts.map(function(f){
       var safeUrl=ctEsc(f.url);
-      return '<button onclick="obPreviewFile(\''+safeUrl+'\',\''+ctEsc((f.label||'file')).replace(/'/g,"")+'\')" class="ghost-btn" style="font-size:10px;padding:2px 8px;color:var(--accent,#378ADD)">👁 '+ctEsc(f.label||'View')+'</button>';
+      return '<button onclick="obPreviewFile(\''+safeUrl+'\',\''+ctEsc((f.label||'file')).replace(/'/g,"")+'\')" class="ghost-btn" style="font-size:10px;padding:2px 8px;color:var(--accent,var(--h-378add))">👁 '+ctEsc(f.label||'View')+'</button>';
     }).join('')+'</div>':'';
     return '<div style="border-bottom:0.5px solid var(--border)">'
       +'<div class="ob-step" style="border:0">'
       +'<div class="ob-check'+(s.done?' done':'')+'" style="cursor:default">'+(s.done?'\u2713':'')+'</div>'
       +'<span style="flex:1;font-size:12.5px'+(s.done?';color:var(--text3)':'')+'">'+ctEsc(s.label)+'</span>'
-      +(s.done?'<span style="font-size:10px;color:#22c55e">Done</span>':'<span style="font-size:10px;color:var(--text3)">Pending</span>')
+      +(s.done?'<span style="font-size:10px;color:var(--h-22c55e)">Done</span>':'<span style="font-size:10px;color:var(--text3)">Pending</span>')
       +'</div>'
       +attHtml
       +'</div>';
@@ -12865,8 +12866,8 @@ async function renderClientOnbView(){
       filesHtml+=items.map(function(f){
         var safeUrl=ctEsc(f.url);
         return '<div class="ob-step"><span style="flex:1;font-size:12px">📄 '+ctEsc(f.label||f.url)+'</span>'
-          +'<button onclick="obPreviewFile(\''+safeUrl+'\',\''+ctEsc((f.label||'file')).replace(/'/g,"")+'\')" class="ghost-btn" style="font-size:10px;padding:3px 8px;color:var(--accent,#378ADD)">👁 View</button>'
-        +'<a href="'+safeUrl+'" target="_blank" rel="noopener" class="ghost-btn" style="font-size:10px;padding:3px 8px;text-decoration:none;color:var(--accent,#378ADD)">Open</a>'
+          +'<button onclick="obPreviewFile(\''+safeUrl+'\',\''+ctEsc((f.label||'file')).replace(/'/g,"")+'\')" class="ghost-btn" style="font-size:10px;padding:3px 8px;color:var(--accent,var(--h-378add))">👁 View</button>'
+        +'<a href="'+safeUrl+'" target="_blank" rel="noopener" class="ghost-btn" style="font-size:10px;padding:3px 8px;text-decoration:none;color:var(--accent,var(--h-378add))">Open</a>'
           +'<button onclick="obCopyLink(\''+safeUrl+'\',this)" class="ghost-btn" style="font-size:10px;padding:3px 8px">📋 Copy link</button></div>';
       }).join('');
       filesHtml+='</div>';
@@ -12886,8 +12887,8 @@ async function renderClientOnbView(){
       creativesHtml+=mine.map(function(r){
         var tag=(Array.isArray(r.tags)?r.tags:[]).find(function(t){ return (t.page||'').toLowerCase()===(c.name||'').toLowerCase(); })||{};
         var st=tag.status||'To Do';
-        var col=st==='Published'?'#34d399':st==='Done'?'var(--green)':st==='In Progress'?'var(--amber)':'var(--text3)';
-        var link=r.link?' <a href="'+ctEsc(r.link)+'" target="_blank" rel="noopener" style="color:var(--accent,#378ADD);text-decoration:none;font-size:11px">🔗</a>':'';
+        var col=st==='Published'?'var(--h-34d399)':st==='Done'?'var(--green)':st==='In Progress'?'var(--amber)':'var(--text3)';
+        var link=r.link?' <a href="'+ctEsc(r.link)+'" target="_blank" rel="noopener" style="color:var(--accent,var(--h-378add));text-decoration:none;font-size:11px">🔗</a>':'';
         return '<div class="ob-step"><span style="width:6px;height:6px;border-radius:50%;background:'+col+';flex-shrink:0"></span>'
           +'<span style="flex:1;font-size:12px">'+ctEsc(r.title||'\u2014')+link+'</span>'
           +'<span style="font-size:10px;color:'+col+';font-weight:600">'+ctEsc(st)+'</span></div>';
@@ -12899,7 +12900,7 @@ async function renderClientOnbView(){
     +'<div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px;flex-wrap:wrap">'
     +'<div><div style="font-size:14px;font-weight:700">'+ctEsc(c.name||'Your account')+'</div>'
     +(c.package?'<div style="font-size:11px;color:var(--text3);margin-top:2px">'+ctEsc(c.package)+'</div>':'')+'</div>'
-    +'<div style="text-align:right"><div style="font-size:20px;font-weight:700;color:'+(p>=100?'#22c55e':'var(--amber)')+'">'+p+'%</div><div style="font-size:10px;color:var(--text3)">onboarded</div></div>'
+    +'<div style="text-align:right"><div style="font-size:20px;font-weight:700;color:'+(p>=100?'var(--h-22c55e)':'var(--amber)')+'">'+p+'%</div><div style="font-size:10px;color:var(--text3)">onboarded</div></div>'
     +'</div>'
     +'<div class="ob-progress-bar" style="margin-bottom:14px"><div class="ob-progress-fill" style="width:'+p+'%"></div></div>'
     +'<div class="section-label">📋 Onboarding checklist</div>'
@@ -12943,10 +12944,10 @@ function renderProposals(){
   if(!rows.length){ box.innerHTML='<div class="data-table"><div class="table-empty"><div class="table-empty-icon">📄</div>Wala pang proposal. Click "+ New proposal".</div></div>'; return; }
 
   var statusMeta={
-    'Draft':{c:'var(--text3)',bg:'rgba(110,110,120,0.12)'},
-    'Sent':{c:'#60a5fa',bg:'rgba(96,165,250,0.12)'},
-    'Accepted':{c:'#22c55e',bg:'rgba(34,197,94,0.12)'},
-    'Rejected':{c:'#ef4444',bg:'rgba(239,68,68,0.12)'}
+    'Draft':{c:'var(--text3)',bg:'rgba(var(--r-6e6e78),0.12)'},
+    'Sent':{c:'var(--h-60a5fa)',bg:'rgba(var(--r-60a5fa),0.12)'},
+    'Accepted':{c:'var(--h-22c55e)',bg:'rgba(var(--r-22c55e),0.12)'},
+    'Rejected':{c:'var(--h-ef4444)',bg:'rgba(var(--r-ef4444),0.12)'}
   };
 
   box.innerHTML=rows.map(function(p){
@@ -12969,7 +12970,7 @@ function renderProposals(){
       +'<button class="ghost-btn" onclick="generateProposalDoc(\''+p.id+'\')" style="font-size:11px">🖨 Preview / Print</button>'
       +'<button class="ghost-btn" onclick="copyProposalText(\''+p.id+'\')" style="font-size:11px">📋 Copy for email</button>'
       +'<button class="ghost-btn" onclick="openProposalModal(\''+p.id+'\')" style="font-size:11px">Edit</button>'
-      +'<button class="ghost-btn" onclick="deleteProposal(\''+p.id+'\')" style="font-size:11px;color:var(--red);border-color:rgba(239,68,68,0.2)">Delete</button>'
+      +'<button class="ghost-btn" onclick="deleteProposal(\''+p.id+'\')" style="font-size:11px;color:var(--red);border-color:rgba(var(--r-ef4444),0.2)">Delete</button>'
       +'</div>'
       +'</div>';
   }).join('');
@@ -12980,7 +12981,7 @@ function propRenderScopeEdit(){
   var el=document.getElementById('prop-scope-edit'); if(!el) return;
   el.innerHTML=propTmpScope.map(function(s,i){
     return '<div class="ob-step"><span style="flex:1;font-size:12.5px">'+ctEsc(s)+'</span>'
-      +'<button class="ghost-btn" onclick="propDelScope('+i+')" style="font-size:10px;padding:2px 6px;color:var(--red);border-color:rgba(239,68,68,0.2)">✕</button></div>';
+      +'<button class="ghost-btn" onclick="propDelScope('+i+')" style="font-size:10px;padding:2px 6px;color:var(--red);border-color:rgba(var(--r-ef4444),0.2)">✕</button></div>';
   }).join('')||'<div style="font-size:11px;color:var(--text3);padding:6px 0">Walang scope item pa.</div>';
 }
 function propAddScope(){
@@ -12996,7 +12997,7 @@ function propRenderPricingEdit(){
   el.innerHTML=propTmpPricing.map(function(it,i){
     return '<div class="ob-step"><span style="flex:1;font-size:12.5px">'+ctEsc(it.desc)+'</span>'
       +'<span style="font-size:12px;color:var(--yellow);font-weight:600;margin-right:6px">'+propPeso(it.amount)+'</span>'
-      +'<button class="ghost-btn" onclick="propDelPricing('+i+')" style="font-size:10px;padding:2px 6px;color:var(--red);border-color:rgba(239,68,68,0.2)">✕</button></div>';
+      +'<button class="ghost-btn" onclick="propDelPricing('+i+')" style="font-size:10px;padding:2px 6px;color:var(--red);border-color:rgba(var(--r-ef4444),0.2)">✕</button></div>';
   }).join('')||'<div style="font-size:11px;color:var(--text3);padding:6px 0">Walang pricing item pa.</div>';
   var total=propTmpPricing.reduce(function(sum,it){ return sum+(Number(it.amount)||0); },0);
   var totalEl=document.getElementById('prop-total-display');
@@ -14312,13 +14313,13 @@ function cbRenderWinnerFilter(){
   var XICO='<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>';
   var opts=[
     {v:'',label:'All',ic:'',c:'var(--text2)'},
-    {v:'Winner',label:'Winner',ic:TROPHY,c:'#22c55e'},
-    {v:'Testing',label:'Testing',ic:FLASK,c:'#f59e0b'},
-    {v:'Killed',label:'Killed',ic:XICO,c:'#ef4444'}
+    {v:'Winner',label:'Winner',ic:TROPHY,c:'var(--h-22c55e)'},
+    {v:'Testing',label:'Testing',ic:FLASK,c:'var(--h-f59e0b)'},
+    {v:'Killed',label:'Killed',ic:XICO,c:'var(--h-ef4444)'}
   ];
   el.innerHTML=opts.map(function(o){
     var active=cbWinnerFilterVal===o.v;
-    return '<button type="button" onclick="cbSetWinnerFilter(\''+o.v+'\')" style="font-size:11px;font-weight:650;padding:5px 12px;border-radius:20px;cursor:pointer;display:inline-flex;align-items:center;gap:5px;background:'+(active?o.c+'22':'transparent')+';color:'+(active?o.c:'var(--text3)')+';border:0.5px solid '+(active?o.c+'55':'var(--border2)')+'">'+(o.ic?o.ic:'')+o.label+'</button>';
+    return '<button type="button" onclick="cbSetWinnerFilter(\''+o.v+'\')" style="font-size:11px;font-weight:650;padding:5px 12px;border-radius:20px;cursor:pointer;display:inline-flex;align-items:center;gap:5px;background:'+(active?'color-mix(in srgb,'+o.c+' 13%,transparent)':'transparent')+';color:'+(active?o.c:'var(--text3)')+';border:0.5px solid '+(active?'color-mix(in srgb,'+o.c+' 33%,transparent)':'var(--border2)')+'">'+(o.ic?o.ic:'')+o.label+'</button>';
   }).join('');
 }
 function cbSetWinnerFilter(v){ cbWinnerFilterVal=v; cbRenderWinnerFilter(); cbRenderRows(); }
@@ -14403,10 +14404,10 @@ function cbBuildRowHtml(c){
   var date=c.created_at?new Date(c.created_at).toLocaleDateString('en-PH',{month:'short',day:'numeric'}):'—';
   var st=c.status||'Pending approval';
   var stColors={
-    'Pending approval':{bg:'rgba(251,146,60,0.15)',c:'#fb923c'},
-    'Draft':{bg:'rgba(138,135,129,0.15)',c:'#a6a39c'},
-    'Approved':{bg:'rgba(96,165,250,0.15)',c:'#7db4fb'},
-    'Published':{bg:'rgba(94,234,212,0.14)',c:'#5eead4'}
+    'Pending approval':{bg:'rgba(var(--r-fb923c),0.15)',c:'var(--h-fb923c)'},
+    'Draft':{bg:'rgba(var(--r-8a8781),0.15)',c:'var(--h-a6a39c)'},
+    'Approved':{bg:'rgba(var(--r-60a5fa),0.15)',c:'var(--h-7db4fb)'},
+    'Published':{bg:'rgba(var(--r-5eead4),0.14)',c:'var(--h-5eead4)'}
   };
   var sc=stColors[st]||stColors['Pending approval'];
   var brandColor=obBrandColor(c.page_name);
@@ -14414,28 +14415,28 @@ function cbBuildRowHtml(c){
   var TROPHY='<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 14.66V17a1 1 0 0 1-1 1 2 2 0 0 0-2 2v2"/><path d="M14 14.66V17a1 1 0 0 0 1 1 2 2 0 0 1 2 2v2"/><path d="M17.916 10H19.5A2.5 2.5 0 0 0 22 7.5V5a1 1 0 0 0-1-1h-3"/><path d="M4 22h16"/><path d="M6 9a6 6 0 0 0 12 0V3a1 1 0 0 0-1-1H7a1 1 0 0 0-1 1z"/><path d="M6.084 10H4.5A2.5 2.5 0 0 1 2 7.5V5a1 1 0 0 1 1-1h3"/></svg>';
   var FLASK='<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2v6a2 2 0 0 0 .245.96l5.51 10.08A2 2 0 0 1 18 22H6a2 2 0 0 1-1.755-2.96l5.51-10.08A2 2 0 0 0 10 8V2"/><path d="M6.453 15h11.094"/><path d="M8.5 2h7"/></svg>';
   var XICO='<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>';
-  var winMeta={'Winner':{c:'#22c55e',bg:'rgba(34,197,94,0.14)',ic:TROPHY},'Testing':{c:'#f59e0b',bg:'rgba(245,158,11,0.14)',ic:FLASK},'Killed':{c:'#ef4444',bg:'rgba(239,68,68,0.14)',ic:XICO}};
+  var winMeta={'Winner':{c:'var(--h-22c55e)',bg:'rgba(var(--r-22c55e),0.14)',ic:TROPHY},'Testing':{c:'var(--h-f59e0b)',bg:'rgba(var(--r-f59e0b),0.14)',ic:FLASK},'Killed':{c:'var(--h-ef4444)',bg:'rgba(var(--r-ef4444),0.14)',ic:XICO}};
   var wm=winMeta[winStatus]||winMeta['Testing'];
   var isAdmin=currentUserRole==='admin';
 
   var winnerBadge='<div class="ob-status-dd" id="cb-wdd-'+c.id+'" style="position:relative">'
-    +'<button class="ob-winpill" onclick="cbWinnerToggle(\''+c.id+'\')" style="background:'+wm.bg+';color:'+wm.c+';border-color:'+wm.c+'44">'
+    +'<button class="ob-winpill" onclick="cbWinnerToggle(\''+c.id+'\')" style="background:'+wm.bg+';color:'+wm.c+';border-color:color-mix(in srgb,'+wm.c+' 27%,transparent)">'
     +wm.ic+' '+winStatus
     +'<svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="6 9 12 15 18 9"/></svg>'
     +'</button>'
-    +'<div class="ob-status-menu" style="display:none;position:absolute;right:0;margin-top:4px;background:#16161a;border:0.5px solid rgba(255,255,255,0.1);border-radius:9px;padding:4px;z-index:100;min-width:112px">'
-    +'<div onclick="cbWinnerPick(\''+c.id+'\',\'Winner\')" style="padding:7px 10px;border-radius:6px;font-size:11px;color:#c9c6be;cursor:pointer;display:flex;align-items:center;gap:7px">'+TROPHY+' Winner</div>'
-    +'<div onclick="cbWinnerPick(\''+c.id+'\',\'Testing\')" style="padding:7px 10px;border-radius:6px;font-size:11px;color:#c9c6be;cursor:pointer;display:flex;align-items:center;gap:7px">'+FLASK+' Testing</div>'
-    +'<div onclick="cbWinnerPick(\''+c.id+'\',\'Killed\')" style="padding:7px 10px;border-radius:6px;font-size:11px;color:#c9c6be;cursor:pointer;display:flex;align-items:center;gap:7px">'+XICO+' Killed</div>'
+    +'<div class="ob-status-menu" style="display:none;position:absolute;right:0;margin-top:4px;background:var(--h-16161a);border:0.5px solid rgba(var(--r-ffffff),0.1);border-radius:9px;padding:4px;z-index:100;min-width:112px">'
+    +'<div onclick="cbWinnerPick(\''+c.id+'\',\'Winner\')" style="padding:7px 10px;border-radius:6px;font-size:11px;color:var(--h-c9c6be);cursor:pointer;display:flex;align-items:center;gap:7px">'+TROPHY+' Winner</div>'
+    +'<div onclick="cbWinnerPick(\''+c.id+'\',\'Testing\')" style="padding:7px 10px;border-radius:6px;font-size:11px;color:var(--h-c9c6be);cursor:pointer;display:flex;align-items:center;gap:7px">'+FLASK+' Testing</div>'
+    +'<div onclick="cbWinnerPick(\''+c.id+'\',\'Killed\')" style="padding:7px 10px;border-radius:6px;font-size:11px;color:var(--h-c9c6be);cursor:pointer;display:flex;align-items:center;gap:7px">'+XICO+' Killed</div>'
     +'</div></div>';
 
   var statusPill='<div class="ob-status-dd" id="cb-sdd-'+c.id+'" style="position:relative">'
-    +'<button class="ob-statuspill" onclick="cbStatusToggle(\''+c.id+'\')" style="background:'+sc.bg+';color:'+sc.c+';border-color:'+sc.c+'44">'
+    +'<button class="ob-statuspill" onclick="cbStatusToggle(\''+c.id+'\')" style="background:'+sc.bg+';color:'+sc.c+';border-color:color-mix(in srgb,'+sc.c+' 27%,transparent)">'
     +st+'<svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"/></svg></button>'
-    +'<div class="ob-status-menu" style="display:none;position:absolute;margin-top:4px;background:#16161a;border:0.5px solid rgba(255,255,255,0.1);border-radius:9px;padding:4px;z-index:100;min-width:150px">'
-    +'<div onclick="cbStatusPick(\''+c.id+'\',\'Pending approval\')" style="padding:7px 10px;border-radius:6px;font-size:11px;color:#c9c6be;cursor:pointer">Pending approval</div>'
-    +'<div onclick="cbStatusPick(\''+c.id+'\',\'Approved\')" style="padding:7px 10px;border-radius:6px;font-size:11px;color:#c9c6be;cursor:pointer">Approved</div>'
-    +'<div onclick="cbStatusPick(\''+c.id+'\',\'Published\')" style="padding:7px 10px;border-radius:6px;font-size:11px;color:#c9c6be;cursor:pointer">Published</div>'
+    +'<div class="ob-status-menu" style="display:none;position:absolute;margin-top:4px;background:var(--h-16161a);border:0.5px solid rgba(var(--r-ffffff),0.1);border-radius:9px;padding:4px;z-index:100;min-width:150px">'
+    +'<div onclick="cbStatusPick(\''+c.id+'\',\'Pending approval\')" style="padding:7px 10px;border-radius:6px;font-size:11px;color:var(--h-c9c6be);cursor:pointer">Pending approval</div>'
+    +'<div onclick="cbStatusPick(\''+c.id+'\',\'Approved\')" style="padding:7px 10px;border-radius:6px;font-size:11px;color:var(--h-c9c6be);cursor:pointer">Approved</div>'
+    +'<div onclick="cbStatusPick(\''+c.id+'\',\'Published\')" style="padding:7px 10px;border-radius:6px;font-size:11px;color:var(--h-c9c6be);cursor:pointer">Published</div>'
     +'</div></div>';
 
   var approveBtn=(isAdmin && st==='Pending approval')
@@ -14611,13 +14612,13 @@ async function loadCbHistory(){
   box.innerHTML=cbHistoryItems.map(function(h){
     var isPub=h.action==='published';
     var badge=isPub
-      ? '<span style="background:rgba(94,234,212,0.14);color:#5eead4;font-size:10px;font-weight:650;padding:3px 9px;border-radius:20px">Published</span>'
-      : '<span style="background:rgba(251,146,60,0.15);color:#fb923c;font-size:10px;font-weight:650;padding:3px 9px;border-radius:20px">Unpublished</span>';
+      ? '<span style="background:rgba(var(--r-5eead4),0.14);color:var(--h-5eead4);font-size:10px;font-weight:650;padding:3px 9px;border-radius:20px">Published</span>'
+      : '<span style="background:rgba(var(--r-fb923c),0.15);color:var(--h-fb923c);font-size:10px;font-weight:650;padding:3px 9px;border-radius:20px">Unpublished</span>';
     var when=h.created_at?new Date(h.created_at).toLocaleString('en-PH',{month:'short',day:'numeric',year:'numeric',hour:'numeric',minute:'2-digit'}):'—';
-    var tagCell=h.tag?obTagBadge(h.tag):'<span style="color:#7a7a85">—</span>';
+    var tagCell=h.tag?obTagBadge(h.tag):'<span style="color:var(--h-7a7a85)">—</span>';
     var linkCell=h.link_url
       ? '<a href="'+escapeHtml(h.link_url)+'" target="_blank" rel="noopener" style="color:var(--yellow);font-size:11px;font-weight:600">Open</a>'
-      : '<span style="color:#7a7a85">—</span>';
+      : '<span style="color:var(--h-7a7a85)">—</span>';
     return '<div class="ob-hist-row">'
       + '<div class="ob-hist-name">'+escapeHtml(h.page_name||'—')+'</div>'
       + '<div>'+badge+'</div>'
@@ -14670,16 +14671,16 @@ async function loadCbAnalytics(){
       return '<div style="display:flex;align-items:center;gap:10px;padding:8px 0;border-top:0.5px solid var(--border)">'
         +'<span style="flex:1;font-size:12px;color:var(--text2)">'+escapeHtml(k)+'</span>'
         +'<span style="font-size:11px;color:var(--text3)">'+d.winners+'/'+d.total+' winners</span>'
-        +'<span style="font-size:11px;font-weight:700;color:'+(pct>=50?'#22c55e':pct>0?'#f59e0b':'var(--text3)')+';min-width:38px;text-align:right">'+pct+'%</span>'
+        +'<span style="font-size:11px;font-weight:700;color:'+(pct>=50?'var(--h-22c55e)':pct>0?'var(--h-f59e0b)':'var(--text3)')+';min-width:38px;text-align:right">'+pct+'%</span>'
         +'</div>';
     }).join('');
   }
   statsBox.innerHTML='<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px;margin-bottom:20px">'
     +statCard('Total creatives',total,'var(--text)')
-    +statCard('🏆 Winners',winners.length,'#22c55e')
-    +statCard('🧪 Testing',testing.length,'#f59e0b')
-    +statCard('❌ Killed',killed.length,'#ef4444')
-    +statCard('Win rate',winRate+'%','#a78bfa')
+    +statCard('🏆 Winners',winners.length,'var(--h-22c55e)')
+    +statCard('🧪 Testing',testing.length,'var(--h-f59e0b)')
+    +statCard('❌ Killed',killed.length,'var(--h-ef4444)')
+    +statCard('Win rate',winRate+'%','var(--h-a78bfa)')
     +'</div>';
   breakBox.innerHTML='<div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:8px">'
     +'<div class="form-card"><div class="form-card-title" style="margin-bottom:4px">By Format</div>'+renderGroupTable(byFormat)+'</div>'
@@ -14732,13 +14733,13 @@ function cbRenderWinnersList(){
     var strategyHtml=strategyBits.length?'<div style="font-size:11px;color:var(--text2);margin-bottom:6px;line-height:1.6;background:var(--bg3);border-radius:6px;padding:8px 10px;">'+strategyBits.join('<br>')+'</div>':'';
     var res=c.results||{};
     var resBits=[res.ctr?('CTR '+res.ctr):'', res.cpc?('CPC '+res.cpc):'', res.cpa?('CPA '+res.cpa):'', res.roas?('ROAS '+res.roas):'', res.hookRate?('Hook Rate '+res.hookRate):'', res.holdRate?('Hold Rate '+res.holdRate):''].filter(Boolean);
-    var resHtml=resBits.length?'<div style="display:flex;gap:10px;flex-wrap:wrap;font-size:11px;color:#22c55e;margin-bottom:6px;font-weight:600;">'+resBits.map(function(b){return '<span>'+b+'</span>';}).join('')+'</div>':'';
+    var resHtml=resBits.length?'<div style="display:flex;gap:10px;flex-wrap:wrap;font-size:11px;color:var(--h-22c55e);margin-bottom:6px;font-weight:600;">'+resBits.map(function(b){return '<span>'+b+'</span>';}).join('')+'</div>':'';
     return '<div class="form-card" style="padding:12px 14px;margin-bottom:8px;cursor:pointer" onclick="openCbDetailModal(\''+c.id+'\')">'
       +'<div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:4px">'
       +'<div style="font-size:13px;font-weight:700">🏆 '+escapeHtml(c.page_name||'—')+'</div>'
       +'<span style="font-size:10px;color:var(--text3)">📝 View full details →</span>'
       +'</div>'
-      +(meta?'<div style="font-size:11px;color:#22c55e;margin-bottom:6px">'+escapeHtml(meta)+'</div>':'')
+      +(meta?'<div style="font-size:11px;color:var(--h-22c55e);margin-bottom:6px">'+escapeHtml(meta)+'</div>':'')
       +resHtml
       +strategyHtml
       +(c.concept?'<div style="font-size:11.5px;color:var(--text2);margin-bottom:4px"><b style="color:var(--text3);font-weight:600">Concept:</b> '+escapeHtml(c.concept)+'</div>':'')
@@ -14831,7 +14832,7 @@ async function openCbDetailModal(id){
   picker.setAttribute('data-current',cur);
   picker.innerHTML=OB_WINNER_STATES.map(function(w){
     var active=w.key===cur;
-    return '<button type="button" onclick="cbdSetWinner(\''+w.key+'\')" data-winner="'+w.key+'" style="font-size:11px;font-weight:650;padding:5px 11px;border-radius:20px;cursor:pointer;background:'+(active?w.c+'22':'transparent')+';color:'+(active?w.c:'var(--text3)')+';border:0.5px solid '+(active?w.c+'55':'var(--border2)')+'">'+w.ic+' '+w.key+'</button>';
+    return '<button type="button" onclick="cbdSetWinner(\''+w.key+'\')" data-winner="'+w.key+'" style="font-size:11px;font-weight:650;padding:5px 11px;border-radius:20px;cursor:pointer;background:'+(active?'color-mix(in srgb,'+w.c+' 13%,transparent)':'transparent')+';color:'+(active?w.c:'var(--text3)')+';border:0.5px solid '+(active?'color-mix(in srgb,'+w.c+' 33%,transparent)':'var(--border2)')+'">'+w.ic+' '+w.key+'</button>';
   }).join('');
 
   var awSel=document.getElementById('cbd-bs-awareness');
@@ -14870,7 +14871,7 @@ function cbdSetWinner(key){ document.getElementById('cbd-winner-picker').setAttr
   document.querySelectorAll('#cbd-winner-picker button').forEach(function(btn){
     var active=btn.dataset.winner===key;
     var w=OB_WINNER_STATES.find(function(x){return x.key===btn.dataset.winner;});
-    btn.style.background=active?w.c+'22':'transparent'; btn.style.color=active?w.c:'var(--text3)'; btn.style.border='0.5px solid '+(active?w.c+'55':'var(--border2)');
+    btn.style.background=active?'color-mix(in srgb,'+w.c+' 13%,transparent)':'transparent'; btn.style.color=active?w.c:'var(--text3)'; btn.style.border='0.5px solid '+(active?'color-mix(in srgb,'+w.c+' 33%,transparent)':'var(--border2)');
   });
 }
 async function saveCbDetails(){
@@ -15049,7 +15050,7 @@ function uiEnhanceAll(root){ if(root) root.querySelectorAll('select').forEach(ui
 function uiDialog(o){
   return new Promise(function(res){
     var ov=document.createElement('div'); ov.className='ui-dlg-ov';
-    var c=o.iconColor||'250,204,21';
+    var c=o.iconColor||'var(--r-facc15)';
     ov.innerHTML='<div class="ui-dlg" role="dialog" aria-modal="true">'
       +'<div class="ui-dlg-head">'+(o.icon?'<div class="ui-dlg-ic" style="--ic:'+c+'">'+gIcon(o.icon,'rgb('+c+')',24)+'</div>':'')
       +'<div><div class="ui-dlg-title">'+ctEsc(o.title||'')+'</div>'+(o.message?'<div class="ui-dlg-msg">'+ctEsc(o.message)+'</div>':'')+'</div></div>'
@@ -15068,7 +15069,7 @@ function uiDialog(o){
     requestAnimationFrame(function(){ ov.classList.add('show'); (inp||btns[1]).focus(); if(inp) inp.select(); });
   });
 }
-function uiConfirm(title,message,okText){ return uiDialog({title:title,message:message,icon:'triangle-alert',iconColor:'248,113,113',okText:okText||'Delete',danger:true}); }
+function uiConfirm(title,message,okText){ return uiDialog({title:title,message:message,icon:'triangle-alert',iconColor:'var(--r-f87171)',okText:okText||'Delete',danger:true}); }
 
 // Combobox: pamalit sa native <datalist> (lumalabas sa gilid sa Chrome)
 var uiCombo=null;
@@ -15139,7 +15140,7 @@ function uiDateEnhance(inp){
   var isTime=inp.type==='time';
   var wrap=document.createElement('div'); wrap.className='ui-dp';
   var btn=document.createElement('button'); btn.type='button'; btn.className='ui-sel-btn ui-dp-btn';
-  btn.innerHTML=gIcon(isTime?'clock':'calendar','#facc15',15)+'<span class="ui-dp-lbl"></span>';
+  btn.innerHTML=gIcon(isTime?'clock':'calendar','var(--h-facc15)',15)+'<span class="ui-dp-lbl"></span>';
   inp.parentNode.insertBefore(wrap,inp); wrap.appendChild(btn); wrap.appendChild(inp);
   inp.classList.add('ui-sel-native'); inp.tabIndex=-1;
   inp._dp={btn:btn,wrap:wrap,isTime:isTime,sync:function(){
@@ -15472,7 +15473,7 @@ function tsToggleDone(id,val){ var t=tsState.tasks.find(function(x){return x.id=
 
 // ---- task modal ----
 function tsRenderSwatches(){
-  document.getElementById('ts-f-colors').innerHTML='<div class="ts-sw'+(!tsPickedColor?' on':'')+'" title="Same as tag" style="background:linear-gradient(135deg,#333 50%,#555 50%)" onclick="tsPickColor(\'\')"></div>'
+  document.getElementById('ts-f-colors').innerHTML='<div class="ts-sw'+(!tsPickedColor?' on':'')+'" title="Same as tag" style="background:linear-gradient(135deg,var(--h-333333) 50%,var(--h-555555) 50%)" onclick="tsPickColor(\'\')"></div>'
     +TS_COLORS.map(function(c){ return '<div class="ts-sw'+(tsPickedColor===c?' on':'')+'" style="background:'+c+'" onclick="tsPickColor(\''+c+'\')"></div>'; }).join('');
 }
 function tsPickColor(c){ tsPickedColor=c; tsRenderSwatches(); }
