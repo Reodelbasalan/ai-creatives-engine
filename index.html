@@ -349,6 +349,44 @@ body{background:var(--bg);color:var(--text);font-family:'Inter',sans-serif;font-
 .fin-mc-note b{color:var(--text2)}
 .fin-g{color:#4ade80}.fin-r{color:#f87171}.fin-n{color:var(--text3)}
 @media(max-width:800px){.fin-mc-row{grid-template-columns:110px 1fr 1fr;}.fin-mc-row .fin-mc-d{grid-column:2/-1;text-align:left}.fin-mc-hero{grid-template-columns:1fr}}
+.fin-lt-head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:8px}
+.fin-lt-title{font-size:10px;font-weight:700;color:var(--text2);text-transform:uppercase;letter-spacing:.08em;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.fin-lt-title>span:last-child{font-weight:500;text-transform:none;letter-spacing:0;font-size:10.5px;color:var(--text3)}
+.fin-hy{display:grid;grid-template-columns:minmax(0,3fr) minmax(280px,2fr);gap:14px;align-items:start}
+.fin-hy-scroll{overflow-x:auto}
+.fin-hy-t{width:100%;border-collapse:separate;border-spacing:0;font-variant-numeric:tabular-nums}
+.fin-hy-t th,.fin-hy-t td{padding:7px 12px;text-align:right;border-bottom:0.5px solid var(--border);min-width:150px;vertical-align:middle}
+.fin-hy-t th:first-child{position:sticky;left:0;z-index:1;background:var(--bg2);text-align:left;min-width:112px;font-size:12.5px;font-weight:600;color:var(--text2)}
+.fin-hy-t thead th{font-size:13px;font-weight:750;color:var(--text);padding:11px 12px}
+.fin-hy-t thead th:first-child{font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:var(--text3)}
+.fin-hy-t td small{display:block;min-height:14px;margin-top:2px;padding-right:11px;font-size:10px;line-height:14px;color:var(--text3)}
+.fin-hy-t .fin-hy-in{width:100%;max-width:210px;height:34px;padding:0 10px;text-align:right;border:0.5px solid var(--border2);border-radius:9px;background:rgba(255,255,255,.03);color:var(--text);font:inherit;font-size:13.5px;font-weight:650;outline:0;transition:border-color .15s,box-shadow .15s}
+.fin-hy-t .fin-hy-in::placeholder{color:var(--text4);font-weight:500}
+.fin-hy-t .fin-hy-in:hover{border-color:var(--border3)}
+.fin-hy-t .fin-hy-in:focus{border-color:rgba(250,204,21,.55);box-shadow:0 0 0 3px rgba(250,204,21,.12)}
+.fin-hy-t td.auto .fin-hy-in{color:var(--green)}
+.fin-hy-t td.saving .fin-hy-in{opacity:.6}
+.fin-hy-v{display:block;padding-right:11px;font-size:13.5px;font-weight:650;color:var(--text)}
+.fin-hy-t td.auto .fin-hy-v{color:var(--green)}
+.fin-hy-t td.none .fin-hy-v{color:var(--text4)}
+.fin-hy-t td.best .fin-hy-in{border-color:rgba(250,204,21,.45);background:rgba(250,204,21,.06)}
+.fin-hy-t tfoot td{padding-right:23px;font-size:15px;font-weight:750;color:var(--text)}
+.fin-hy-t tfoot .avg td{font-size:12.5px;font-weight:650;color:var(--text2)}
+.fin-hy-t tfoot tr:last-child th,.fin-hy-t tfoot tr:last-child td{border-bottom:0}
+.fin-hy-x{border:0;background:none;color:var(--text3);font-size:15px;cursor:pointer;padding:0 4px}
+.fin-hy-x:hover{color:#f87171}
+.fin-hy-foot{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:10px 12px;border-top:0.5px solid var(--border);font-size:10.5px;color:var(--text3)}
+.fin-hy-foot .ghost-btn{font-size:11px;padding:6px 12px}
+.fin-hy-h{padding:12px 16px;border-bottom:0.5px solid var(--border);font-size:13px;font-weight:700;color:var(--text)}
+.fin-hy-yr{padding:12px 16px;border-bottom:0.5px solid var(--border)}
+.fin-hy-yr:last-child{border-bottom:0}
+.fin-hy-yr .t{display:flex;justify-content:space-between;align-items:baseline;gap:10px;font-size:13px;font-weight:650;color:var(--text2)}
+.fin-hy-yr .t small{font-size:10px;font-weight:500;color:var(--text3)}
+.fin-hy-yr .t b{font-size:17px;font-weight:750;color:var(--text);letter-spacing:-.3px}
+.fin-hy-bar{height:8px;margin-top:7px;border-radius:4px;background:rgba(255,255,255,.05);overflow:hidden}
+.fin-hy-bar i{display:block;height:100%;border-radius:0 4px 4px 0;background:var(--green);transition:width .4s cubic-bezier(.2,.8,.2,1)}
+@media(max-width:1100px){.fin-hy{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:640px){.fin-hy-t th,.fin-hy-t td{min-width:132px;padding:7px 8px}.fin-hy-t th:first-child{min-width:92px;font-size:12px}}
 .fin-pay{padding:14px;border-radius:14px;background:rgba(74,222,128,.035);border:0.5px solid rgba(74,222,128,.18)}
 .fin-pay-h{display:flex;align-items:center;gap:7px;font-size:10px;font-weight:750;letter-spacing:.09em;text-transform:uppercase;color:var(--text2);margin-bottom:10px}
 .fin-pay-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
@@ -4916,12 +4954,25 @@ Model: Women, 25, white Pinay, professional..." style="min-height:280px;font-siz
           </div>
         </div>
 
+        <!-- LIFETIME / MONTHLY & YEARLY -->
+        <div class="fin-lt-head">
+          <div class="fin-lt-title"><span data-gi="chart-line" data-c="#4ade80" data-s="14"></span> Lifetime Sales <span>· lahat ng taon, hindi nagbabago sa date filter</span></div>
+          <button type="button" class="ghost-btn" id="fin-lt-fill" onclick="finOpenHist()" style="display:none;font-size:11px">+ Ilagay ang past months</button>
+        </div>
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:1.25rem">
+          <div class="stat-card c-green"><div class="stat-label">Lifetime Sales</div><div class="stat-val" style="color:var(--green)" id="fin-lt-life">—</div><div class="fin-sub" id="fin-lt-life-sub"></div></div>
+          <div class="stat-card c-green"><div class="stat-label" id="fin-lt-year-lbl">This Year</div><div class="stat-val" style="color:var(--green)" id="fin-lt-year">—</div><div class="fin-sub" id="fin-lt-year-sub"></div></div>
+          <div class="stat-card c-yellow"><div class="stat-label">Average / Month</div><div class="stat-val" style="color:var(--yellow)" id="fin-lt-avg">—</div><div class="fin-sub" id="fin-lt-avg-sub"></div></div>
+          <div class="stat-card c-yellow"><div class="stat-label">Best Month</div><div class="stat-val" style="color:var(--yellow)" id="fin-lt-best">—</div><div class="fin-sub" id="fin-lt-best-sub"></div></div>
+        </div>
+
         <!-- TABS -->
         <div style="display:flex;gap:8px;margin-bottom:14px;flex-wrap:wrap">
           <button type="button" class="proj-preset-pill active" id="fin-tab-sales-btn" onclick="finSwitchTab('sales')" style="padding:8px 18px"><span data-gi="hand-coins" data-c="#4ade80" data-s="15"></span> Sales</button>
           <button type="button" class="proj-preset-pill" id="fin-tab-expenses-btn" onclick="finSwitchTab('expenses')" style="padding:8px 18px"><span data-gi="receipt" data-c="#f87171" data-s="15"></span> Expenses</button>
           <button type="button" class="proj-preset-pill" id="fin-tab-ads-btn" onclick="finSwitchTab('ads')" style="padding:8px 18px"><span data-gi="megaphone" data-c="#a78bfa" data-s="15"></span> Ads Spend</button>
           <button type="button" class="proj-preset-pill" id="fin-tab-daily-btn" onclick="finSwitchTab('daily')" style="padding:8px 18px"><span data-gi="calendar-days" data-c="#f59e0b" data-s="15"></span> Daily Breakdown</button>
+          <button type="button" class="proj-preset-pill" id="fin-tab-yearly-btn" onclick="finSwitchTab('yearly')" style="padding:8px 18px"><span data-gi="chart-line" data-c="#4ade80" data-s="15"></span> Monthly &amp; Yearly</button>
         </div>
 
         <!-- SALES TAB -->
@@ -5075,6 +5126,12 @@ Model: Women, 25, white Pinay, professional..." style="min-height:280px;font-siz
             </div>
             <div id="fin-daily-body"></div>
           </div>
+        </div>
+
+        <!-- MONTHLY & YEARLY TAB -->
+        <div id="fin-yearly-tab" style="display:none">
+          <div style="font-size:11px;color:var(--text3);margin-bottom:10px">Auto ang mga buwan na may orders sa system. I-type lang ang total sales ng mga buwan na wala pa, kusa itong nase-save.</div>
+          <div id="fin-hy-body"><div class="table-empty">Loading...</div></div>
         </div>
       </div>
 
