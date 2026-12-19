@@ -301,6 +301,7 @@
   // ---------- start ----------
   function start() {
     initPicker(); initNav(); initSegs(); initCounts(); initPages(); later(true);
+    setTimeout(function () { root.classList.remove('has-login'); }, 2500);   // saved login expired: show the form
     var act = document.querySelector('.page.active'); if (act) enter(act.id.slice(5));
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { later(true); });
   }

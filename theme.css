@@ -48,7 +48,7 @@ html[data-theme="rose"] { --pick-icon: invert(31%) sepia(38%) saturate(1800%) hu
     var(--bg);
   background-attachment: fixed;
 }
-[data-mode="light"] :is(button, input, select, textarea, .auth-input, .auth-btn, .yellow-btn, .ghost-btn, .form-input, .form-select, .form-textarea) { font-family: var(--f-body); }
+[data-mode="light"] :is(button, input, select, textarea, .yellow-btn, .ghost-btn, .form-input, .form-select, .form-textarea) { font-family: var(--f-body); }
 [data-mode="light"] ::-webkit-scrollbar-thumb { background: var(--n-scroll); }
 [data-mode="light"] input::-webkit-calendar-picker-indicator { filter: var(--pick-icon) !important; }
 [data-mode="light"] :is(select, input) { color-scheme: light !important; }
@@ -58,7 +58,7 @@ html[data-mode="light"] .page .form-card-title { letter-spacing: 0 !important; t
 html[data-mode="light"] .form-card-title span[id] { font-size: inherit; }
 html[data-mode="light"] #page-new-project .form-card-title { font-size: 18px; color: var(--text); }
 html[data-mode="light"] #page-call-tracker .ct-card .form-card-title { font-size: 18px !important; color: var(--text); }
-[data-mode="light"] :is(.topbar-title, #dash-greet-text, .modal-title, .section-label, .form-card-title, .ui-dlg-t, .fin-mc-title, .fin-hy-h, .auth-logo) {
+[data-mode="light"] :is(.topbar-title, #dash-greet-text, .modal-title, .section-label, .form-card-title, .ui-dlg-t, .fin-mc-title, .fin-hy-h) {
   font-family: var(--f-head); font-weight: 700; letter-spacing: 0; text-transform: none; color: var(--text);
 }
 [data-mode="light"] .topbar-title { font-size: 25px; line-height: 1.1; }
@@ -68,15 +68,6 @@ html[data-mode="light"] #page-call-tracker .ct-card .form-card-title { font-size
 [data-mode="light"] .modal-title { font-size: 24px; line-height: 1.15; }
 [data-mode="light"] .fin-mc-title, [data-mode="light"] .fin-hy-h { font-size: 20px; }
 [data-mode="light"] .modal .section-label { font-size: 19px; }
-
-/* login */
-[data-mode="light"] #auth-screen > img { display: none; }   /* black square watermark, only fits the dark look */
-[data-mode="light"] #auth-screen {
-  background: radial-gradient(1000px 600px at 90% -10%, rgba(var(--t-acc),.16), transparent 60%), radial-gradient(800px 500px at 0% 110%, rgba(var(--t-glow2),.08), transparent 60%), var(--bg);
-}
-[data-mode="light"] .auth-box { background: #fff; border: 1px solid var(--border); box-shadow: 0 24px 64px rgba(var(--r-shadow),.14); }
-[data-mode="light"] .auth-logo { font-size: 27px; background: none; -webkit-text-fill-color: currentColor; }
-[data-mode="light"] .auth-btn { background: var(--hero-bg); }
 
 /* sidebar */
 [data-mode="light"] .sidebar { background: #fff; border-right: 1px solid var(--border); }
@@ -160,8 +151,8 @@ html[data-mode="light"] #page-call-tracker .ct-card .form-card-title { font-size
 [data-mode="light"] .yellow-btn { background: linear-gradient(135deg, var(--yellow2), var(--yellow)) !important; color: #fff; box-shadow: 0 4px 14px rgba(var(--t-acc),.24) !important; }
 [data-mode="light"] .yellow-btn:hover:not(:disabled) { background: linear-gradient(135deg, var(--yellow2), var(--acc-press)) !important; box-shadow: 0 10px 24px rgba(var(--t-acc),.34) !important; }
 [data-mode="light"] .ghost-btn { background: #fff; border: 1px solid var(--border2); color: var(--text2); }
-[data-mode="light"] :is(.form-input, .form-select, .form-textarea, .auth-input), [data-mode="light"] :is(input[type="text"], input[type="email"], input[type="password"], textarea, select) { background-color: #fff !important; }
-[data-mode="light"] :is(.form-input, .form-select, .form-textarea, .auth-input, .status-select) { border: 1px solid var(--border2); }
+[data-mode="light"] :is(.form-input, .form-select, .form-textarea), [data-mode="light"] :is(input[type="text"], input[type="email"], input[type="password"], textarea, select) { background-color: #fff !important; }
+[data-mode="light"] :is(.form-input, .form-select, .form-textarea, .status-select) { border: 1px solid var(--border2); }
 [data-mode="light"] :is(.form-input, .form-select, .form-textarea):hover { border-color: var(--border3); }
 [data-mode="light"] ::placeholder { color: var(--n-ph); }
 
@@ -194,6 +185,39 @@ html[data-mode="dark"]:not([data-theme="midnight"]) .form-card-title { color: co
 html[data-mode="dark"]:not([data-theme="midnight"]) .sidebar :is(#nav-adflow, #nav-adflow svg) { color: var(--yellow); }
 html[data-mode="dark"]:not([data-theme="midnight"]) .sidebar #nav-adflow.active { background: rgba(var(--glow-c), .1); border-color: rgba(var(--glow-c), .35); }
 html[data-mode="dark"]:not([data-theme="midnight"]) .sidebar #nav-adflow.active::before { background: var(--yellow); box-shadow: 0 0 8px var(--yellow); }
+
+/* ─── LOGIN ───
+   Always the original black and gold, in every theme. The 3D logo is drawn by login-logo.js. */
+#auth-screen {
+  color-scheme: dark;
+  --r-facc15: 250,204,21; --r-shadow: 0,0,0; --shk: 1; --glow-c: 250,204,21; --on-acc: #111;
+  --h-0c0c0c: #0c0c0c; --h-111111: #111;
+  --bg: #080808; --bg2: #0f0f0f; --bg3: #161616;
+  --border: #1f1f1f; --border2: #2a2a2a; --gold-border: rgba(250,204,21,.15);
+  --yellow: #FACC15; --yellow2: #FDE047; --yellow-glow: rgba(250,204,21,.12);
+  --text: #f4f4f5; --text2: #9498a3; --text3: #7d7d88;
+  --red: #ef4444; --red-dim: #2a0a0a;
+  --n-ph: #5c5c66; --radius: 8px; --radius-xl: 20px;
+  --shadow-gold: 0 0 20px rgba(250,204,21,.08);
+  --f-body: 'Inter', sans-serif;
+  color: var(--text); font-family: var(--f-body); padding: 24px 0;
+  transition: opacity .45s ease, display .45s allow-discrete;
+}
+#auth-screen[style*="display: none"] { position: fixed; inset: 0; z-index: 3000; opacity: 0; pointer-events: none; }
+/* already signed in: no flash of the login form while the page opens (class set in index.html, removed by theme.js) */
+html.has-login #auth-screen { visibility: hidden; transition: none; }
+#auth-screen .auth-box { overflow: visible; margin-top: clamp(48px, 11vh, 96px); padding-top: 0; }
+#auth-screen input { color-scheme: dark !important; accent-color: var(--yellow); }
+#auth-screen .auth-input { background-color: var(--bg3) !important; }
+#auth-screen .auth-input:-webkit-autofill { -webkit-text-fill-color: var(--text); box-shadow: 0 0 0 60px #161616 inset; caret-color: var(--text); }
+.login-logo { position: relative; height: clamp(170px, 33vh, 270px); margin: calc(-1 * clamp(48px, 11vh, 96px)) auto 10px; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.login-logo::before { content: ''; position: absolute; inset: -6% 4%; background: radial-gradient(closest-side, rgba(250,204,21,.2), rgba(250,204,21,.05) 60%, transparent); animation: lgGlow 4s ease-in-out infinite alternate; }
+.login-logo canvas { position: absolute; left: 50%; top: 46.5%; height: 138%; aspect-ratio: 1.15; transform: translate(-50%, -50%); pointer-events: none; }
+.login-logo img { position: absolute; left: 50%; top: 50%; width: 150px; height: 150px; border-radius: 32px; transform: translate(-50%, -50%); box-shadow: 0 8px 28px rgba(250,204,21,.25); opacity: 0; animation: lgImg .3s 2.5s forwards; }
+.login-logo.flat img { animation-delay: 0s; }
+.login-logo.on img { display: none; }
+@keyframes lgGlow { from { opacity: .55; } to { opacity: 1; } }
+@keyframes lgImg { to { opacity: 1; } }
 
 /* ─── 2. THEME PICKER ─── */
 .sidebar-footer { position: relative; z-index: 5; }
