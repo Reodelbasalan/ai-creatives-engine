@@ -464,7 +464,7 @@ function applyRoleUI(){
     document.querySelectorAll('.admin-only').forEach(function(el){el.style.display='none';});
     // Show editor-allowed nav items — force show even if admin-only class
     var editorNavs=['nav-editor-portal','nav-all-projects','nav-chat','nav-profile','nav-worklog','nav-automation','nav-clients','nav-activity','nav-attendance','nav-for-upload','nav-extensions','nav-social','nav-brand','nav-sales-tracker','nav-advertiser-tasks'];
-    if(canAccessFinance()) editorNavs.push('nav-finance');
+    if(canAccessFinance()) editorNavs.push('nav-finance','nav-yearly-data');
     editorNavs.forEach(function(id){
       var el=document.getElementById(id);
       if(el){el.style.display='flex';el.style.setProperty('display','flex','important');}
@@ -499,7 +499,7 @@ function applyRoleUI(){
     document.querySelectorAll('.nav-item').forEach(function(el){el.style.display='none';});
     document.querySelectorAll('.admin-only').forEach(function(el){el.style.display='none';});
     var callerNavs=['nav-call-tracker','nav-profile'];
-    if(canAccessFinance()) callerNavs.push('nav-finance');
+    if(canAccessFinance()) callerNavs.push('nav-finance','nav-yearly-data');
     callerNavs.forEach(function(id){
       var el=document.getElementById(id);
       if(el){el.style.display='flex';el.style.setProperty('display','flex','important');}
@@ -546,7 +546,7 @@ function showPage(page){
   const pg=document.getElementById('page-'+page);if(pg)pg.classList.add('active');
   const nv=document.getElementById('nav-'+page);if(nv)nv.classList.add('active');
   try{ localStorage.setItem('ace_last_page',page); }catch(e){}
-  const titles={dashboard:'Dashboard','new-project':'New project','all-projects':'All projects','editor-portal':'My tasks',users:'Team members',analytics:'Analytics',finance:'Sales & Expenses',submission:'Client form',settings:'Settings',chat:'Team chat',profile:'My profile',clients:'Clients','client-dashboard':'My dashboard',activity:'Activity log',attendance:'Attendance',worklog:'Work log',automation:'Automation Pipeline','image-creatives':'⚡ Image Creatives',extensions:'Extensions',social:'Social Posting',brand:'Own Brand Creatives','client-brand':'Client Brand Creatives','call-tracker':'Call Tracker','advertiser-tasks':'Advertiser Tasks','sales-tracker':'Sales & Ads Tracker','creatives-tracking':'Creatives Tracking','client-onboarding':'Client Onboarding','client-creatives':'My Creatives','client-materials':'My Materials','proposal-builder':'Proposal Builder','task-scheduler':'Task Scheduler'};
+  const titles={dashboard:'Dashboard','new-project':'New project','all-projects':'All projects','editor-portal':'My tasks',users:'Team members',analytics:'Analytics',finance:'Sales & Expenses','yearly-data':'Yearly Data',submission:'Client form',settings:'Settings',chat:'Team chat',profile:'My profile',clients:'Clients','client-dashboard':'My dashboard',activity:'Activity log',attendance:'Attendance',worklog:'Work log',automation:'Automation Pipeline','image-creatives':'⚡ Image Creatives',extensions:'Extensions',social:'Social Posting',brand:'Own Brand Creatives','client-brand':'Client Brand Creatives','call-tracker':'Call Tracker','advertiser-tasks':'Advertiser Tasks','sales-tracker':'Sales & Ads Tracker','creatives-tracking':'Creatives Tracking','client-onboarding':'Client Onboarding','client-creatives':'My Creatives','client-materials':'My Materials','proposal-builder':'Proposal Builder','task-scheduler':'Task Scheduler'};
   document.getElementById('topbar-title').textContent=titles[page]||page;
   var tbCenter=document.getElementById('topbar-center');
   if(tbCenter) tbCenter.style.display = (page==='image-creatives') ? 'flex' : 'none';
@@ -557,6 +557,7 @@ function showPage(page){
   if(page==='dashboard')loadDashboard();
   if(page==='analytics')loadAnalytics();
   if(page==='finance'){if(!canAccessFinance()){showNotif('Admin only!','error');return;}loadFinancePage();}
+  if(page==='yearly-data'){if(!canAccessFinance()){showNotif('Admin only!','error');return;}loadYearlyPage();}
   if(page==='outputs'){if(currentUserRole!=='admin'){showNotif('Admin only!','error');return;}loadOutputsTable();loadMonthlyOutputSummary();}
   if(page==='clients')loadClients();
   if(page==='for-upload')loadForUpload();
@@ -6359,12 +6360,10 @@ function finSwitchTab(tab){
   document.getElementById('fin-expenses-tab').style.display=tab==='expenses'?'block':'none';
   document.getElementById('fin-ads-tab').style.display=tab==='ads'?'block':'none';
   document.getElementById('fin-daily-tab').style.display=tab==='daily'?'block':'none';
-  document.getElementById('fin-yearly-tab').style.display=tab==='yearly'?'block':'none';
   document.getElementById('fin-tab-sales-btn').classList.toggle('active',tab==='sales');
   document.getElementById('fin-tab-expenses-btn').classList.toggle('active',tab==='expenses');
   document.getElementById('fin-tab-ads-btn').classList.toggle('active',tab==='ads');
   document.getElementById('fin-tab-daily-btn').classList.toggle('active',tab==='daily');
-  document.getElementById('fin-tab-yearly-btn').classList.toggle('active',tab==='yearly');
 }
 
 function finResetSaleForm(){
@@ -6710,7 +6709,7 @@ async function deleteExpense(id){
 }
 
 // ═══════════════════════════════════════
-// LIFETIME · MONTHLY & YEARLY SALES
+// YEARLY DATA PAGE — lifetime · monthly & yearly sales
 // Auto   = kinukuha sa sales_orders (per buwan)
 // Manual = tina-type ni admin para sa mga buwan na wala sa system
 //          app_settings key "monthly_sales_history" → {"months":{"2025-03":120000},"start":2024}
@@ -6813,7 +6812,7 @@ function finHistGrowth(Y){
 }
 function finHistBuild(S,edit){
   var body=document.getElementById('fin-hy-body'); if(!body) return;
-  var ys=S.years, first=ys[0], canDrop=edit&&first.y<S.cy-1&&first.filled===0;
+  var ys=S.years, first=ys[0], canDrop=edit&&first.y<S.cy-1;
   var h='<div class="fin-hy"><div class="data-table fin-hy-box"><div class="fin-hy-scroll"><table class="fin-hy-t"><thead><tr><th>Buwan</th>'
     +ys.map(function(Y,i){ return '<th>'+Y.y+(i===0&&canDrop?' <button type="button" class="fin-hy-x" onclick="finHistStart('+(Y.y+1)+')" title="Tanggalin ang '+Y.y+'" aria-label="Tanggalin ang '+Y.y+'">×</button>':'')+'</th>'; }).join('')+'</tr></thead><tbody>';
   for(var m=1;m<=12;m++){
@@ -6834,22 +6833,22 @@ function finHistPaint(){
   var S=finHistSummary(), edit=finHistCanEdit(), body=document.getElementById('fin-hy-body');
   var set=function(id,v){ var e=document.getElementById(id); if(e) e.innerHTML=v; };
   var avg=S.doneN?S.doneSum/S.doneN:0, Y=S.years[S.years.length-1];
-  set('fin-lt-life',finPHP(S.life));
+  set('fin-lt-life',finPHP(Math.round(S.life)));
   set('fin-lt-life-sub',S.filled?finHistName(S.from)+(S.to!==S.from?' – '+finHistName(S.to):'')+' · <b>'+S.filled+'</b> buwan may data':'Wala pang sales data');
-  set('fin-lt-year-lbl',Y.y+' Sales'); set('fin-lt-year',finPHP(Y.total));
+  set('fin-lt-year-lbl',Y.y+' Sales'); set('fin-lt-year',finPHP(Math.round(Y.total)));
   set('fin-lt-year-sub',finHistGrowth(Y)||'<b>'+Y.filled+'</b> sa '+Y.slots+' buwan may data');
   set('fin-lt-avg',S.doneN?finPHP(Math.round(avg)):'—');
   set('fin-lt-avg-sub',S.doneN?'Base sa <b>'+S.doneN+'</b> tapos na buwan':'Wala pang tapos na buwan');
   set('fin-lt-best',S.best?finPHP(S.byMonth[S.best]):'—'); set('fin-lt-best-sub',S.best?finHistName(S.best):'');
   var bv=finSetBest(S.byMonth); if(window._finCmp) window._finCmp.best=bv;
-  var fb=document.getElementById('fin-lt-fill'); if(fb) fb.style.display=edit?'':'none';
   if(!body) return;
-  var sig=S.years.map(function(y){ return y.y; }).join()+'|'+(S.years[0].filled===0)+'|'+edit+'|'+S.cur;
+  var sig=S.years.map(function(y){ return y.y; }).join()+'|'+edit+'|'+S.cur;
   if(sig!==finHist.sig||!body.querySelector('.fin-hy')){
     var a=document.activeElement, fk=a&&a.classList.contains('fin-hy-in')?a.closest('td').dataset.k:'';
     finHistBuild(S,edit); finHist.sig=sig;
     if(fk){ var ni=body.querySelector('td[data-k="'+fk+'"] input'); if(ni) ni.focus(); }
   }
+  var x=body.querySelector('.fin-hy-x'); if(x) x.style.display=S.years[0].filled?'none':'';   // itago lang, huwag i-rebuild (nawawala ang cursor)
   body.querySelectorAll('td[data-k]').forEach(function(td){
     var k=td.dataset.k, c=S.cells[k], inp=td.querySelector('input'), txt=c.v===null?'':finPHP(c.v);
     if(inp){ if(inp!==document.activeElement) inp.value=txt; } else td.querySelector('.fin-hy-v').textContent=txt||'—';
@@ -6881,6 +6880,7 @@ function finHistStart(y){
 }
 async function finHistCommit(inp){
   var k=inp.closest('td').dataset.k, c=finHistSummary().cells[k], v=inp._esc?undefined:finHistParse(inp.value); inp._esc=false;
+  if(!c) return;                                                       // tinanggal na ang taon
   if(v!==v){ showNotif('Numero lang, halimbawa 150000 o 150k','error'); v=undefined; }
   if(v===null && c.src!=='manual') v=undefined;                        // blangko pa rin / balik sa auto
   if(v!=null && c.src==='manual' && c.orders && v===c.orders.total) v=null;   // kapareho ng orders = auto ulit
@@ -6905,10 +6905,9 @@ async function finHistCommit(inp){
     var n=all[all.indexOf(e.target)+dir]; if(n) n.focus(); else e.target.blur();
   });
 })();
-function finOpenHist(){
-  finSwitchTab('yearly');
-  var t=document.getElementById('fin-yearly-tab'); if(t) t.scrollIntoView({behavior:'smooth',block:'start'});
-  var e=[].find.call(document.querySelectorAll('#fin-hy-body .fin-hy-in'),function(i){ return !i.value; }); if(e) e.focus({preventScroll:true});
+function loadYearlyPage(){
+  giHydrate(document.getElementById('page-yearly-data'));
+  finHist.p=finHistLoad();
 }
 
 async function loadFinancePage(){

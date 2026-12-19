@@ -349,9 +349,6 @@ body{background:var(--bg);color:var(--text);font-family:'Inter',sans-serif;font-
 .fin-mc-note b{color:var(--text2)}
 .fin-g{color:#4ade80}.fin-r{color:#f87171}.fin-n{color:var(--text3)}
 @media(max-width:800px){.fin-mc-row{grid-template-columns:110px 1fr 1fr;}.fin-mc-row .fin-mc-d{grid-column:2/-1;text-align:left}.fin-mc-hero{grid-template-columns:1fr}}
-.fin-lt-head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:8px}
-.fin-lt-title{font-size:10px;font-weight:700;color:var(--text2);text-transform:uppercase;letter-spacing:.08em;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
-.fin-lt-title>span:last-child{font-weight:500;text-transform:none;letter-spacing:0;font-size:10.5px;color:var(--text3)}
 .fin-hy{display:grid;grid-template-columns:minmax(0,3fr) minmax(280px,2fr);gap:14px;align-items:start}
 .fin-hy-scroll{overflow-x:auto}
 .fin-hy-t{width:100%;border-collapse:separate;border-spacing:0;font-variant-numeric:tabular-nums}
@@ -1355,6 +1352,11 @@ body{background:var(--bg);color:var(--text);font-family:'Inter',sans-serif;font-
 #nav-finance:hover{color:#34d399;background:rgba(52,211,153,0.07)}
 #nav-finance.active{color:#34d399;background:rgba(52,211,153,0.1);border:0.5px solid rgba(52,211,153,0.35);font-weight:600}
 #nav-finance.active::before{background:#34d399;box-shadow:0 0 8px #34d399}
+#nav-yearly-data svg{color:#2dd4bf}
+#nav-yearly-data{color:rgba(45,212,191,0.78)}
+#nav-yearly-data:hover{color:#2dd4bf;background:rgba(45,212,191,0.07)}
+#nav-yearly-data.active{color:#2dd4bf;background:rgba(45,212,191,0.1);border:0.5px solid rgba(45,212,191,0.35);font-weight:600}
+#nav-yearly-data.active::before{background:#2dd4bf;box-shadow:0 0 8px #2dd4bf}
 #nav-submission svg{color:#fb7185}
 #nav-submission{color:rgba(251,113,133,0.78)}
 #nav-submission:hover{color:#fb7185;background:rgba(251,113,133,0.07)}
@@ -1795,6 +1797,10 @@ body {
       <div class="nav-item admin-only" onclick="showPage('finance')" id="nav-finance">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 000 7h5a3.5 3.5 0 010 7H6"/></svg>
         Sales &amp; Expenses
+      </div>
+      <div class="nav-item admin-only" onclick="showPage('yearly-data')" id="nav-yearly-data">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><polyline points="3 17 9 11 13 15 21 7"/><polyline points="15 7 21 7 21 13"/></svg>
+        Yearly Data
       </div>
       <div class="nav-item admin-only" onclick="showPage('submission')" id="nav-submission">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>
@@ -4954,25 +4960,12 @@ Model: Women, 25, white Pinay, professional..." style="min-height:280px;font-siz
           </div>
         </div>
 
-        <!-- LIFETIME / MONTHLY & YEARLY -->
-        <div class="fin-lt-head">
-          <div class="fin-lt-title"><span data-gi="chart-line" data-c="#4ade80" data-s="14"></span> Lifetime Sales <span>· lahat ng taon, hindi nagbabago sa date filter</span></div>
-          <button type="button" class="ghost-btn" id="fin-lt-fill" onclick="finOpenHist()" style="display:none;font-size:11px">+ Ilagay ang past months</button>
-        </div>
-        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:1.25rem">
-          <div class="stat-card c-green"><div class="stat-label">Lifetime Sales</div><div class="stat-val" style="color:var(--green)" id="fin-lt-life">—</div><div class="fin-sub" id="fin-lt-life-sub"></div></div>
-          <div class="stat-card c-green"><div class="stat-label" id="fin-lt-year-lbl">This Year</div><div class="stat-val" style="color:var(--green)" id="fin-lt-year">—</div><div class="fin-sub" id="fin-lt-year-sub"></div></div>
-          <div class="stat-card c-yellow"><div class="stat-label">Average / Month</div><div class="stat-val" style="color:var(--yellow)" id="fin-lt-avg">—</div><div class="fin-sub" id="fin-lt-avg-sub"></div></div>
-          <div class="stat-card c-yellow"><div class="stat-label">Best Month</div><div class="stat-val" style="color:var(--yellow)" id="fin-lt-best">—</div><div class="fin-sub" id="fin-lt-best-sub"></div></div>
-        </div>
-
         <!-- TABS -->
         <div style="display:flex;gap:8px;margin-bottom:14px;flex-wrap:wrap">
           <button type="button" class="proj-preset-pill active" id="fin-tab-sales-btn" onclick="finSwitchTab('sales')" style="padding:8px 18px"><span data-gi="hand-coins" data-c="#4ade80" data-s="15"></span> Sales</button>
           <button type="button" class="proj-preset-pill" id="fin-tab-expenses-btn" onclick="finSwitchTab('expenses')" style="padding:8px 18px"><span data-gi="receipt" data-c="#f87171" data-s="15"></span> Expenses</button>
           <button type="button" class="proj-preset-pill" id="fin-tab-ads-btn" onclick="finSwitchTab('ads')" style="padding:8px 18px"><span data-gi="megaphone" data-c="#a78bfa" data-s="15"></span> Ads Spend</button>
           <button type="button" class="proj-preset-pill" id="fin-tab-daily-btn" onclick="finSwitchTab('daily')" style="padding:8px 18px"><span data-gi="calendar-days" data-c="#f59e0b" data-s="15"></span> Daily Breakdown</button>
-          <button type="button" class="proj-preset-pill" id="fin-tab-yearly-btn" onclick="finSwitchTab('yearly')" style="padding:8px 18px"><span data-gi="chart-line" data-c="#4ade80" data-s="15"></span> Monthly &amp; Yearly</button>
         </div>
 
         <!-- SALES TAB -->
@@ -5127,12 +5120,19 @@ Model: Women, 25, white Pinay, professional..." style="min-height:280px;font-siz
             <div id="fin-daily-body"></div>
           </div>
         </div>
+      </div>
 
-        <!-- MONTHLY & YEARLY TAB -->
-        <div id="fin-yearly-tab" style="display:none">
-          <div style="font-size:11px;color:var(--text3);margin-bottom:10px">Auto ang mga buwan na may orders sa system. I-type lang ang total sales ng mga buwan na wala pa, kusa itong nase-save.</div>
-          <div id="fin-hy-body"><div class="table-empty">Loading...</div></div>
+      <!-- YEARLY DATA -->
+      <div class="page" id="page-yearly-data">
+        <div class="section-label" style="margin:0 0 1rem"><span data-gi="chart-line" data-c="#2dd4bf" data-s="14"></span> Yearly Data</div>
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:1.25rem">
+          <div class="stat-card c-green"><div class="stat-label">Lifetime Sales</div><div class="stat-val" style="color:var(--green)" id="fin-lt-life">—</div><div class="fin-sub" id="fin-lt-life-sub"></div></div>
+          <div class="stat-card c-green"><div class="stat-label" id="fin-lt-year-lbl">This Year</div><div class="stat-val" style="color:var(--green)" id="fin-lt-year">—</div><div class="fin-sub" id="fin-lt-year-sub"></div></div>
+          <div class="stat-card c-yellow"><div class="stat-label">Average / Month</div><div class="stat-val" style="color:var(--yellow)" id="fin-lt-avg">—</div><div class="fin-sub" id="fin-lt-avg-sub"></div></div>
+          <div class="stat-card c-yellow"><div class="stat-label">Best Month</div><div class="stat-val" style="color:var(--yellow)" id="fin-lt-best">—</div><div class="fin-sub" id="fin-lt-best-sub"></div></div>
         </div>
+        <div style="font-size:11px;color:var(--text3);margin-bottom:10px">Auto ang mga buwan na may orders sa Sales &amp; Expenses. I-type lang ang total sales ng mga buwan na wala pa, kusa itong nase-save.</div>
+        <div id="fin-hy-body"><div class="table-empty">Loading...</div></div>
       </div>
 
       <div class="page" id="page-analytics">
