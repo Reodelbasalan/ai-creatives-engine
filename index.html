@@ -4,7 +4,7 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>AdGenius Marketing Agency</title>
-<script>(function(){var t;try{t=localStorage.getItem("ace_theme")}catch(e){}document.documentElement.dataset.theme=t==="midnight"?t:"rose"})()</script>
+<script>(function(){var t;try{t=localStorage.getItem("ace_theme")}catch(e){}if(!/^(rose|ocean|lavender|emerald|sunset|cloud|midnight(-(blue|rose|emerald|violet|silver))?)$/.test(t))t="rose";var d=document.documentElement.dataset;d.theme=t;d.mode=/^midnight/.test(t)?"dark":"light"})()</script>
 <link rel="preconnect" href="https://fonts.googleapis.com"/><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"/>
 <link rel="stylesheet" href="theme-palette.css"/>
@@ -1940,7 +1940,7 @@ body {
       </div>
     </nav>
     <div class="sidebar-footer">
-      <div class="th-pick" role="group" aria-label="Theme"><span>Theme</span><button type="button" data-pick="rose" title="Rosé" aria-label="Rosé theme"><i></i></button><button type="button" data-pick="midnight" title="Midnight Gold" aria-label="Midnight Gold theme"><i></i></button></div>
+      <div class="th-pick"></div>
       <div class="user-card">
         <div class="user-role" id="user-role-label">—</div>
         <div class="user-email" id="user-email-label">—</div>

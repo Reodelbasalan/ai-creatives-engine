@@ -1,55 +1,178 @@
-/* Made by the colour clean-up of 2026-12: every colour the app uses, as a variable.
-   First block = Midnight Gold (the original values). Second block = Rosé. Do not delete:
-   index.html and app.js read their colours from here. */
-:root{--r-shadow:0,0,0;--shk:1;
---h-006622:#006622; --h-080808:#080808; --h-0a0a0a:#0a0a0a; --h-0c0c0c:#0c0c0c; --h-0c0c0e:#0c0c0e; --h-0e0d0a:#0e0d0a; --h-0e0d0b:#0e0d0b; --h-0e0e11:#0e0e11;
---h-0f0f0f:#0f0f0f; --h-0f0f12:#0f0f12; --h-0f2a0f:#0f2a0f; --h-100e0a:#100e0a; --h-111111:#111111; --h-12110e:#12110e; --h-131316:#131316; --h-141310:#141310;
---h-141418:#141418; --h-14b8a6:#14b8a6; --h-161616:#161616; --h-16161a:#16161a; --h-17171b:#17171b; --h-191713:#191713; --h-1a1400:#1a1400; --h-1a160d:#1a160d;
---h-1a1814:#1a1814; --h-1a1a1f:#1a1a1f; --h-1e1e1e:#1e1e1e; --h-1e1e24:#1e1e24; --h-1f1f23:#1f1f23; --h-211e19:#211e19; --h-221c0f:#221c0f; --h-22c55e:#22c55e;
---h-22d3ee:#22d3ee; --h-242424:#242424; --h-2a0a0a:#2a0a0a; --h-2a2823:#2a2823; --h-2a2a2f:#2a2a2f; --h-2a2a30:#2a2a30; --h-2a2a33:#2a2a33; --h-2dd4bf:#2dd4bf;
---h-333333:#333333; --h-34d399:#34d399; --h-378add:#378add; --h-38bdf8:#38bdf8; --h-3a2a02:#3a2a02; --h-444444:#444444; --h-4a4a55:#4a4a55; --h-4ade80:#4ade80;
---h-4caf50:#4caf50; --h-555555:#555555; --h-5b9dff:#5b9dff; --h-5eead4:#5eead4; --h-5f5b52:#5f5b52; --h-60a5fa:#60a5fa; --h-6a6a72:#6a6a72; --h-6e6e78:#6e6e78;
---h-6ee7a0:#6ee7a0; --h-71717a:#71717a; --h-7a7a85:#7a7a85; --h-7db4fb:#7db4fb; --h-7f1d1d:#7f1d1d; --h-7f77dd:#7f77dd; --h-818cf8:#818cf8; --h-86efac:#86efac;
---h-8a857a:#8a857a; --h-8a8781:#8a8781; --h-8a8a95:#8a8a95; --h-8a8d95:#8a8d95; --h-8b5cf6:#8b5cf6; --h-93c5fd:#93c5fd; --h-94a3b8:#94a3b8; --h-9a9aa5:#9a9aa5;
---h-a1a1aa:#a1a1aa; --h-a3cbfd:#a3cbfd; --h-a3e635:#a3e635; --h-a6a39c:#a6a39c; --h-a78bfa:#a78bfa; --h-a8a8b3:#a8a8b3; --h-b4b7bf:#b4b7bf; --h-b9a5fc:#b9a5fc;
---h-b9b4a8:#b9b4a8; --h-c084fc:#c084fc; --h-c490fd:#c490fd; --h-c4b5fd:#c4b5fd; --h-c8ad5a:#c8ad5a; --h-c8c8d0:#c8c8d0; --h-c9c6be:#c9c6be; --h-d4d4dc:#d4d4dc;
---h-e2e4ea:#e2e4ea; --h-e44084:#e44084; --h-e879f9:#e879f9; --h-e8e8ec:#e8e8ec; --h-ef4444:#ef4444; --h-f09595:#f09595; --h-f0a0c0:#f0a0c0; --h-f0a868:#f0a868;
---h-f2f0ea:#f2f0ea; --h-f2f2f5:#f2f2f5; --h-f3f1ec:#f3f1ec; --h-f472b6:#f472b6; --h-f4f4f5:#f4f4f5; --h-f4f4f7:#f4f4f7; --h-f59e0b:#f59e0b; --h-f5a524:#f5a524;
---h-f5a623:#f5a623; --h-f5c518:#f5c518; --h-f792c4:#f792c4; --h-f87171:#f87171; --h-f9a8d4:#f9a8d4; --h-facc15:#facc15; --h-fb7185:#fb7185; --h-fb923c:#fb923c;
---h-fbbf24:#fbbf24; --h-fbd535:#fbd535; --h-fbd94f:#fbd94f; --h-fcae72:#fcae72; --h-fcd34d:#fcd34d; --h-fda4af:#fda4af; --h-fef08a:#fef08a; --h-ffd23a:#ffd23a;
---r-050402:5,4,2; --r-080808:8,8,8; --r-0a2a1a:10,42,26; --r-111114:17,17,20; --r-12110e:18,17,14; --r-12110f:18,17,15;
---r-141310:20,19,16; --r-141418:20,20,24; --r-14b8a6:20,184,166; --r-191713:25,23,19; --r-1c1800:28,24,0; --r-22c55e:34,197,94;
---r-22d3ee:34,211,238; --r-2a0a0a:42,10,10; --r-2dd4bf:45,212,191; --r-34d399:52,211,153; --r-38bdf8:56,189,248; --r-3a2a02:58,42,2;
---r-3b82f6:59,130,246; --r-4ade80:74,222,128; --r-4caf50:76,175,80; --r-5b9dff:91,157,255; --r-5eead4:94,234,212; --r-60a5fa:96,165,250;
---r-6e6e78:110,110,120; --r-7f77dd:127,119,221; --r-818cf8:129,140,248; --r-8a8781:138,135,129; --r-94a3b8:148,163,184; --r-a1a1aa:161,161,170;
---r-a3e635:163,230,53; --r-a78bfa:167,139,250; --r-c084fc:192,132,252; --r-c490fd:196,144,253; --r-cbd5e1:203,213,225; --r-d98c50:217,140,80;
---r-e44084:228,64,132; --r-e879f9:232,121,249; --r-ec4899:236,72,153; --r-ef4444:239,68,68; --r-f472b6:244,114,182; --r-f59e0b:245,158,11;
---r-f5c518:245,197,24; --r-f87171:248,113,113; --r-facc15:250,204,21; --r-fae08c:250,224,140; --r-fb7185:251,113,133; --r-fb923c:251,146,60;
---r-fbbf24:251,191,36; --r-fff0c8:255,240,200; --r-ffffff:255,255,255;
+/* Every colour the app uses, as a variable. Do not delete: index.html and app.js read their colours from here.
+   1. :root = Midnight Gold, the original values.
+   2. data-mode="light" = how those colours look in any light theme. It points to the few base colours in 3.
+   3. one short block per light theme.   4. one block per extra dark theme (only what differs from Midnight Gold).
+   To add a theme: add a block here and its name to THEMES in theme.js. */
+:root{
+--r-shadow:0,0,0; --shk:1; --h-006622:#006622; --h-080808:#080808; --h-0a0a0a:#0a0a0a; --h-0c0c0c:#0c0c0c; --h-0c0c0e:#0c0c0e; --h-0e0d0a:#0e0d0a;
+--h-0e0d0b:#0e0d0b; --h-0e0e11:#0e0e11; --h-0f0f0f:#0f0f0f; --h-0f0f12:#0f0f12; --h-0f2a0f:#0f2a0f; --h-100e0a:#100e0a; --h-111111:#111111; --h-12110e:#12110e;
+--h-131316:#131316; --h-141310:#141310; --h-141418:#141418; --h-14b8a6:#14b8a6; --h-161616:#161616; --h-16161a:#16161a; --h-17171b:#17171b; --h-191713:#191713;
+--h-1a1400:#1a1400; --h-1a160d:#1a160d; --h-1a1814:#1a1814; --h-1a1a1f:#1a1a1f; --h-1e1e1e:#1e1e1e; --h-1e1e24:#1e1e24; --h-1f1f23:#1f1f23; --h-211e19:#211e19;
+--h-221c0f:#221c0f; --h-22c55e:#22c55e; --h-22d3ee:#22d3ee; --h-242424:#242424; --h-2a0a0a:#2a0a0a; --h-2a2823:#2a2823; --h-2a2a2f:#2a2a2f; --h-2a2a30:#2a2a30;
+--h-2a2a33:#2a2a33; --h-2dd4bf:#2dd4bf; --h-333333:#333333; --h-34d399:#34d399; --h-378add:#378add; --h-38bdf8:#38bdf8; --h-3a2a02:#3a2a02; --h-444444:#444444;
+--h-4a4a55:#4a4a55; --h-4ade80:#4ade80; --h-4caf50:#4caf50; --h-555555:#555555; --h-5b9dff:#5b9dff; --h-5eead4:#5eead4; --h-5f5b52:#5f5b52; --h-60a5fa:#60a5fa;
+--h-6a6a72:#6a6a72; --h-6e6e78:#6e6e78; --h-6ee7a0:#6ee7a0; --h-71717a:#71717a; --h-7a7a85:#7a7a85; --h-7db4fb:#7db4fb; --h-7f1d1d:#7f1d1d; --h-7f77dd:#7f77dd;
+--h-818cf8:#818cf8; --h-86efac:#86efac; --h-8a857a:#8a857a; --h-8a8781:#8a8781; --h-8a8a95:#8a8a95; --h-8a8d95:#8a8d95; --h-8b5cf6:#8b5cf6; --h-93c5fd:#93c5fd;
+--h-94a3b8:#94a3b8; --h-9a9aa5:#9a9aa5; --h-a1a1aa:#a1a1aa; --h-a3cbfd:#a3cbfd; --h-a3e635:#a3e635; --h-a6a39c:#a6a39c; --h-a78bfa:#a78bfa; --h-a8a8b3:#a8a8b3;
+--h-b4b7bf:#b4b7bf; --h-b9a5fc:#b9a5fc; --h-b9b4a8:#b9b4a8; --h-c084fc:#c084fc; --h-c490fd:#c490fd; --h-c4b5fd:#c4b5fd; --h-c8ad5a:#c8ad5a; --h-c8c8d0:#c8c8d0;
+--h-c9c6be:#c9c6be; --h-d4d4dc:#d4d4dc; --h-e2e4ea:#e2e4ea; --h-e44084:#e44084; --h-e879f9:#e879f9; --h-e8e8ec:#e8e8ec; --h-ef4444:#ef4444; --h-f09595:#f09595;
+--h-f0a0c0:#f0a0c0; --h-f0a868:#f0a868; --h-f2f0ea:#f2f0ea; --h-f2f2f5:#f2f2f5; --h-f3f1ec:#f3f1ec; --h-f472b6:#f472b6; --h-f4f4f5:#f4f4f5; --h-f4f4f7:#f4f4f7;
+--h-f59e0b:#f59e0b; --h-f5a524:#f5a524; --h-f5a623:#f5a623; --h-f5c518:#f5c518; --h-f792c4:#f792c4; --h-f87171:#f87171; --h-f9a8d4:#f9a8d4; --h-facc15:#facc15;
+--h-fb7185:#fb7185; --h-fb923c:#fb923c; --h-fbbf24:#fbbf24; --h-fbd535:#fbd535; --h-fbd94f:#fbd94f; --h-fcae72:#fcae72; --h-fcd34d:#fcd34d; --h-fda4af:#fda4af;
+--h-fef08a:#fef08a; --h-ffd23a:#ffd23a; --r-050402:5,4,2; --r-080808:8,8,8; --r-0a2a1a:10,42,26; --r-111114:17,17,20; --r-12110e:18,17,14; --r-12110f:18,17,15;
+--r-141310:20,19,16; --r-141418:20,20,24; --r-14b8a6:20,184,166; --r-191713:25,23,19; --r-1c1800:28,24,0; --r-22c55e:34,197,94; --r-22d3ee:34,211,238; --r-2a0a0a:42,10,10;
+--r-2dd4bf:45,212,191; --r-34d399:52,211,153; --r-38bdf8:56,189,248; --r-3a2a02:58,42,2; --r-3b82f6:59,130,246; --r-4ade80:74,222,128; --r-4caf50:76,175,80; --r-5b9dff:91,157,255;
+--r-5eead4:94,234,212; --r-60a5fa:96,165,250; --r-6e6e78:110,110,120; --r-7f77dd:127,119,221; --r-818cf8:129,140,248; --r-8a8781:138,135,129; --r-94a3b8:148,163,184; --r-a1a1aa:161,161,170;
+--r-a3e635:163,230,53; --r-a78bfa:167,139,250; --r-c084fc:192,132,252; --r-c490fd:196,144,253; --r-cbd5e1:203,213,225; --r-d98c50:217,140,80; --r-e44084:228,64,132; --r-e879f9:232,121,249;
+--r-ec4899:236,72,153; --r-ef4444:239,68,68; --r-f472b6:244,114,182; --r-f59e0b:245,158,11; --r-f5c518:245,197,24; --r-f87171:248,113,113; --r-facc15:250,204,21; --r-fae08c:250,224,140;
+--r-fb7185:251,113,133; --r-fb923c:251,146,60; --r-fbbf24:251,191,36; --r-fff0c8:255,240,200; --r-ffffff:255,255,255;
 }
-html[data-theme="rose"]{--r-shadow:90,20,40;--shk:.22;
---h-006622:#ffffff; --h-080808:#ffffff; --h-0a0a0a:#ffffff; --h-0c0c0c:#ffffff; --h-0c0c0e:#ffffff; --h-0e0d0a:#ffffff; --h-0e0d0b:#ffffff; --h-0e0e11:#ffffff;
---h-0f0f0f:#ffffff; --h-0f0f12:#ffffff; --h-0f2a0f:#e3f3ea; --h-100e0a:#ffffff; --h-111111:#ffffff; --h-12110e:#ffffff; --h-131316:#ffffff; --h-141310:#ffffff;
---h-141418:#ffffff; --h-14b8a6:#097a6d; --h-161616:#ffffff; --h-16161a:#ffffff; --h-17171b:#ffffff; --h-191713:#ffffff; --h-1a1400:#ffffff; --h-1a160d:#fdf6f7;
---h-1a1814:#ffffff; --h-1a1a1f:#ffffff; --h-1e1e1e:#f7e9ec; --h-1e1e24:#f7e9ec; --h-1f1f23:#f7e9ec; --h-211e19:#f7e9ec; --h-221c0f:#f8e1e8; --h-22c55e:#1e7f4f;
---h-22d3ee:#077888; --h-242424:#f7e9ec; --h-2a0a0a:#fbe4e1; --h-2a2823:#f0dce1; --h-2a2a2f:#f7e9ec; --h-2a2a30:#f7e9ec; --h-2a2a33:#f7e9ec; --h-2dd4bf:#077b6e;
---h-333333:#f0dce1; --h-34d399:#17795a; --h-378add:#146fbf; --h-38bdf8:#08759f; --h-3a2a02:#ffffff; --h-444444:#8f7680; --h-4a4a55:#8f7680; --h-4ade80:#1e7f4f;
---h-4caf50:#2f7d33; --h-555555:#8f7680; --h-5b9dff:#2b6cc9; --h-5eead4:#037a6c; --h-5f5b52:#8f7680; --h-60a5fa:#1f69b3; --h-6a6a72:#846975; --h-6e6e78:#846975;
---h-6ee7a0:#007e47; --h-71717a:#846975; --h-7a7a85:#846975; --h-7db4fb:#1f69b3; --h-7f1d1d:#7f1d1d; --h-7f77dd:#5b52b8; --h-818cf8:#5b62ca; --h-86efac:#067e46;
---h-8a857a:#6d5560; --h-8a8781:#6d5560; --h-8a8a95:#6d5560; --h-8a8d95:#6d5560; --h-8b5cf6:#775ac5; --h-93c5fd:#4170a3; --h-94a3b8:#606e82; --h-9a9aa5:#6d5560;
---h-a1a1aa:#6d5560; --h-a3cbfd:#4b6f9c; --h-a3e635:#517900; --h-a6a39c:#6d5560; --h-a78bfa:#6a4bc0; --h-a8a8b3:#553f49; --h-b4b7bf:#553f49; --h-b9a5fc:#6a4bc0;
---h-b9b4a8:#553f49; --h-c084fc:#8853bb; --h-c490fd:#8955bd; --h-c4b5fd:#7364a5; --h-c8ad5a:#b8456a; --h-c8c8d0:#553f49; --h-c9c6be:#553f49; --h-d4d4dc:#553f49;
---h-e2e4ea:#2b1a20; --h-e44084:#b9416f; --h-e879f9:#9d4da9; --h-e8e8ec:#2b1a20; --h-ef4444:#b4322a; --h-f09595:#b4322a; --h-f0a0c0:#9f5776; --h-f0a868:#9e5c14;
---h-f2f0ea:#2b1a20; --h-f2f2f5:#2b1a20; --h-f3f1ec:#2b1a20; --h-f472b6:#a83a7e; --h-f4f4f5:#2b1a20; --h-f4f4f7:#2b1a20; --h-f59e0b:#8f5b00; --h-f5a524:#8f5b00;
---h-f5a623:#8f5b00; --h-f5c518:#b8456a; --h-f792c4:#a83a7e; --h-f87171:#b4322a; --h-f9a8d4:#9e557f; --h-facc15:#b8456a; --h-fb7185:#bd4157; --h-fb923c:#a95700;
---h-fbbf24:#946500; --h-fbd535:#b8456a; --h-fbd94f:#b8456a; --h-fcae72:#a35c1a; --h-fcd34d:#946500; --h-fda4af:#a65561; --h-fef08a:#c9577c; --h-ffd23a:#b8456a;
---r-050402:255,255,255; --r-080808:255,255,255; --r-0a2a1a:227,243,234; --r-111114:255,255,255; --r-12110e:255,255,255; --r-12110f:255,255,255;
---r-141310:255,255,255; --r-141418:255,255,255; --r-14b8a6:9,122,109; --r-191713:255,255,255; --r-1c1800:248,225,232; --r-22c55e:30,127,79;
---r-22d3ee:7,120,136; --r-2a0a0a:251,228,225; --r-2dd4bf:7,123,110; --r-34d399:23,121,90; --r-38bdf8:8,117,159; --r-3a2a02:255,255,255;
---r-3b82f6:49,107,202; --r-4ade80:30,127,79; --r-4caf50:47,125,51; --r-5b9dff:43,108,201; --r-5eead4:3,122,108; --r-60a5fa:31,105,179;
---r-6e6e78:132,105,117; --r-7f77dd:91,82,184; --r-818cf8:91,98,202; --r-8a8781:109,85,96; --r-94a3b8:96,110,130; --r-a1a1aa:109,85,96;
---r-a3e635:81,121,0; --r-a78bfa:106,75,192; --r-c084fc:136,83,187; --r-c490fd:137,85,189; --r-cbd5e1:85,63,73; --r-d98c50:163,91,25;
---r-e44084:185,65,111; --r-e879f9:157,77,169; --r-ec4899:168,58,126; --r-ef4444:180,50,42; --r-f472b6:168,58,126; --r-f59e0b:143,91,0;
---r-f5c518:184,69,106; --r-f87171:180,50,42; --r-facc15:184,69,106; --r-fae08c:184,69,106; --r-fb7185:189,65,87; --r-fb923c:169,87,0;
---r-fbbf24:148,101,0; --r-fff0c8:184,69,106; --r-ffffff:84,30,54;
+html[data-mode="light"]{
+--shk:.22; --h-006622:#ffffff; --h-080808:#ffffff; --h-0a0a0a:#ffffff; --h-0c0c0c:#ffffff; --h-0c0c0e:#ffffff; --h-0e0d0a:#ffffff; --h-0e0d0b:#ffffff;
+--h-0e0e11:#ffffff; --h-0f0f0f:#ffffff; --h-0f0f12:#ffffff; --h-0f2a0f:#e3f3ea; --h-100e0a:#ffffff; --h-111111:#ffffff; --h-12110e:#ffffff; --h-131316:#ffffff;
+--h-141310:#ffffff; --h-141418:#ffffff; --h-14b8a6:#097a6d; --h-161616:#ffffff; --h-16161a:#ffffff; --h-17171b:#ffffff; --h-191713:#ffffff; --h-1a1400:#ffffff;
+--h-1a160d:var(--bg3); --h-1a1814:#ffffff; --h-1a1a1f:#ffffff; --h-1e1e1e:var(--n-raise); --h-1e1e24:var(--n-raise); --h-1f1f23:var(--n-raise); --h-211e19:var(--n-raise); --h-221c0f:var(--yellow-dim);
+--h-22c55e:#1e7f4f; --h-22d3ee:#077888; --h-242424:var(--n-raise); --h-2a0a0a:#fbe4e1; --h-2a2823:var(--gold-border); --h-2a2a2f:var(--n-raise); --h-2a2a30:var(--n-raise); --h-2a2a33:var(--n-raise);
+--h-2dd4bf:#077b6e; --h-333333:var(--gold-border); --h-34d399:#17795a; --h-378add:#146fbf; --h-38bdf8:#08759f; --h-3a2a02:#ffffff; --h-444444:var(--n-faint); --h-4a4a55:var(--n-faint);
+--h-4ade80:#1e7f4f; --h-4caf50:#2f7d33; --h-555555:var(--n-faint); --h-5b9dff:#2b6cc9; --h-5eead4:#037a6c; --h-5f5b52:var(--n-faint); --h-60a5fa:#1f69b3; --h-6a6a72:var(--text3);
+--h-6e6e78:var(--text3); --h-6ee7a0:#007e47; --h-71717a:var(--text3); --h-7a7a85:var(--text3); --h-7db4fb:#1f69b3; --h-7f1d1d:#7f1d1d; --h-7f77dd:#5b52b8; --h-818cf8:#5b62ca;
+--h-86efac:#067e46; --h-8a857a:var(--text2); --h-8a8781:var(--text2); --h-8a8a95:var(--text2); --h-8a8d95:var(--text2); --h-8b5cf6:#775ac5; --h-93c5fd:#4170a3; --h-94a3b8:#606e82;
+--h-9a9aa5:var(--text2); --h-a1a1aa:var(--text2); --h-a3cbfd:#4b6f9c; --h-a3e635:#517900; --h-a6a39c:var(--text2); --h-a78bfa:#6a4bc0; --h-a8a8b3:var(--n-ink2); --h-b4b7bf:var(--n-ink2);
+--h-b9a5fc:#6a4bc0; --h-b9b4a8:var(--n-ink2); --h-c084fc:#8853bb; --h-c490fd:#8955bd; --h-c4b5fd:#7364a5; --h-c8ad5a:var(--yellow); --h-c8c8d0:var(--n-ink2); --h-c9c6be:var(--n-ink2);
+--h-d4d4dc:var(--n-ink2); --h-e2e4ea:var(--text); --h-e44084:#b9416f; --h-e879f9:#9d4da9; --h-e8e8ec:var(--text); --h-ef4444:#b4322a; --h-f09595:#b4322a; --h-f0a0c0:#9f5776;
+--h-f0a868:#9e5c14; --h-f2f0ea:var(--text); --h-f2f2f5:var(--text); --h-f3f1ec:var(--text); --h-f472b6:#a83a7e; --h-f4f4f5:var(--text); --h-f4f4f7:var(--text); --h-f59e0b:#8f5b00;
+--h-f5a524:#8f5b00; --h-f5a623:#8f5b00; --h-f5c518:var(--yellow); --h-f792c4:#a83a7e; --h-f87171:#b4322a; --h-f9a8d4:#9e557f; --h-facc15:var(--yellow); --h-fb7185:#bd4157;
+--h-fb923c:#a95700; --h-fbbf24:#946500; --h-fbd535:var(--yellow); --h-fbd94f:var(--yellow); --h-fcae72:#a35c1a; --h-fcd34d:#946500; --h-fda4af:#a65561; --h-fef08a:var(--yellow2);
+--h-ffd23a:var(--yellow); --r-050402:255,255,255; --r-080808:255,255,255; --r-0a2a1a:227,243,234; --r-111114:255,255,255; --r-12110e:255,255,255; --r-12110f:255,255,255; --r-141310:255,255,255;
+--r-141418:255,255,255; --r-14b8a6:9,122,109; --r-191713:255,255,255; --r-1c1800:var(--t-dim); --r-22c55e:30,127,79; --r-22d3ee:7,120,136; --r-2a0a0a:251,228,225; --r-2dd4bf:7,123,110;
+--r-34d399:23,121,90; --r-38bdf8:8,117,159; --r-3a2a02:255,255,255; --r-3b82f6:49,107,202; --r-4ade80:30,127,79; --r-4caf50:47,125,51; --r-5b9dff:43,108,201; --r-5eead4:3,122,108;
+--r-60a5fa:31,105,179; --r-6e6e78:var(--t-text3); --r-7f77dd:91,82,184; --r-818cf8:91,98,202; --r-8a8781:var(--t-text2); --r-94a3b8:96,110,130; --r-a1a1aa:var(--t-text2); --r-a3e635:81,121,0;
+--r-a78bfa:106,75,192; --r-c084fc:136,83,187; --r-c490fd:137,85,189; --r-cbd5e1:var(--t-ink2); --r-d98c50:163,91,25; --r-e44084:185,65,111; --r-e879f9:157,77,169; --r-ec4899:168,58,126;
+--r-ef4444:180,50,42; --r-f472b6:168,58,126; --r-f59e0b:143,91,0; --r-f5c518:var(--t-acc); --r-f87171:180,50,42; --r-facc15:var(--t-acc); --r-fae08c:var(--t-acc); --r-fb7185:189,65,87;
+--r-fb923c:169,87,0; --r-fbbf24:148,101,0; --r-fff0c8:var(--t-acc); --r-ffffff:var(--t-ink);
 }
+html[data-theme="rose"]{
+--bg:#FBF2F3; --bg3:#FDF6F7; --bg4:#F9EAEE; --bg5:#F6E4E8; --border:#F3E3E7; --border2:#EBD5DB; --border3:#DDBCC7; --yellow-dim:#F8E1E8;
+--gold-border:#F0DCE1; --text:#2B1A20; --text2:#6D5560; --text3:#846975; --text4:#97808A; --n-raise:#F7E9EC; --n-faint:#8F7680; --n-ink2:#553F49;
+--n-hover:#FCF0F3; --n-scroll:#E3C6CF; --n-ph:#A58D97; --yellow:#B8456A; --yellow2:#C9577C; --acc-press:#A83B5F; --acc-deep:#8F2F50; --t-acc:184,69,106;
+--t-deep:143,47,80; --t-dim:248,225,232; --t-text:43,26,32; --t-text2:109,85,96; --t-text3:132,105,117; --t-ink2:85,63,73; --t-ink:84,30,54; --t-glow2:40,120,200;
+--r-shadow:90,20,40;
+}
+html[data-theme="ocean"]{
+--bg:#f1f5fb; --bg3:#f5f8fd; --bg4:#e8effa; --bg5:#e1eaf7; --border:#e1e8f4; --border2:#d2dced; --border3:#b7c7e1; --yellow-dim:#dee9fa;
+--gold-border:#d9e3f2; --text:#18202e; --text2:#515e71; --text3:#657389; --text4:#7c889b; --n-raise:#e7eef8; --n-faint:#727f93; --n-ink2:#3b4759;
+--n-hover:#eef4fd; --n-scroll:#c2d0e6; --n-ph:#8996a9; --yellow:#2563C4; --yellow2:#3472d5; --acc-press:#1a58b8; --acc-deep:#044096; --t-acc:37,99,196;
+--t-deep:4,64,150; --t-dim:222,233,250; --t-text:24,32,46; --t-text2:81,94,113; --t-text3:101,115,137; --t-ink2:59,71,89; --t-ink:23,51,95; --t-glow2:120,80,200;
+--r-shadow:14,48,101;
+}
+html[data-theme="lavender"]{
+--bg:#f4f3fb; --bg3:#f8f7fd; --bg4:#eeedf9; --bg5:#e9e7f6; --border:#e8e6f3; --border2:#dbd9ec; --border3:#c6c2df; --yellow-dim:#e8e5f9;
+--gold-border:#e2e0f0; --text:#201d2c; --text2:#5d5a70; --text3:#726e87; --text4:#878499; --n-raise:#edebf7; --n-faint:#7e7b91; --n-ink2:#464358;
+--n-hover:#f3f2fc; --n-scroll:#cfcbe4; --n-ph:#9592a7; --yellow:#6D4BC3; --yellow2:#7b5bd4; --acc-press:#6340b7; --acc-deep:#4c2995; --t-acc:109,75,195;
+--t-deep:76,41,149; --t-dim:232,229,249; --t-text:32,29,44; --t-text2:93,90,112; --t-text3:114,110,135; --t-ink2:70,67,88; --t-ink:54,42,91; --t-glow2:220,90,150;
+--r-shadow:53,37,97;
+}
+html[data-theme="emerald"]{
+--bg:#eef7f5; --bg3:#f3faf9; --bg4:#e3f2f0; --bg5:#dbeeeb; --border:#dbecea; --border2:#cae1de; --border3:#aacfca; --yellow-dim:#d5eeeb;
+--gold-border:#d2e7e4; --text:#0e2422; --text2:#466460; --text3:#587975; --text4:#738e8a; --n-raise:#e2f1ef; --n-faint:#678581; --n-ink2:#314d49;
+--n-hover:#eaf7f5; --n-scroll:#b6d7d2; --n-ph:#7f9b98; --yellow:#0F766E; --yellow2:#27857d; --acc-press:#006b64; --acc-deep:#00514b; --t-acc:15,118,110;
+--t-deep:0,81,75; --t-dim:213,238,235; --t-text:14,36,34; --t-text2:70,100,96; --t-text3:88,121,117; --t-ink2:49,77,73; --t-ink:0,62,57; --t-glow2:60,130,200;
+--r-shadow:0,60,55;
+}
+html[data-theme="sunset"]{
+--bg:#fbf2ef; --bg3:#fdf6f4; --bg4:#faebe5; --bg5:#f7e5de; --border:#f4e4dd; --border2:#edd6cd; --border3:#e0beb0; --yellow-dim:#fae2d9;
+--gold-border:#f2ddd5; --text:#2d1b13; --text2:#71564b; --text3:#886a5e; --text4:#9a8177; --n-raise:#f8eae4; --n-faint:#92776c; --n-ink2:#584036;
+--n-hover:#fdf1ec; --n-scroll:#e6c8bb; --n-ph:#a88e84; --yellow:#BC4D12; --yellow2:#cd5d27; --acc-press:#b04200; --acc-deep:#8b3200; --t-acc:188,77,18;
+--t-deep:139,50,0; --t-dim:250,226,217; --t-text:45,27,19; --t-text2:113,86,75; --t-text3:136,106,94; --t-ink2:88,64,54; --t-ink:89,31,2; --t-glow2:200,60,110;
+--r-shadow:90,26,0;
+}
+html[data-theme="cloud"]{
+--bg:#f3f5f7; --bg3:#f7f8fa; --bg4:#eceff3; --bg5:#e6eaef; --border:#e5e8ec; --border2:#d8dce2; --border3:#c0c7d0; --yellow-dim:#e4e8ef;
+--gold-border:#dee2e8; --text:#1d2025; --text2:#585d65; --text3:#6d727b; --text4:#83888f; --n-raise:#ebedf1; --n-faint:#797e86; --n-ink2:#42474e;
+--n-hover:#f1f4f7; --n-scroll:#cacfd8; --n-ph:#90959c; --yellow:#334155; --yellow2:#404e63; --acc-press:#2a384b; --acc-deep:#172233; --t-acc:51,65,85;
+--t-deep:23,34,51; --t-dim:228,232,239; --t-text:29,32,37; --t-text2:88,93,101; --t-text3:109,114,123; --t-ink2:66,71,78; --t-ink:41,53,69; --t-glow2:120,140,170;
+--r-shadow:38,51,70;
+}
+html[data-theme="midnight-blue"]{
+--yellow:#6AA8FF; --yellow2:#9abff4; --yellow-dim:#0b182a; --border:#18202a; --border2:#232b35; --border3:#2c343e; --h-080808:#040811; --h-0a0a0a:#050a13;
+--h-0c0c0c:#060c15; --h-0c0c0e:#070d16; --h-0e0d0a:#070d16; --h-0e0d0b:#070d17; --h-0e0e11:#080f18; --h-0f0f0f:#090f19; --h-0f0f12:#091019; --h-0f2a0f:#1c232e;
+--h-100e0a:#080f18; --h-12110e:#0b111b; --h-131316:#0d141d; --h-141310:#0d131d; --h-141418:#0e151e; --h-161616:#101620; --h-16161a:#101720; --h-17171b:#111822;
+--h-191713:#111821; --h-1a1400:#0c1522; --h-1a160d:#0a1728; --h-1a1814:#121922; --h-1a1a1f:#141b25; --h-1e1e1e:#171f29; --h-1e1e24:#181f29; --h-1f1f23:#19202a;
+--h-211e19:#181f29; --h-221c0f:#101d2f; --h-242424:#1d252f; --h-2a2823:#212933; --h-2a2a2f:#242b36; --h-2a2a30:#242b36; --h-2a2a33:#242c36; --h-333333:#2c343e;
+--h-3a2a02:#232d3c; --h-444444:#3f454d; --h-4a4a55:#464c54; --h-555555:#50565e; --h-5f5b52:#565c65; --h-6a6a72:#656b74; --h-6e6e78:#697079; --h-71717a:#6c737c;
+--h-7a7a85:#757c85; --h-8a857a:#7f868f; --h-8a8781:#818891; --h-8a8a95:#858c95; --h-8a8d95:#878e97; --h-9a9aa5:#959ca5; --h-a1a1aa:#9ca3ac; --h-a6a39c:#9da4ae;
+--h-a8a8b3:#a3aab4; --h-b4b7bf:#b1b8c2; --h-b9b4a8:#aeb5bf; --h-c8ad5a:#608ac4; --h-c8c8d0:#c2cad4; --h-c9c6be:#c0c7d1; --h-d4d4dc:#ced6e0; --h-e2e4ea:#dee5ef;
+--h-e8e8ec:#e2e9f4; --h-f2f0ea:#e9f1fb; --h-f2f2f5:#ecf3fe; --h-f3f1ec:#ebf2fc; --h-f4f4f5:#eef5fe; --h-f4f4f7:#eff5fe; --h-f5c518:#6AA8FF; --h-facc15:#6AA8FF;
+--h-fbd535:#6AA8FF; --h-fbd94f:#6AA8FF; --h-fef08a:#9abff4; --h-ffd23a:#6AA8FF; --r-050402:1,4,11; --r-080808:4,8,17; --r-111114:11,18,27; --r-12110e:11,17,27;
+--r-12110f:11,17,27; --r-141310:13,19,29; --r-141418:14,21,30; --r-191713:17,24,33; --r-1c1800:11,24,42; --r-3a2a02:35,45,60; --r-6e6e78:105,112,121; --r-8a8781:129,136,145;
+--r-a1a1aa:156,163,172; --r-cbd5e1:205,212,223; --r-f5c518:106,168,255; --r-facc15:106,168,255; --r-fae08c:154,191,244; --r-fff0c8:154,191,244;
+}
+html[data-theme="midnight-rose"]{
+--yellow:#F58AB0; --yellow2:#f4b1c6; --yellow-dim:#241118; --border:#261c1f; --border2:#32262a; --border3:#3b2f33; --h-080808:#0e0608; --h-0a0a0a:#10070a;
+--h-0c0c0c:#12090c; --h-0c0c0e:#13090c; --h-0e0d0a:#130a0d; --h-0e0d0b:#140a0d; --h-0e0e11:#150b0e; --h-0f0f0f:#160c0f; --h-0f0f12:#160c0f; --h-0f2a0f:#2b1f23;
+--h-100e0a:#150b0e; --h-12110e:#180e11; --h-131316:#1a1013; --h-141310:#1a1013; --h-141418:#1b1114; --h-161616:#1d1316; --h-16161a:#1d1316; --h-17171b:#1e1417;
+--h-191713:#1e1417; --h-1a1400:#1f0f14; --h-1a160d:#221016; --h-1a1814:#1f1518; --h-1a1a1f:#22171a; --h-1e1e1e:#251b1e; --h-1e1e24:#261b1f; --h-1f1f23:#271c1f;
+--h-211e19:#261b1e; --h-221c0f:#29161d; --h-242424:#2c2124; --h-2a2823:#302528; --h-2a2a2f:#32272a; --h-2a2a30:#32272b; --h-2a2a33:#33272b; --h-333333:#3b2f33;
+--h-3a2a02:#39272d; --h-444444:#4b4144; --h-4a4a55:#52484b; --h-555555:#5c5255; --h-5f5b52:#62585b; --h-6a6a72:#72686b; --h-6e6e78:#766c6f; --h-71717a:#796f72;
+--h-7a7a85:#83787b; --h-8a857a:#8d8285; --h-8a8781:#8f8487; --h-8a8a95:#93888b; --h-8a8d95:#958a8d; --h-9a9aa5:#a3989b; --h-a1a1aa:#aa9fa2; --h-a6a39c:#aba0a3;
+--h-a8a8b3:#b1a6a9; --h-b4b7bf:#bfb4b7; --h-b9b4a8:#bcb1b4; --h-c8ad5a:#c17991; --h-c8c8d0:#d1c5c9; --h-c9c6be:#cec3c6; --h-d4d4dc:#ddd1d5; --h-e2e4ea:#ede1e4;
+--h-e8e8ec:#f1e5e8; --h-f2f0ea:#f9ecf0; --h-f2f2f5:#fbeff2; --h-f3f1ec:#faeef1; --h-f4f4f5:#fdf1f4; --h-f4f4f7:#fdf1f4; --h-f5c518:#F58AB0; --h-facc15:#F58AB0;
+--h-fbd535:#F58AB0; --h-fbd94f:#F58AB0; --h-fef08a:#f4b1c6; --h-ffd23a:#F58AB0; --r-050402:8,2,4; --r-080808:14,6,8; --r-111114:24,14,17; --r-12110e:24,14,17;
+--r-12110f:24,14,17; --r-141310:26,16,19; --r-141418:27,17,20; --r-191713:30,20,23; --r-1c1800:36,17,24; --r-3a2a02:57,39,45; --r-6e6e78:118,108,111; --r-8a8781:143,132,135;
+--r-a1a1aa:170,159,162; --r-cbd5e1:220,208,212; --r-f5c518:245,138,176; --r-facc15:245,138,176; --r-fae08c:244,177,198; --r-fff0c8:244,177,198;
+}
+html[data-theme="midnight-emerald"]{
+--yellow:#45DDA6; --yellow2:#9de9c7; --yellow-dim:#0a1c14; --border:#18221d; --border2:#232d28; --border3:#2c3631; --h-080808:#030a07; --h-0a0a0a:#050c08;
+--h-0c0c0c:#060e0a; --h-0c0c0e:#060e0a; --h-0e0d0a:#070f0b; --h-0e0d0b:#070f0b; --h-0e0e11:#08110d; --h-0f0f0f:#08110d; --h-0f0f12:#09120e; --h-0f2a0f:#1c2621;
+--h-100e0a:#08100c; --h-12110e:#0a130f; --h-131316:#0d1611; --h-141310:#0c1511; --h-141418:#0e1713; --h-161616:#0f1814; --h-16161a:#101915; --h-17171b:#111a16;
+--h-191713:#101a15; --h-1a1400:#061911; --h-1a160d:#091b13; --h-1a1814:#111b16; --h-1a1a1f:#141d19; --h-1e1e1e:#17211c; --h-1e1e24:#18211d; --h-1f1f23:#19221d;
+--h-211e19:#18211c; --h-221c0f:#0f2119; --h-242424:#1d2722; --h-2a2823:#212b26; --h-2a2a2f:#232d29; --h-2a2a30:#242d29; --h-2a2a33:#242e29; --h-333333:#2c3631;
+--h-3a2a02:#1e3229; --h-444444:#3e4742; --h-4a4a55:#454e49; --h-555555:#4e5853; --h-5f5b52:#555e59; --h-6a6a72:#646e69; --h-6e6e78:#68726d; --h-71717a:#6b7570;
+--h-7a7a85:#747e79; --h-8a857a:#7e8883; --h-8a8781:#808a85; --h-8a8a95:#848e89; --h-8a8d95:#86908b; --h-9a9aa5:#949e99; --h-a1a1aa:#9ba5a0; --h-a6a39c:#9ca6a1;
+--h-a8a8b3:#a2aca7; --h-b4b7bf:#afbab5; --h-b9b4a8:#adb7b2; --h-c8ad5a:#59b48f; --h-c8c8d0:#c1ccc7; --h-c9c6be:#bec9c4; --h-d4d4dc:#cdd8d2; --h-e2e4ea:#dce7e2;
+--h-e8e8ec:#e1ece6; --h-f2f0ea:#e8f3ee; --h-f2f2f5:#eaf6f0; --h-f3f1ec:#e9f4ef; --h-f4f4f5:#ecf7f2; --h-f4f4f7:#ecf8f2; --h-f5c518:#45DDA6; --h-facc15:#45DDA6;
+--h-fbd535:#45DDA6; --h-fbd94f:#45DDA6; --h-fef08a:#9de9c7; --h-ffd23a:#45DDA6; --r-050402:1,5,3; --r-080808:3,10,7; --r-111114:11,20,16; --r-12110e:10,19,15;
+--r-12110f:10,19,15; --r-141310:12,21,17; --r-141418:14,23,19; --r-191713:16,26,21; --r-1c1800:10,28,20; --r-3a2a02:30,50,41; --r-6e6e78:104,114,109; --r-8a8781:128,138,133;
+--r-a1a1aa:155,165,160; --r-cbd5e1:204,215,209; --r-f5c518:69,221,166; --r-facc15:69,221,166; --r-fae08c:157,233,199; --r-fff0c8:157,233,199;
+}
+html[data-theme="midnight-violet"]{
+--yellow:#B39DFF; --yellow2:#c7bcf7; --yellow-dim:#181428; --border:#1f1d29; --border2:#2a2834; --border3:#33313e; --h-080808:#080710; --h-0a0a0a:#0a0812;
+--h-0c0c0c:#0c0a15; --h-0c0c0e:#0d0a15; --h-0e0d0a:#0d0b16; --h-0e0d0b:#0d0b16; --h-0e0e11:#0f0d17; --h-0f0f0f:#0f0d18; --h-0f0f12:#100e18; --h-0f2a0f:#23212d;
+--h-100e0a:#0f0c17; --h-12110e:#110f1a; --h-131316:#14121c; --h-141310:#13111c; --h-141418:#15131e; --h-161616:#16141f; --h-16161a:#171520; --h-17171b:#181621;
+--h-191713:#181521; --h-1a1400:#151221; --h-1a160d:#171327; --h-1a1814:#191622; --h-1a1a1f:#1b1924; --h-1e1e1e:#1e1c28; --h-1e1e24:#1f1d28; --h-1f1f23:#201e29;
+--h-211e19:#1f1d28; --h-221c0f:#1e192e; --h-242424:#24222e; --h-2a2823:#282632; --h-2a2a2f:#2b2935; --h-2a2a30:#2b2935; --h-2a2a33:#2b2935; --h-333333:#33313e;
+--h-3a2a02:#2d2a3b; --h-444444:#44434c; --h-4a4a55:#4b4a53; --h-555555:#55545d; --h-5f5b52:#5b5a64; --h-6a6a72:#6b6974; --h-6e6e78:#6f6e78; --h-71717a:#72707b;
+--h-7a7a85:#7b7a84; --h-8a857a:#86848f; --h-8a8781:#878690; --h-8a8a95:#8b8a94; --h-8a8d95:#8d8c96; --h-9a9aa5:#9b9aa5; --h-a1a1aa:#a2a0ab; --h-a6a39c:#a3a2ad;
+--h-a8a8b3:#a9a8b3; --h-b4b7bf:#b7b5c1; --h-b9b4a8:#b4b3be; --h-c8ad5a:#9385c7; --h-c8c8d0:#c9c7d3; --h-c9c6be:#c6c4d0; --h-d4d4dc:#d5d3df; --h-e2e4ea:#e4e2ee;
+--h-e8e8ec:#e9e7f3; --h-f2f0ea:#f0eefa; --h-f2f2f5:#f2f1fd; --h-f3f1ec:#f1effb; --h-f4f4f5:#f4f2fe; --h-f4f4f7:#f4f3ff; --h-f5c518:#B39DFF; --h-facc15:#B39DFF;
+--h-fbd535:#B39DFF; --h-fbd94f:#B39DFF; --h-fef08a:#c7bcf7; --h-ffd23a:#B39DFF; --r-050402:4,3,10; --r-080808:8,7,16; --r-111114:18,16,26; --r-12110e:17,15,26;
+--r-12110f:17,15,26; --r-141310:19,17,28; --r-141418:21,19,30; --r-191713:24,21,33; --r-1c1800:24,20,40; --r-3a2a02:45,42,59; --r-6e6e78:111,110,120; --r-8a8781:135,134,144;
+--r-a1a1aa:162,160,171; --r-cbd5e1:212,210,222; --r-f5c518:179,157,255; --r-facc15:179,157,255; --r-fae08c:199,188,247; --r-fff0c8:199,188,247;
+}
+html[data-theme="midnight-silver"]{
+--yellow:#E4E7EC; --yellow2:#f3f5f8; --yellow-dim:#16181a; --border:#1e1f21; --border2:#292a2c; --border3:#323335; --h-080808:#070809; --h-0a0a0a:#090a0b;
+--h-0c0c0c:#0b0c0d; --h-0c0c0e:#0b0c0e; --h-0e0d0a:#0c0d0e; --h-0e0d0b:#0c0d0e; --h-0e0e11:#0e0e10; --h-0f0f0f:#0e0f10; --h-0f0f12:#0f0f11; --h-0f2a0f:#222324;
+--h-100e0a:#0d0e10; --h-12110e:#101112; --h-131316:#131315; --h-141310:#121314; --h-141418:#141416; --h-161616:#151617; --h-16161a:#161618; --h-17171b:#171719;
+--h-191713:#161719; --h-1a1400:#0d1422; --h-1a160d:#151719; --h-1a1814:#17181a; --h-1a1a1f:#1a1b1c; --h-1e1e1e:#1d1e1f; --h-1e1e24:#1e1f20; --h-1f1f23:#1f1f21;
+--h-211e19:#1e1e20; --h-221c0f:#1b1d1f; --h-242424:#232426; --h-2a2823:#27282a; --h-2a2a2f:#2a2b2c; --h-2a2a30:#2a2b2c; --h-2a2a33:#2a2b2d; --h-333333:#323335;
+--h-3a2a02:#242d3c; --h-444444:#434446; --h-4a4a55:#4a4b4d; --h-555555:#545557; --h-5f5b52:#5a5b5e; --h-6a6a72:#6a6b6d; --h-6e6e78:#6e6f71; --h-71717a:#717274;
+--h-7a7a85:#7a7b7e; --h-8a857a:#848588; --h-8a8781:#86878a; --h-8a8a95:#8a8b8e; --h-8a8d95:#8c8d90; --h-9a9aa5:#9a9b9e; --h-a1a1aa:#a1a2a5; --h-a6a39c:#a2a3a6;
+--h-a8a8b3:#a8a9ac; --h-b4b7bf:#b6b7ba; --h-b9b4a8:#b3b4b7; --h-c8ad5a:#c4c6ca; --h-c8c8d0:#c7c9cc; --h-c9c6be:#c5c6c9; --h-d4d4dc:#d3d5d8; --h-e2e4ea:#e3e4e7;
+--h-e8e8ec:#e7e9eb; --h-f2f0ea:#eff0f3; --h-f2f2f5:#f1f2f5; --h-f3f1ec:#f0f1f4; --h-f4f4f5:#f3f4f7; --h-f4f4f7:#f3f4f7; --h-f5c518:#E4E7EC; --h-facc15:#E4E7EC;
+--h-fbd535:#E4E7EC; --h-fbd94f:#E4E7EC; --h-fef08a:#f3f5f8; --h-ffd23a:#E4E7EC; --r-050402:4,4,5; --r-080808:7,8,9; --r-111114:17,17,19; --r-12110e:16,17,18;
+--r-12110f:16,17,18; --r-141310:18,19,20; --r-141418:20,20,22; --r-191713:22,23,25; --r-1c1800:22,24,26; --r-3a2a02:36,45,60; --r-6e6e78:110,111,113; --r-8a8781:134,135,138;
+--r-a1a1aa:161,162,165; --r-cbd5e1:210,212,214; --r-f5c518:228,231,236; --r-facc15:228,231,236; --r-fae08c:243,245,248; --r-fff0c8:243,245,248;
+}
+/* swatches in the picker: paper, accent */
+.th-pop [data-pick="rose"]{--s1:#F8E1E8;--s2:#B8456A}
+.th-pop [data-pick="ocean"]{--s1:#dee9fa;--s2:#2563C4}
+.th-pop [data-pick="lavender"]{--s1:#e8e5f9;--s2:#6D4BC3}
+.th-pop [data-pick="emerald"]{--s1:#d5eeeb;--s2:#0F766E}
+.th-pop [data-pick="sunset"]{--s1:#fae2d9;--s2:#BC4D12}
+.th-pop [data-pick="cloud"]{--s1:#e4e8ef;--s2:#334155}
+.th-pop [data-pick="midnight"]{--s1:#161616;--s2:#FACC15}
+.th-pop [data-pick="midnight-blue"]{--s1:#0b1626;--s2:#6AA8FF}
+.th-pop [data-pick="midnight-rose"]{--s1:#211016;--s2:#F58AB0}
+.th-pop [data-pick="midnight-emerald"]{--s1:#0a1a13;--s2:#45DDA6}
+.th-pop [data-pick="midnight-violet"]{--s1:#171325;--s2:#B39DFF}
+.th-pop [data-pick="midnight-silver"]{--s1:#151618;--s2:#E4E7EC}
