@@ -15,7 +15,7 @@ begin
       project_id   %s not null unique references public.projects(id) on delete cascade,
       token        text not null unique default replace(gen_random_uuid()::text, '-', ''),
       stage        text not null default 'received'
-                   check (stage in ('received','script','production','editing','qc','review','delivered')),
+                   check (stage in ('received','production','editing','review','delivered')),
       revision     int  not null default 0 check (revision >= 0),
       title        text check (char_length(title) <= 120),
       note         text check (char_length(note) <= 500),

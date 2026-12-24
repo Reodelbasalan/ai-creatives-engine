@@ -360,5 +360,5 @@ svg.tip-on rect[data-tip]:not(:hover) { fill-opacity: .35; }
 .vt-sub { font-size: 13px; font-weight: 600; color: var(--text); margin: 4px 0 8px; }
 .vt-fields input[type="color"] { height: 42px; padding: 5px; cursor: pointer; }
 .vt-actions { flex-wrap: wrap; }
-@media (min-width: 900px) { .vt-steps { grid-template-columns: repeat(7, 1fr); } }
+@media (min-width: 900px) { .vt-steps { grid-template-columns: repeat(5, 1fr); } }
 @media (max-width: 700px) { .vt-card .editor-card-top { flex-direction: column; } }

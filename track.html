@@ -29,7 +29,9 @@ h1{font-size:clamp(32px,7vw,58px);line-height:1.04;font-weight:750;font-stretch:
 .watch:hover{filter:brightness(1.08)}
 a:focus-visible,button:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
 /* SCENES: drawings are in track-scenes.js */
-.scene{margin:36px 0 0;border-radius:20px;overflow:hidden;aspect-ratio:5/3;background:linear-gradient(var(--sky) 85%,var(--ground) 85%)}
+.stage{margin-top:36px}
+.tag{display:inline-block;margin-top:12px;font-weight:650}
+.scene{border-radius:20px;overflow:hidden;aspect-ratio:5/3;background:linear-gradient(var(--sky) 85%,var(--ground) 85%)}
 .scene svg{display:block;width:100%;height:100%}
 .bob{animation:bob 2.2s ease-in-out infinite}
 .float{animation:bob 3.1s ease-in-out infinite reverse}
@@ -60,7 +62,7 @@ a:focus-visible,button:focus-visible{outline:3px solid var(--ink);outline-offset
 .goin{animation:goin 4s linear infinite}.goout{animation:goout 4s linear infinite both}
 .hum{animation:hum .16s linear infinite alternate}
 .lever{animation:lever 4s ease-in-out infinite}
-.scene.full{background:var(--sky)}.scene.full+.road+.count{margin-top:14px}
+.scene.full{background:var(--sky)}
 .arrive{animation:arrive 2s cubic-bezier(.2,.7,.3,1) both}
 @keyframes bob{50%{transform:translateY(-6px)}}
 @keyframes rock{0%,100%{transform:rotate(-3deg)}50%{transform:rotate(3deg)}}
@@ -94,14 +96,17 @@ a:focus-visible,button:focus-visible{outline:3px solid var(--ink);outline-offset
 @keyframes lever{0%,38%,60%,100%{transform:rotate(0)}48%{transform:rotate(-34deg)}}
 @keyframes arrive{from{transform:translateX(-300px)}to{transform:none}}
 /* the road: one stop per stage, the rider waits at the current one */
-.road{position:relative;height:104px;margin-bottom:10px}
-.lane{position:absolute;left:0;right:0;bottom:8px;height:22px;border-radius:11px;background:var(--clip)}
+.road{position:relative;height:126px;margin-bottom:10px}
+.names{position:absolute;left:0;right:0;bottom:0;display:flex;color:var(--soft);font-size:14px;line-height:1.2}
+.names span{flex:1 1 0;min-width:0;text-align:center}.names .on{color:var(--ink);font-weight:700}
+@media(max-width:374px){.names{font-size:11.5px}}
+.lane{position:absolute;left:0;right:0;bottom:28px;height:22px;border-radius:11px;background:var(--clip)}
 .lane::after{content:"";position:absolute;left:14px;right:14px;top:10px;height:2px;background:repeating-linear-gradient(90deg,var(--soft) 0 10px,transparent 10px 20px);opacity:.55}
 .ridden{position:absolute;left:0;top:0;bottom:0;border-radius:11px;background:var(--gold)}
 .stop{position:absolute;z-index:1;top:3px;width:16px;height:16px;margin-left:-8px;border-radius:50%;background:var(--bg);border:3px solid var(--line)}
 .stop.done{border-color:var(--bg);background:var(--bg)}
 .stop.done::after{content:"";position:absolute;left:3px;top:0;width:3px;height:6px;border:solid var(--gold);border-width:0 2px 2px 0;transform:rotate(45deg)}
-.rider{position:absolute;z-index:2;bottom:16px;width:88px;margin-left:-44px}
+.rider{position:absolute;z-index:2;bottom:36px;width:88px;margin-left:-44px}
 .rider svg{display:block;width:100%;overflow:visible}
 .glide .rider{transition:left 1.6s cubic-bezier(.4,.1,.3,1)}.glide .ridden{transition:width 1.6s cubic-bezier(.4,.1,.3,1)}
 .count{color:var(--soft);font-size:14px}
@@ -118,7 +123,7 @@ li.done{color:var(--ink)}li.now{color:var(--gold);font-weight:700}
 li time,li span+span{font-variant-numeric:tabular-nums;font-weight:400;font-size:15px;text-align:right;flex-shrink:0}
 .live{color:var(--soft);font-size:14px;margin-top:28px}
 [hidden]{display:none!important}
-@media(min-width:700px){.scene{aspect-ratio:auto;height:340px}.rider{width:112px;margin-left:-56px}.road{height:122px}header{margin-bottom:64px}}
+@media(min-width:700px){.scene{aspect-ratio:auto;height:340px}.rider{width:112px;margin-left:-56px}.road{height:146px}.names{font-size:15px}header{margin-bottom:64px}}
 @media(prefers-reduced-motion:reduce){.scene *,.road *{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -132,8 +137,8 @@ li time,li span+span{font-variant-numeric:tabular-nums;font-weight:400;font-size
     <div aria-live="polite"><h1 id="title">Finding your video...</h1><p class="lead" id="lead"></p></div>
     <a class="watch" id="watch" target="_blank" rel="noopener noreferrer" hidden>Watch your video</a>
     <div id="body" hidden>
-      <div class="scene" id="scene" aria-hidden="true"></div>
-      <div class="road" id="road" aria-hidden="true"><div class="lane" id="lane"></div><div class="rider" id="rider"></div></div>
+      <div class="stage"><div class="scene" id="scene" aria-hidden="true"></div><p class="tag" id="tag"></p></div>
+      <div class="road" id="road" aria-hidden="true"><div class="lane" id="lane"></div><div class="names" id="names"></div><div class="rider" id="rider"></div></div>
       <p class="count" id="count"></p>
       <dl class="facts" id="facts"></dl>
       <div class="note" id="note" hidden><b>From the team</b><span></span></div>
@@ -146,27 +151,25 @@ li time,li span+span{font-variant-numeric:tabular-nums;font-weight:400;font-size
 <script src="/track-scenes.js"></script>
 <script>
 // Stage keys must match tracking.js and supabase/video-tracking.sql. Drawings: track-scenes.js.
-var STAGES=['received','script','production','editing','qc','review','delivered'];
+var STAGES=['received','production','editing','review','delivered'];
 var TEXT={
  en:{
-  received:['Order received','We have your order','Your project is in line. We are going over your details and materials.'],
-  script:['Script','We’re writing your script','Working out the hook, the message and what each scene will say.'],
-  production:['Scenes and voice','We’re creating your scenes','Producing the footage and the voice for your video.'],
-  editing:['Editing','We’re editing your video','Putting it all together: cuts, captions, music and effects.'],
-  qc:['Quality check','We’re doing the final check','Watching it from start to end to catch anything off before you see it.'],
-  review:['Your review','Your video is ready for you','Watch it, then tell us in our chat if it is approved or what you want changed.'],
+  received:['Order','We have your order','Your project is in line. We are going over your details and materials.'],
+  production:['Creating','We’re creating your video','Writing the script, then making the scenes and the voice.'],
+  editing:['Editing','We’re editing your video','Adding the cuts, captions, music and effects, then one last check.'],
+  review:['Review','Your video is ready for you','Watch it, then tell us in our chat if it is approved or what you want changed.'],
   delivered:['Delivered','Your video is delivered','All done. Thank you for trusting us with your project.'],
+  doing:{received:'Genie is checking your order',production:'Genie is filming your scenes',editing:'Genie is editing your video',review:'Genie has your video ready',delivered:'Genie delivered your video'},
   revising:['We’re working on your changes','Your feedback is in. We will send you the updated video for another look.'],
   watch:'Watch your video',step:'Step {a} of {b}: ',all:'All {b} steps finished',target:'Target date',videos:'Videos finished',of:' of ',round:'Revision round',last:'Last update',
   team:'From the team',every:'Every step',now:'Now, since ',done:'Done',live:'This page updates by itself. No need to refresh.',off:'You seem to be offline. This shows the last update we received.'},
  tl:{
-  received:['Order received','Natanggap na namin ang order mo','Nakapila na ang project mo. Chine-check na namin ang details at materials mo.'],
-  script:['Script','Sinusulat na ang script mo','Inaayos namin ang hook, ang message at ang sasabihin sa bawat scene.'],
-  production:['Scenes at voice','Ginagawa na ang mga scene mo','Ginagawa na namin ang footage at ang voice ng video mo.'],
-  editing:['Editing','Ine-edit na ang video mo','Pinagsasama-sama na: cuts, captions, music at effects.'],
-  qc:['Quality check','Final check na ng video mo','Pinapanood namin mula simula hanggang dulo para maayos lahat bago mo makita.'],
-  review:['Review mo','Ready na ang video mo','Panoorin mo, tapos sabihin sa chat natin kung approved na o may gusto kang baguhin.'],
+  received:['Order','Natanggap na namin ang order mo','Nakapila na ang project mo. Chine-check na namin ang details at materials mo.'],
+  production:['Ginagawa','Ginagawa na ang video mo','Sinusulat ang script, tapos ginagawa ang mga scene at ang voice.'],
+  editing:['Editing','Ine-edit na ang video mo','Nilalagyan na ng cuts, captions, music at effects, tapos final check.'],
+  review:['Review','Ready na ang video mo','Panoorin mo, tapos sabihin sa chat natin kung approved na o may gusto kang baguhin.'],
   delivered:['Delivered','Delivered na ang video mo','Tapos na! Salamat sa tiwala mo sa amin.'],
+  doing:{received:'Chine-check ni Genie ang order mo',production:'Kinukunan ni Genie ang mga scene mo',editing:'Ine-edit ni Genie ang video mo',review:'Ready na kay Genie ang video mo',delivered:'Na-deliver na ni Genie ang video mo'},
   revising:['Inaayos na ang mga pinabago mo','Natanggap na namin ang feedback mo. Ipapadala namin ang updated na video para ma-check mo ulit.'],
   watch:'Panoorin ang video',step:'Step {a} ng {b}: ',all:'Tapos na ang lahat ng {b} steps',target:'Target date',videos:'Mga natapos',of:' sa ',round:'Revision round',last:'Huling update',
   team:'Mula sa team',every:'Lahat ng steps',now:'Ngayon, simula ',done:'Tapos na',live:'Kusang nag-a-update ang page na ito. Hindi na kailangang i-refresh.',off:'Mukhang offline ka. Ito ang huling update na natanggap namin.'}
@@ -225,6 +228,8 @@ function render(d){
   }
   document.querySelectorAll('.stop').forEach(function(c,n){c.classList.toggle('done',n<i||over);});
   $('rider').style.left=stop(i); document.querySelector('.ridden').style.width=over?'100%':stop(i);
+  $('tag').textContent=t.doing[d.stage]; $('names').innerHTML='';
+  STAGES.forEach(function(st,n){$('names').append(el('span',n===i?'on':'',t[st][0]));});
   $('count').textContent=over?t.all.replace('{b}',STAGES.length):t.step.replace('{a}',i+1).replace('{b}',STAGES.length)+s[0];
 
   $('facts').innerHTML='';

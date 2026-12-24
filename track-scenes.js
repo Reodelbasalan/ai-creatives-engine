@@ -1,4 +1,4 @@
-/* 2D scenes for the client tracking page: the AdGenius sun mascot doing the current step.
+/* 2D scenes for the client tracking page: Genie, the AdGenius sun mascot, doing the current step.
    scene(stage) = the big picture, rider() = the mascot on a scooter (also the marker on the road).
    Colors: --prop is the client's brand color, the mascot is always yellow. Motion: SCENES section in track.html. */
 var INK='#2a1c08', PAPER='#fffdf7';
@@ -43,11 +43,6 @@ var SCENES={
     +g('bob','',box(208,96,76,96,7,'var(--prop)')+box(216,106,60,78,3,PAPER)+box(230,89,32,15,5,'#d8cfbd')
       +[122,144,166].map(function(y,i){return g('pop p'+i,'230px '+y+'px',tick(229,y,5,4,'#1f8a4c'))+line('M244 '+y+'h22',4,'#b9ae99');}).join('')
       +line('M176 146Q194 158 206 150',6)+dot(210,149,8,PAPER));},
-  script:function(){return g('glow','',dot(150,34,14,'#fff3b8')+line('M145 51h10M147 56h6',3)+line('M126 34h-8M174 34h8M133 16l-5-5M167 16l5-5',3))
-    +g('bob','',at(150,118,head([8,6])+arm('M-36 14Q-54 30 -40 46',-38,48)))+desk()
-    +g('','','<g transform="rotate(4 266 118)">'+box(222,66,88,108,5,PAPER)+line('M234 84h38',6,'var(--prop)')
-      +[102,118,134,150].map(function(y,i){return '<path class="write w'+i+'" pathLength="1" d="M234 '+y+'h'+(i===3?40:64)+'" fill="none" stroke="'+INK+'" stroke-width="4" stroke-linecap="round"/>';}).join('')+'</g>')
-    +g('scribble','','<path d="M230 148L262 104L271 110L239 154L227 158Z" fill="#ffb300" '+S+'/>'+dot(240,138,8,PAPER));},
   production:function(){return '<path class="glow" d="M206 100L340 90V166L206 122Z" fill="#fff7d1" opacity=".75"/>'
     +box(306,164,60,42,4,'#c98f55')+g('float','',box(318,122,36,40,5,'var(--prop)')+dot(336,142,10,PAPER,0)+play(336,142,8,INK))
     +line('M170 128L146 206M170 128L196 206M170 128V200',6)
@@ -63,11 +58,6 @@ var SCENES={
     +g('scrub','',line('M200 114V145',3,'#fff'))
     +box(98,161,74,10,4,PAPER)+g('type','',line('M92 132Q84 152 108 154',6)+dot(112,155,8,PAPER))+g('type t2','',line('M160 130Q172 148 154 154',6)+dot(150,155,8,PAPER))
     +g('float','',at(56,62,g('snipA','0 0',line('M0 0L22 -20',5)+dot(-8,8,7,'none'))+g('snipB','0 0',line('M0 0L22 -8',5)+dot(-11,-4,7,'none'))));},
-  qc:function(){return star(54,58,10)+box(196,54,154,108,9,PAPER)+'<rect x="207" y="65" width="132" height="66" rx="4" fill="var(--prop)"/>'+dot(273,98,17,PAPER)+play(273,98,14,INK)
-    +line('M209 146h126',6,'#d8cfbd')+line('M209 146h84',6,'var(--prop)')+line('M236 164L226 206M310 164L320 206',6)
-    +g('pop p2','346px 54px',dot(346,54,18,'#1f8a4c')+tick(345,55,7,5,'#fff'))
-    +g('bob','',at(112,138,legs()+arm('M-37 8Q-58 20 -44 38',-41,40)+head([8,-4])))
-    +g('inspect','',line('M192 142L212 122',9)+'<circle cx="228" cy="104" r="24" fill="rgba(255,255,255,.45)" '+S+'/>'+line('M216 96Q220 88 228 87',4,'#fff')+dot(190,146,8,PAPER));},
   review:function(){return star(56,56,12)+star(340,64,10)+star(350,150,8)
     +g('bob','',at(130,138,legs()+g('wave','-36px 6px',arm('M-38 6Q-62 2 -62 -28',-62,-34))+head([5,0],true)+arm('M37 10Q58 18 66 2',68,-2)))
     +g('sway','262px 206px',box(218,42,88,158,14,'#3b3226')+'<rect x="226" y="54" width="72" height="128" rx="5" fill="var(--prop)"/>'+line('M254 191h16',4,'#d8cfbd')
@@ -79,7 +69,7 @@ var SCENES={
 };
 
 // DESIGN 2: map. The mascot rides a route with one stop per stage.
-var ORDER=['received','script','production','editing','qc','review','delivered'];
+var ORDER=['received','production','editing','review','delivered'], LAST=ORDER.length-1;
 var ROUTE=[[42,196],[42,124],[124,124],[124,54],[214,54],[214,164],[300,164],[300,78],[326,78]];
 function along(f){
   var len=[],sum=0,i; for(i=1;i<ROUTE.length;i++){var l=Math.abs(ROUTE[i][0]-ROUTE[i-1][0])+Math.abs(ROUTE[i][1]-ROUTE[i-1][1]);len.push(l);sum+=l;}
@@ -97,20 +87,18 @@ function mapScene(stage,from){
     +tree(24,86)+tree(88,166)+tree(66,166)+tree(168,28)+tree(328,214)+tree(350,214)+tree(20,24)
     +(calm?'':g('','','<g>'+box(-10,-6,20,12,4,'#7fd1ff')+'<animateMotion dur="7s" repeatCount="indefinite" path="M-20 200H420"/></g>'))
     +line(path,9,INK)+line(path,5,'#fff')
-    +'<path d="'+path+'" pathLength="1" fill="none" stroke="var(--prop)" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="1 1" stroke-dashoffset="'+(1-n/6)+'">'+(calm?'':'<animate attributeName="stroke-dashoffset" from="'+(1-a/6)+'" to="'+(1-n/6)+'" dur="2.6s"/>')+'</path>'
-    +ORDER.map(function(s,i){var p=along(i/6);return i===6?'':dot(p[0],p[1],7,i<=n?'var(--prop)':PAPER);}).join('')
+    +'<path d="'+path+'" pathLength="1" fill="none" stroke="var(--prop)" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="1 1" stroke-dashoffset="'+(1-n/LAST)+'">'+(calm?'':'<animate attributeName="stroke-dashoffset" from="'+(1-a/LAST)+'" to="'+(1-n/LAST)+'" dur="2.6s"/>')+'</path>'
+    +ORDER.map(function(s,i){var p=along(i/LAST);return i===LAST?'':dot(p[0],p[1],7,i<=n?'var(--prop)':PAPER);}).join('')
     +at(374,80,box(-15,-20,30,26,2,PAPER)+'<path d="M-22 -18L0 -38L22 -18Z" fill="var(--prop)" '+S+'/>'+box(-5,-8,10,14,1,'#c98f55'))
     +'<g>'+g('ping','0 0','<circle r="17" fill="none" stroke="var(--prop)" stroke-width="4"/>')+at(-27,-50,rider(),' scale(.5)')
-      +'<animateMotion path="'+path+'" calcMode="linear" keyTimes="0;1" keyPoints="'+(calm?n:a)/6+';'+n/6+'" dur="'+(calm?'0.01':'2.6')+'s" fill="freeze"/></g>';
+      +'<animateMotion path="'+path+'" calcMode="linear" keyTimes="0;1" keyPoints="'+(calm?n:a)/LAST+';'+n/LAST+'" dur="'+(calm?'0.01':'2.6')+'s" fill="freeze"/></g>';
 }
 
 // DESIGN 3: video factory. Raw clips go in, the machine does the current step, the mascot pulls the lever.
 var ICON={
   received:box(-13,-16,26,32,3,PAPER)+line('M-6 -6H6M-6 1H6M-6 8H2',3),
-  script:'<path d="M-12 14L-8 2L8 -14L15 -7L-1 9Z" fill="#ffb300" '+S+'/>',
   production:box(-17,-10,24,20,4,PAPER)+'<path d="M7 -3L17 -9V9L7 3Z" fill="'+PAPER+'" '+S+'/>'+dot(-5,0,4,'#ff3b30',0),
   editing:line('M-6 4L12 -14M-6 -4L12 14',5)+dot(-11,8,6,PAPER)+dot(-11,-8,6,PAPER),
-  qc:line('M5 5L15 15',7)+dot(-3,-3,12,PAPER),
   review:dot(0,0,16,PAPER)+play(0,0,13,INK),
   delivered:dot(0,0,16,'#1f8a4c')+tick(-1,1,7,5,'#fff')
 };
@@ -127,7 +115,7 @@ function factoryScene(stage){
     +g('goout','',parcel(0,140)+star(44,138,7))
     +g('hum','200px 176px',box(140,74,120,102,12,'var(--prop)')+'<path d="M140 176V142H158V176ZM242 176V142H260V176Z" fill="'+INK+'"/>'+box(166,88,68,56,8,'#fff3d0')
       +g('pulse','200px 116px',at(200,116,ICON[stage]))
-      +ORDER.map(function(s,i){return '<circle '+(i===n?'class="rec" ':'')+'cx="'+(170+i*10)+'" cy="158" r="3.6" fill="'+(i<=n?'#ffe14d':INK)+'"/>';}).join('')
+      +ORDER.map(function(s,i){return '<circle '+(i===n?'class="rec" ':'')+'cx="'+(176+i*12)+'" cy="158" r="3.6" fill="'+(i<=n?'#ffe14d':INK)+'"/>';}).join('')
       +box(222,46,18,28,3,'#3b3226'))
     +g('puff','231px 38px',dot(231,36,8,PAPER,0)+dot(240,26,6,PAPER,0))
     +g('lever','136px 130px',line('M136 130L112 96',6)+dot(110,93,8,'#ff5a4d')));

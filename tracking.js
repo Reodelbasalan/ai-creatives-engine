@@ -2,8 +2,7 @@
    Table + rules: supabase/video-tracking.sql. Client page: track.html.
    Stage keys must match in all three files. */
 var VT_STAGES=[
-  ['received','Order received'],['script','Script'],['production','Scenes & voice'],['editing','Editing'],
-  ['qc','Quality check'],['review','Client review'],['delivered','Delivered']
+  ['received','Order received'],['production','Creating'],['editing','Editing'],['review','Client review'],['delivered','Delivered']
 ];
 var VT_STALE_DAYS=2, VT_PAGE=30;
 var vtRows=[], vtNames={}, vtTab='active', vtFocus=null, vtShown=VT_PAGE, vtBusy=false, vtLoadNo=0;
