@@ -366,6 +366,9 @@ svg.tip-on rect[data-tip]:not(:hover) { fill-opacity: .35; }
 .vt-sub { font-size: 13px; font-weight: 600; color: var(--text); margin: 4px 0 8px; }
 .vt-fields input[type="color"] { height: 42px; padding: 5px; cursor: pointer; }
 .vt-card { max-width: 760px; }
+.vt-check { display: flex; align-items: center; gap: 8px; min-height: 32px; font-size: 14px; color: var(--text); cursor: pointer; }
+.vt-check input { width: 18px; height: 18px; accent-color: var(--yellow); }
+.vt-who { margin-bottom: 14px; }
 .vt-bar5 { display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px; margin: 14px 0 8px; }
 .vt-bar5 i { height: 6px; border-radius: 3px; background: var(--bg4); }
 .vt-bar5 i.on { background: var(--yellow); }

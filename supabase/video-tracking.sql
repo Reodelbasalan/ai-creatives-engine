@@ -3,16 +3,21 @@
 -- which returns the few fields the tracking page shows, for one link at a time.
 
 do $$
-declare id_type text;
+declare id_type text; sale_type text;
 begin
-  -- project_id takes whatever type projects.id already has
+  -- project_id and sale_id take whatever type projects.id and sales_orders.id already have
   select format_type(atttypid, atttypmod) into id_type
     from pg_attribute where attrelid = 'public.projects'::regclass and attname = 'id';
+  select format_type(atttypid, atttypmod) into sale_type
+    from pg_attribute where attrelid = 'public.sales_orders'::regclass and attname = 'id';
 
   execute format($f$
     create table if not exists public.video_tracking (
       id           uuid primary key default gen_random_uuid(),
-      project_id   %s not null unique references public.projects(id) on delete cascade,
+      project_id   %s unique references public.projects(id) on delete cascade,
+      sale_id      %s unique references public.sales_orders(id) on delete cascade, -- made from Sales & Expenses
+      client_name  text check (char_length(client_name) <= 200),
+      assigned_to  uuid,
       token        text not null unique default replace(gen_random_uuid()::text, '-', ''),
       stage        text not null default 'received'
                    check (stage in ('received','production','editing','review','delivered')),
@@ -30,8 +35,9 @@ begin
       history      jsonb not null default '[]'::jsonb,
       updated_by   uuid,
       created_at   timestamptz not null default now(),
-      updated_at   timestamptz not null default now()
-    )$f$, id_type);
+      updated_at   timestamptz not null default now(),
+      check (project_id is not null or client_name is not null)
+    )$f$, id_type, sale_type);
 end $$;
 
 -- Every move is time-stamped here, so the app cannot forget to log it.
@@ -78,13 +84,13 @@ create policy "team manages tracking" on public.video_tracking
 create or replace function public.get_video_tracking(p_token text) returns jsonb
 language sql stable security definer set search_path = '' as $$
   select jsonb_build_object(
-    'client', p.client_name, 'title', t.title, 'stage', t.stage, 'revision', t.revision,
+    'client', coalesce(p.client_name, t.client_name), 'title', t.title, 'stage', t.stage, 'revision', t.revision,
     'note', t.note, 'eta', t.eta,
     'video_url', case when t.stage in ('review','delivered') then t.video_url end,
     'videos_total', t.videos_total, 'videos_done', t.videos_done,
     'accent', t.accent, 'design', t.design, 'look', t.look, 'lang', t.lang,
     'history', t.history, 'updated_at', t.updated_at)
-  from public.video_tracking t join public.projects p on p.id = t.project_id
+  from public.video_tracking t left join public.projects p on p.id = t.project_id
   where t.token = p_token
 $$;
 

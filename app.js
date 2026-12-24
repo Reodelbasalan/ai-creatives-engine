@@ -6395,6 +6395,7 @@ function finNewSale(){
 function finCloseSaleForm(){ finToggleSalesForm(true); finResetSaleForm(); }
 
 function finToggleSalesForm(forceClose){
+  vtFillSaleEditors();
   var wrap=document.getElementById('fin-sales-form-wrap');
   var isOpen=wrap.style.maxHeight&&wrap.style.maxHeight!=='0px'&&wrap.style.maxHeight!=='0';
   var open=forceClose?false:!isOpen;
@@ -6559,18 +6560,21 @@ async function submitSale(){
   if(payload.amount_paid>payload.sales_amount && payload.sales_amount>0){ showNotif('Mas malaki ang binayad kaysa total amount — pakicheck','error'); return; }
   payload.paid_status=finAutoStatus(payload.sales_amount,payload.amount_paid,payload.paid_status);
   var editId=document.getElementById('fin-sale-edit-id')?.value||'';
+  var track=!editId&&document.getElementById('fin-sale-track')?.checked,editorId=document.getElementById('fin-sale-editor')?.value||'';
   var origHtml=btn?btn.innerHTML:'';
   if(btn){ btn.disabled=true; btn.innerHTML='<span class="spinner"></span> Saving...'; }
   try{
-    var error;
+    var error,data;
     if(editId){
       ({error}=await finSaleWrite(function(p){ return sb.from('sales_orders').update(p).eq('id',editId); },payload));
+      if(!error) vtSyncSale(editId,payload).catch(function(){});
     } else {
       payload.created_by=currentUser.id;
-      ({error}=await finSaleWrite(function(p){ return sb.from('sales_orders').insert(p); },payload));
+      ({error,data}=await finSaleWrite(function(p){ return sb.from('sales_orders').insert(p).select('id').maybeSingle(); },payload));
     }
     if(error){ showNotif('Error: '+error.message,'error'); return; }
-    showNotif(editId?'Sale updated! ✓':'Sale saved! ✓','success');
+    if(track&&data) await vtFromSale(data.id,payload,editorId); else showNotif(editId?'Sale updated! ✓':'Sale saved! ✓','success');
+    var edSel=document.getElementById('fin-sale-editor'); if(edSel) edSel.value='';
     ['fin-sale-client','fin-sale-contact','fin-sale-business','fin-sale-email','fin-sale-videotype','fin-sale-videos','fin-sale-amount','fin-sale-amount-paid','fin-sale-va','fin-sale-notes'].forEach(function(id){
       var el=document.getElementById(id); if(el)el.value='';
     });
@@ -6592,6 +6596,7 @@ function editSale(id){
     wrap.style.maxHeight='2000px'; wrap.style.opacity='1'; wrap.style.marginBottom='16px';
   }
   document.getElementById('fin-sale-edit-id').value=id;
+  document.getElementById('fin-sale-track-wrap').style.display='none'; // the tracker already exists
   document.getElementById('fin-sale-date').value=sale.order_date?String(sale.order_date).slice(0,10):'';
   document.getElementById('fin-sale-client').value=sale.client_name||'';
   document.getElementById('fin-sale-contact').value=sale.contact||'';
@@ -6618,6 +6623,7 @@ function editSale(id){
 }
 
 function cancelSaleEdit(){
+  document.getElementById('fin-sale-track-wrap').style.display='';
   document.getElementById('fin-sale-edit-id').value='';
   var titleEl=document.getElementById('fin-sale-form-title');
   if(titleEl){ titleEl.textContent=''; titleEl.style.display='none'; }
@@ -6695,7 +6701,7 @@ function cancelExpenseEdit(){
 }
 
 async function deleteSale(id){
-  if(!(await uiConfirm('Delete this sale?','Hindi na ito maibabalik.')))return;
+  if(!(await uiConfirm('Delete this sale?','Mawawala rin ang tracking link ng client. Hindi na ito maibabalik.')))return;
   try{
     await sb.from('sales_orders').delete().eq('id',id);
     showNotif('Sale deleted.','success');

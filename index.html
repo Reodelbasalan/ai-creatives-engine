@@ -2574,8 +2574,8 @@ Model: Women, 25, white Pinay, professional..." style="min-height:280px;font-siz
         <details class="vt-guide">
           <summary>Paano gamitin ito</summary>
           <ol>
-            <li><b>Bagong client:</b> buksan ang "No link yet", pindutin ang Create tracking link, tapos i-paste sa chat ng client. Isang beses lang ito.</li>
-            <li><b>Tuwing may natapos:</b> pindutin ang malaking button. Iyon lang, makikita na agad ng client.</li>
+            <li><b>Bagong order (admin):</b> i-save ang sale sa Sales &amp; Expenses at pumili ng editor. Kusang gagawa ng link at makokopya ang message, i-paste na lang sa chat ng client.</li>
+            <li><b>Editor, tuwing may natapos:</b> pindutin ang malaking button. Iyon lang, makikita na agad ng client.</li>
             <li><b>Kapag tapos na ang video:</b> i-paste ang Google Drive link bago pindutin ang Send for client review. Dapat "Anyone with the link" ang naka-set sa Drive.</li>
             <li><b>Namali ng pindot?</b> Pindutin ang Undo.</li>
           </ol>
@@ -5090,6 +5090,11 @@ Model: Women, 25, white Pinay, professional..." style="min-height:280px;font-siz
                   <input type="hidden" id="fin-sale-ctype" value="New"/>
                 </div>
                 <div class="form-field full"><label class="form-label">Notes <span class="opt">(optional)</span></label><input class="form-input" id="fin-sale-notes" placeholder="Any extra remarks about this sale..."/></div>
+                <div class="form-field full vt-sale" id="fin-sale-track-wrap">
+                  <label class="vt-check"><input type="checkbox" id="fin-sale-track" checked/> Gumawa ng tracking link para sa client</label>
+                  <label class="form-label" for="fin-sale-editor">Editor na gagawa ng video</label>
+                  <select class="form-select" id="fin-sale-editor"><option value="">Choose an editor</option></select>
+                </div>
               </div>
               <button class="yellow-btn" id="fin-sale-submit-btn" onclick="submitSale()" style="margin-top:14px"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:-2px;margin-right:2px"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg> Save sale</button>
               <button class="ghost-btn" id="fin-sale-cancel-edit-btn" onclick="cancelSaleEdit()" style="display:none;margin-top:14px;margin-left:8px">Cancel edit</button>
