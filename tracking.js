@@ -109,10 +109,15 @@ function vtVideo(url){
   return '<details class="vt-watch"><summary>Watch the video</summary>'+player+'<a class="ghost-btn" href="'+vtEsc(u.href)+'" target="_blank" rel="noopener">Open in a new tab</a></details>';
 }
 
+// The editor's name tag, shown on the step the video is at. The client page never gets it.
+function vtTag(id){
+  var n=vtNames[id]; if(!n) return '<span class="vt-tag none">No editor yet</span>';
+  return '<span class="vt-tag" title="Editor: '+vtEsc(n)+'"><i aria-hidden="true">'+vtEsc(Array.from(n.trim())[0]||'?')+'</i>'+vtEsc(n)+'</span>';
+}
+
 function vtCard(r){
   var p=r.project,t=r.track,pid=vtEsc(p.id);
-  var who='Editor: '+vtEsc(vtNames[p.assigned_to]||'Unassigned');
-  if(!t) return '<div class="editor-card vt-card vt-flat" data-pid="'+pid+'"><div><div class="editor-card-name">'+vtEsc(p.client_name)+'</div><div class="vt-meta">'+who+' · '+vtEsc(p.status)+'</div></div>'
+  if(!t) return '<div class="editor-card vt-card vt-flat" data-pid="'+pid+'"><div><div class="editor-card-name">'+vtEsc(p.client_name)+'</div><div class="vt-meta vt-who-line">'+vtTag(p.assigned_to)+vtEsc(p.status)+'</div></div>'
     +'<button type="button" class="yellow-btn" data-vt="create">Create tracking link</button></div>';
   var i=vtIndex(t.stage),next=VT_STAGES[i+1];
   var steps=VT_STAGES.map(function(s,n){
@@ -124,9 +129,10 @@ function vtCard(r){
   var linkField=f(t.stage==='editing'?'Finished video link':'Video link','video_url','type="url" inputmode="url" placeholder="Paste the Google Drive link"',t.video_url), atEdit=t.stage==='editing';
   return '<div class="editor-card vt-card" data-pid="'+pid+'">'
     +'<div class="editor-card-name">'+vtEsc(p.client_name)+'</div>'
-    +'<div class="vt-meta">'+(currentUserRole==='admin'?who+' · ':'')+'Updated '+vtEsc(new Date(t.updated_at).toLocaleString('en-PH',{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}))+(t.revision?' · Revision '+t.revision:'')+'</div>'
+    +'<div class="vt-meta">Updated '+vtEsc(new Date(t.updated_at).toLocaleString('en-PH',{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}))+(vtNames[t.updated_by]?' by '+vtEsc(vtNames[t.updated_by]):'')+(t.revision?' · Revision '+t.revision:'')+'</div>'
     +'<div class="vt-bar5" aria-hidden="true">'+VT_STAGES.map(function(s,n){return '<i class="'+(n<=i?'on':'')+'"></i>';}).join('')+'</div>'
-    +'<div class="vt-now">Step '+(i+1)+' of '+VT_STAGES.length+': <b class="now">'+VT_STAGES[i][1]+'</b></div>'
+    +'<div class="vt-now">Step '+(i+1)+' of '+VT_STAGES.length+': <b class="now">'+VT_STAGES[i][1]+'</b>'+vtTag(p.assigned_to)+'</div>'
+    +(next?'':vtInProjects(r)?'<div class="vt-ok">✓ Nasa All projects na</div>':'<div class="vt-warn">Wala pa sa All projects. <button type="button" class="ghost-btn" data-vt="addproject">Idagdag sa All projects</button></div>')
     +vtWarnings(r).map(function(w){return '<div class="vt-warn">'+vtEsc(w)+'</div>';}).join('')
     +(currentUserRole==='admin'&&!t.project_id?'<div class="form-field vt-who"><label class="form-label" for="vt-who-'+pid+'">Editor</label><select class="form-select" id="vt-who-'+pid+'" data-vt-who>'+vtEditorOptions(p.assigned_to)+'</select></div>':'')
     +(t.videos_total>1&&next?'<div class="vt-count"><span>'+t.videos_done+' of '+t.videos_total+' videos finished</span>'+(t.videos_done<t.videos_total?'<button type="button" class="ghost-btn" data-vt="plus">+1 finished</button>':'')+'</div>':'')
@@ -177,6 +183,9 @@ async function vtSave(card,stage,revise){
   if((stage==='review'||stage==='delivered')&&!patch.video_url){
     return vtPoint(card,'video_url','Paste the video link first, so the client can watch it.');
   }
+  if(moving&&stage==='delivered'&&!r.project.assigned_to&&!t.project_id){
+    var who=card.querySelector('[data-vt-who]'); showNotif('Pick the editor first, so the video is saved under their name.','error'); if(who) who.focus(); return;
+  }
   if(moving){
     patch.stage=stage;
     if(patch.note===t.note) patch.note=null; // the old note was about the previous stage
@@ -190,16 +199,73 @@ async function vtSave(card,stage,revise){
   r.track=res.data;
   showNotif(moving?'Client now sees: '+VT_STAGES[vtIndex(stage)][1]:'Saved. The client page is updated.','success');
   if(moving) logActivity('TRACKING_UPDATE',(r.project.client_name||'')+' — '+VT_STAGES[vtIndex(stage)][1]);
+  if(moving&&stage==='delivered') await vtToProjects(r);
+  else if(moving&&t.stage==='delivered') await vtReopenProject(r);
+  else if(t.stage==='delivered'&&t.video_url!==r.track.video_url) await vtToProjects(r); // corrected link
   vtRedraw(r);
+}
+
+/* Delivered = the job goes to All projects by itself, with the editor and the video link, so nobody
+   types it again. The delivery is already saved when this runs: a problem here is only reported,
+   and the card keeps an "Idagdag sa All projects" button to try again. */
+var VT_AUTO='Video output — Client Tracking';
+function vtInProjects(r){ return !!r.track.project_id&&r.project.status==='Approved / Done'; }
+function vtMust(res){ if(res.error) throw new Error(res.error.message); return res.data; }
+async function vtToProjects(r){
+  try{
+    var t=r.track,p=r.project,editor=p.assigned_to||currentUser.id,outs=[],made=false;
+    if(String(p.id).indexOf('sale-')!==0) outs=vtMust(await sb.from('project_outputs').select('id,url,label').eq('project_id',p.id))||[];
+    var same=outs.some(function(o){return o.url===t.video_url;}); // this link was already typed by hand
+    // From a sale there is no project yet. A same-name project that already holds another video is an older job, so leave it.
+    if(!t.project_id&&(String(p.id).indexOf('sale-')===0||(outs.length&&!same))){
+      p=vtMust(await sb.from('projects').insert({client_name:t.client_name,status:'In Production',assigned_to:editor}).select().maybeSingle());
+      if(!p) throw new Error('no access'); made=true; outs=[];
+    }
+    if(!t.project_id){
+      var link=await sb.from('video_tracking').update({project_id:p.id}).eq('id',t.id).select().maybeSingle();
+      if(link.error||!link.data){ if(made) await sb.from('projects').delete().eq('id',p.id); throw new Error(link.error?link.error.message:'no access'); } // no double on the next try
+      r.track=link.data;
+    }
+    vtRekey(r,Object.assign({},r.project,p,{assigned_to:editor}));
+    if(t.video_url&&!same){
+      var auto=outs.find(function(o){return o.label===VT_AUTO;});
+      if(auto) vtMust(await sb.from('project_outputs').update({url:t.video_url}).eq('id',auto.id)); // a revision replaces the old link
+      else {
+        var out=vtMust(await sb.from('project_outputs').insert({project_id:p.id,user_id:editor,url:t.video_url,type:'video',label:VT_AUTO}).select().maybeSingle());
+        if(r.undo&&out) r.undoOutput=out.id;
+      }
+    }
+    // Last on purpose: Done means everything above is saved.
+    var done=vtMust(await sb.from('projects').update({status:'Approved / Done',assigned_to:editor,updated_at:new Date().toISOString()}).eq('id',p.id).select().maybeSingle());
+    if(!done) throw new Error('no access');
+    r.project.status='Approved / Done';
+    logActivity('OUTPUT_SUBMITTED',(p.client_name||'Project')+' — video (Client Tracking)');
+    showNotif('Nasa All projects na rin, kasama ang editor at link. ✓','success');
+  }catch(e){ showNotif('Hindi naidagdag sa All projects: '+(e&&e.message||e)+'. Subukan ulit sa Delivered.','error'); }
+}
+// The client asked for changes after delivery, or it was a wrong tap: the project is open again.
+async function vtReopenProject(r){
+  if(!r.track.project_id) return;
+  var res=await sb.from('projects').update({status:'In Production',updated_at:new Date().toISOString()}).eq('id',r.track.project_id).select().maybeSingle();
+  if(res.error||!res.data) showNotif('All projects still says Done: '+(res.error?res.error.message:'no access'),'error');
+  else r.project.status='In Production';
+}
+// A sale's card gets a real project id once it is in All projects.
+function vtRekey(r,p){
+  var was=String(r.project.id),id=String(p.id); r.project=p; if(was===id) return;
+  if(vtFocus===was) vtFocus=id;
+  document.querySelectorAll('#vt-list .vt-card').forEach(function(c){ if(c.dataset.pid===was) c.dataset.pid=id; });
 }
 
 // Wrong tap: put the client page back to how it was.
 async function vtUndo(card){
   var r=vtRow(card.dataset.pid),res=await sb.from('video_tracking').update(r.undo).eq('id',r.track.id).select().maybeSingle();
   if(res.error||!res.data){ showNotif('Not undone: '+(res.error?res.error.message:'you do not have access to this project.'),'error'); return; }
-  r.track=res.data; r.undo=null; vtMovedAt=Date.now();
+  var left=r.track.stage==='delivered'&&res.data.stage!=='delivered', out=r.undoOutput;
+  r.track=res.data; r.undo=null; r.undoOutput=null; vtMovedAt=Date.now();
   showNotif('Undone. Client now sees: '+VT_STAGES[vtIndex(r.track.stage)][1],'success');
   logActivity('TRACKING_UPDATE',(r.project.client_name||'')+' — back to '+VT_STAGES[vtIndex(r.track.stage)][1]);
+  if(left){ await vtReopenProject(r); if(out) await sb.from('project_outputs').delete().eq('id',out); } // only the link this tap added
   vtRedraw(r);
 }
 
@@ -286,6 +352,7 @@ document.addEventListener('DOMContentLoaded',function(){
       if(act==='create') await vtCreate(card);
       if(act==='save') await vtSave(card);
       if(act==='undo') await vtUndo(card);
+      if(act==='addproject'){ await vtToProjects(r); vtRedraw(r); }
       if(act==='plus'){ var n=card.querySelector('[data-f="videos_done"]'),was=n.value; n.value=r.track.videos_done+1; await vtSave(card); if(n.isConnected) n.value=was; }
       if(act==='stage') await vtSave(card,b.dataset.v);
       if(act==='revise') await vtSave(card,'editing',true);

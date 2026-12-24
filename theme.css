@@ -373,7 +373,13 @@ svg.tip-on rect[data-tip]:not(:hover) { fill-opacity: .35; }
 .vt-bar5 { display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px; margin: 14px 0 8px; }
 .vt-bar5 i { height: 6px; border-radius: 3px; background: var(--bg4); }
 .vt-bar5 i.on { background: var(--yellow); }
-.vt-now { font-size: 14px; color: var(--text2); margin-bottom: 14px; }
+.vt-now { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-size: 14px; color: var(--text2); margin-bottom: 14px; }
+.vt-who-line { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 6px; }
+.vt-tag { display: inline-flex; align-items: center; gap: 6px; max-width: 100%; margin-left: 4px; padding: 3px 11px 3px 3px; border-radius: 99px; background: var(--yellow-dim); color: var(--text); font-size: 12.5px; font-weight: 600; overflow-wrap: anywhere; }
+.vt-who-line .vt-tag { margin-left: 0; }
+.vt-tag i { flex: none; display: grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; background: var(--yellow); color: var(--h-111111); font-size: 12px; font-style: normal; font-weight: 700; text-transform: uppercase; }
+.vt-tag.none { padding: 4px 11px; background: rgba(var(--r-f59e0b), .1); color: var(--h-f59e0b); }
+.vt-ok { font-size: 13px; font-weight: 600; color: var(--green); margin-bottom: 14px; }
 .vt-now b { color: var(--text); }
 .vt-count { display: flex; align-items: center; justify-content: space-between; gap: 12px; font-size: 14px; color: var(--text); margin-bottom: 14px; }
 .vt-main { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
