@@ -328,7 +328,7 @@ function initSecurityListeners(){
 
 // ROLE-BASED PAGE PROTECTION
 var ADMIN_PAGES=['dashboard','new-project','all-projects','users','clients','analytics','submission','settings','chat','activity','attendance'];
-var EDITOR_PAGES=['editor-portal','all-projects','chat','profile','worklog','automation','clients','activity','attendance','for-upload','advertiser-tasks'];
+var EDITOR_PAGES=['editor-portal','client-tracking','all-projects','chat','profile','worklog','automation','clients','activity','attendance','for-upload','advertiser-tasks'];
 var CLIENT_PAGES=['client-dashboard','profile','sales-tracker','client-creatives','client-materials'];
 
 function canAccessPage(page){
@@ -463,7 +463,7 @@ function applyRoleUI(){
     // Hide admin-only elements first
     document.querySelectorAll('.admin-only').forEach(function(el){el.style.display='none';});
     // Show editor-allowed nav items — force show even if admin-only class
-    var editorNavs=['nav-editor-portal','nav-all-projects','nav-chat','nav-profile','nav-worklog','nav-automation','nav-clients','nav-activity','nav-attendance','nav-for-upload','nav-extensions','nav-social','nav-brand','nav-sales-tracker','nav-advertiser-tasks'];
+    var editorNavs=['nav-editor-portal','nav-client-tracking','nav-all-projects','nav-chat','nav-profile','nav-worklog','nav-automation','nav-clients','nav-activity','nav-attendance','nav-for-upload','nav-extensions','nav-social','nav-brand','nav-sales-tracker','nav-advertiser-tasks'];
     if(canAccessFinance()) editorNavs.push('nav-finance','nav-yearly-data');
     editorNavs.forEach(function(id){
       var el=document.getElementById(id);
@@ -546,13 +546,14 @@ function showPage(page){
   const pg=document.getElementById('page-'+page);if(pg)pg.classList.add('active');
   const nv=document.getElementById('nav-'+page);if(nv)nv.classList.add('active');
   try{ localStorage.setItem('ace_last_page',page); }catch(e){}
-  const titles={dashboard:'Dashboard','new-project':'New project','all-projects':'All projects','editor-portal':'My tasks',users:'Team members',analytics:'Analytics',finance:'Sales & Expenses','yearly-data':'Yearly Data',submission:'Client form',settings:'Settings',chat:'Team chat',profile:'My profile',clients:'Clients','client-dashboard':'My dashboard',activity:'Activity log',attendance:'Attendance',worklog:'Work log',automation:'Automation Pipeline','image-creatives':'⚡ Image Creatives',extensions:'Extensions',social:'Social Posting',brand:'Own Brand Creatives','client-brand':'Client Brand Creatives','call-tracker':'Call Tracker','advertiser-tasks':'Advertiser Tasks','sales-tracker':'Sales & Ads Tracker','creatives-tracking':'Creatives Tracking','client-onboarding':'Client Onboarding','client-creatives':'My Creatives','client-materials':'My Materials','proposal-builder':'Proposal Builder','task-scheduler':'Task Scheduler'};
+  const titles={dashboard:'Dashboard','new-project':'New project','all-projects':'All projects','editor-portal':'My tasks',users:'Team members',analytics:'Analytics',finance:'Sales & Expenses','yearly-data':'Yearly Data',submission:'Client form',settings:'Settings',chat:'Team chat',profile:'My profile',clients:'Clients','client-dashboard':'My dashboard',activity:'Activity log',attendance:'Attendance',worklog:'Work log',automation:'Automation Pipeline','image-creatives':'⚡ Image Creatives',extensions:'Extensions',social:'Social Posting',brand:'Own Brand Creatives','client-brand':'Client Brand Creatives','call-tracker':'Call Tracker','advertiser-tasks':'Advertiser Tasks','sales-tracker':'Sales & Ads Tracker','creatives-tracking':'Creatives Tracking','client-onboarding':'Client Onboarding','client-creatives':'My Creatives','client-materials':'My Materials','proposal-builder':'Proposal Builder','task-scheduler':'Task Scheduler','client-tracking':'Client Tracking'};
   document.getElementById('topbar-title').textContent=titles[page]||page;
   var tbCenter=document.getElementById('topbar-center');
   if(tbCenter) tbCenter.style.display = (page==='image-creatives') ? 'flex' : 'none';
   if(page==='all-projects'){loadAllProjects();loadApSubmitProjectSelect();loadApOutputsTable();}
   if(page==='new-project'){loadAssignDropdown(); if(typeof npStartPolling==='function') npStartPolling(); if(typeof npLoadHistory==='function') npLoadHistory(); setTimeout(function(){if(typeof fbValidateSubmit==='function')fbValidateSubmit(); var atab=document.getElementById('tab-paste')?.classList.contains('active')?'paste':'manual'; if(typeof switchTab==='function') switchTab(atab);},500);}
   if(page==='editor-portal')loadEditorPortal();
+  if(page==='client-tracking')loadClientTracking();
   if(page==='users')loadUsers();
   if(page==='dashboard')loadDashboard();
   if(page==='analytics')loadAnalytics();
@@ -2326,6 +2327,7 @@ async function loadEditorPortal(){
       ${p.emphasize?`<div style="font-size:12px;color:var(--text2);margin-bottom:12px">${p.emphasize}</div>`:''}
       <div class="editor-card-actions">
         <button class="ghost-btn" onclick="openModal('${p.id}')">📄 View blueprint</button>
+        <button class="ghost-btn" onclick="openClientTracking('${p.id}')">📍 Client tracking</button>
         ${p.status==='Ready for Editor'?`<button class="yellow-btn" onclick="markInProduction('${p.id}')">🎬 Start production</button>`:''}
         ${p.status==='In Production'?`<button class="yellow-btn" style="background:var(--green-dim);color:var(--green);border:0.5px solid rgba(var(--r-22c55e),0.3)" onclick="quickApprove('${p.id}',event)">✅ Mark done</button>`:''}
       </div>

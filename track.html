@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#12100c">
+<meta property="og:title" content="Track your video">
+<meta property="og:description" content="See which step your video is on right now.">
+<title>Track your video</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,400..800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#12100c;--track:#1d1a14;--clip:#2b271e;--line:#3a3529;--ink:#f7f2e6;--soft:#b9b09c;--gold:#ffc527;--gold-deep:#a87400}
+[data-look=light]{--bg:#faf9f6;--track:#efece5;--clip:#e0dcd2;--line:#cbc5b8;--ink:#1b1812;--soft:#635c4e}
+[data-look=light] header img{background:#12100c;border-radius:14px;padding:6px}
+*{box-sizing:border-box;margin:0}
+body{background:var(--bg);color:var(--ink);font:400 16px/1.55 Archivo,system-ui,sans-serif;min-height:100vh;-webkit-font-smoothing:antialiased}
+.wrap{max-width:880px;margin:0 auto;padding:20px 20px 64px}
+header{display:flex;align-items:center;gap:14px;margin-bottom:48px}
+header img{width:76px;height:auto}
+.client{font-weight:650;line-height:1.3;overflow-wrap:anywhere}
+.what{color:var(--soft);font-size:14px;overflow-wrap:anywhere}
+h1{font-size:clamp(32px,7vw,58px);line-height:1.04;font-weight:750;font-stretch:115%;letter-spacing:-.02em;text-wrap:balance;max-width:16ch}
+.lead{color:var(--soft);font-size:18px;margin-top:14px;max-width:46ch}
+.watch{display:inline-block;margin-top:24px;background:var(--gold);color:var(--on-gold);font-weight:700;font-size:17px;text-decoration:none;padding:14px 26px;border-radius:8px}
+.watch:hover{filter:brightness(1.08)}
+a:focus-visible,button:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+/* the timeline: one clip per stage, the playhead sits on the current one */
+.timeline{position:relative;margin:44px 0 12px;background:var(--track);border-radius:10px;padding:22px 8px 8px;
+  background-image:repeating-linear-gradient(90deg,var(--line) 0 1px,transparent 1px 12px);background-size:100% 7px;background-repeat:no-repeat;background-position:8px 8px}
+.clips{display:flex;gap:3px;height:64px}
+.clip{position:relative;flex:var(--w) 1 0;min-width:0;background:var(--clip);border-radius:5px;overflow:hidden}
+.clip svg{position:absolute;inset:0;width:100%;height:100%;fill:var(--line)}
+.clip.done{background:var(--gold-deep)}.clip.done svg{fill:var(--gold)}
+.clip.now{background:var(--gold-dim);box-shadow:inset 0 0 0 2px var(--gold)}.clip.now svg{fill:var(--gold);animation:play 1.5s ease-in-out infinite alternate}
+@keyframes play{from{transform:scaleY(.72)}to{transform:scaleY(1.12)}}
+.confetti{position:fixed;inset:0;overflow:hidden;pointer-events:none}
+.confetti i{position:absolute;top:-20px;width:9px;height:15px;border-radius:2px;background:var(--gold);animation:fall 3.6s cubic-bezier(.3,.2,.7,1) both}
+@keyframes fall{to{transform:translate(var(--x),110vh) rotate(var(--r))}}
+.head{position:absolute;top:8px;bottom:0;left:0;width:2px;margin-left:-1px;background:var(--ink)}
+.head.glide{transition:transform .9s cubic-bezier(.3,.8,.3,1)}
+.head::before{content:"";position:absolute;top:-2px;left:-6px;width:14px;height:13px;background:var(--ink);clip-path:polygon(0 0,100% 0,100% 55%,50% 100%,0 55%)}
+.count{color:var(--soft);font-size:14px}
+.facts{display:flex;flex-wrap:wrap;gap:20px 48px;margin:32px 0 0}
+.facts dt{color:var(--soft);font-size:14px}
+.facts dd{margin:0;font-size:19px;font-weight:650}
+.note{margin-top:32px;background:var(--track);border-radius:10px;padding:16px 20px;white-space:pre-line;overflow-wrap:anywhere;max-width:62ch}
+.note b{display:block;font-size:14px;color:var(--soft);font-weight:500}
+h2{font-size:20px;font-weight:700;margin:52px 0 8px}
+ol{list-style:none;padding:0}
+li{display:flex;justify-content:space-between;gap:16px;padding:13px 0;border-top:1px solid var(--line);color:var(--soft)}
+li:first-child{border-top:0}
+li.done{color:var(--ink)}li.now{color:var(--gold);font-weight:700}
+li time,li span+span{font-variant-numeric:tabular-nums;font-weight:400;font-size:15px;text-align:right;flex-shrink:0}
+.live{color:var(--soft);font-size:14px;margin-top:28px}
+[hidden]{display:none!important}
+@media(min-width:700px){.clips{height:88px}header{margin-bottom:64px}}
+@media(prefers-reduced-motion:reduce){.head.glide{transition:none}.clip.now svg{animation:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <img src="/track-logo.webp" width="240" height="222" alt="AdGenius">
+    <div><div class="client" id="client"></div><div class="what" id="what"></div></div>
+  </header>
+  <main>
+    <div aria-live="polite"><h1 id="title">Finding your video...</h1><p class="lead" id="lead"></p></div>
+    <a class="watch" id="watch" target="_blank" rel="noopener noreferrer" hidden>Watch your video</a>
+    <div id="body" hidden>
+      <div class="timeline" id="timeline" aria-hidden="true"><div class="clips" id="clips"></div><div class="head" id="head"></div></div>
+      <p class="count" id="count"></p>
+      <dl class="facts" id="facts"></dl>
+      <div class="note" id="note" hidden><b>From the team</b><span></span></div>
+      <h2 id="every">Every step</h2>
+      <ol id="steps"></ol>
+      <p class="live" id="live"></p>
+    </div>
+  </main>
+</div>
+<script>
+// Stage keys must match tracking.js and supabase/video-tracking.sql. The number = clip width.
+var STAGES=[['received',1],['script',1.4],['production',2.1],['editing',2.6],['qc',1],['review',1.4],['delivered',1]];
+var TEXT={
+ en:{
+  received:['Order received','We have your order','Your project is in line. We are going over your details and materials.'],
+  script:['Script','We’re writing your script','Working out the hook, the message and what each scene will say.'],
+  production:['Scenes and voice','We’re creating your scenes','Producing the footage and the voice for your video.'],
+  editing:['Editing','We’re editing your video','Putting it all together: cuts, captions, music and effects.'],
+  qc:['Quality check','We’re doing the final check','Watching it from start to end to catch anything off before you see it.'],
+  review:['Your review','Your video is ready for you','Watch it, then tell us in our chat if it is approved or what you want changed.'],
+  delivered:['Delivered','Your video is delivered','All done. Thank you for trusting us with your project.'],
+  revising:['We’re working on your changes','Your feedback is in. We will send you the updated video for another look.'],
+  watch:'Watch your video',step:'Step {a} of {b}: ',all:'All {b} steps finished',target:'Target date',videos:'Videos finished',of:' of ',round:'Revision round',last:'Last update',
+  team:'From the team',every:'Every step',now:'Now, since ',done:'Done',live:'This page updates by itself. No need to refresh.',off:'You seem to be offline. This shows the last update we received.'},
+ tl:{
+  received:['Order received','Natanggap na namin ang order mo','Nakapila na ang project mo. Chine-check na namin ang details at materials mo.'],
+  script:['Script','Sinusulat na ang script mo','Inaayos namin ang hook, ang message at ang sasabihin sa bawat scene.'],
+  production:['Scenes at voice','Ginagawa na ang mga scene mo','Ginagawa na namin ang footage at ang voice ng video mo.'],
+  editing:['Editing','Ine-edit na ang video mo','Pinagsasama-sama na: cuts, captions, music at effects.'],
+  qc:['Quality check','Final check na ng video mo','Pinapanood namin mula simula hanggang dulo para maayos lahat bago mo makita.'],
+  review:['Review mo','Ready na ang video mo','Panoorin mo, tapos sabihin sa chat natin kung approved na o may gusto kang baguhin.'],
+  delivered:['Delivered','Delivered na ang video mo','Tapos na! Salamat sa tiwala mo sa amin.'],
+  revising:['Inaayos na ang mga pinabago mo','Natanggap na namin ang feedback mo. Ipapadala namin ang updated na video para ma-check mo ulit.'],
+  watch:'Panoorin ang video',step:'Step {a} ng {b}: ',all:'Tapos na ang lahat ng {b} steps',target:'Target date',videos:'Mga natapos',of:' sa ',round:'Revision round',last:'Huling update',
+  team:'Mula sa team',every:'Lahat ng steps',now:'Ngayon, simula ',done:'Tapos na',live:'Kusang nag-a-update ang page na ito. Hindi na kailangang i-refresh.',off:'Mukhang offline ka. Ito ang huling update na natanggap namin.'}
+};
+var t=TEXT.en;
+var API='https://csyrwvimhvhqurqlrkkw.supabase.co/rest/v1/rpc/get_video_tracking';
+var KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImNzeXJ3dmltaHZocXVycWxya2t3Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODE0MDE1ODUsImV4cCI6MjA5Njk3NzU4NX0.APMpi2u9sbzuWNJ1-y__FDMCxYb1KPoe11K_Xjnl4p0';
+var token=(location.pathname.match(/\/track\/([0-9a-f]{32})\/?$/)||[])[1], last='', shown=false, timer, prev;
+function $(id){return document.getElementById(id);}
+function el(tag,cls,text){var e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e;}
+function when(s){return new Date(s).toLocaleString('en-PH',{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'});}
+function wave(seed){ // clip texture, same shape on every visit
+  var d='',h=seed*97+13;
+  for(var i=0;i<40;i++){h=(h*1103515245+12345)%2147483648;var a=8+(h/2147483648)*34*(.55+.45*Math.sin(i/4+seed));d+='M'+i*2.5+' '+(50-a)+'h1.3v'+2*a+'h-1.3z';}
+  return '<svg viewBox="0 0 100 100" preserveAspectRatio="none"><path d="'+d+'"/></svg>';
+}
+// Client's own color. It is lightened or darkened only as far as needed to stay readable.
+function rgb(h){return [1,3,5].map(function(i){return parseInt(h.substr(i,2),16);});}
+function lum(c){var v=c.map(function(x){x/=255;return x<=.03928?x/12.92:Math.pow((x+.055)/1.055,2.4);});return .2126*v[0]+.7152*v[1]+.0722*v[2];}
+function ratio(a,b){var x=lum(a),y=lum(b);return (Math.max(x,y)+.05)/(Math.min(x,y)+.05);}
+function mix(a,b,p){return a.map(function(x,i){return Math.round(x+(b[i]-x)*p);});}
+function css(c){return 'rgb('+c.join(',')+')';}
+function paint(d){
+  var light=d.look==='light',root=document.documentElement,bg=light?[250,249,246]:[18,16,12],to=light?[0,0,0]:[255,255,255];
+  var raw=rgb(/^#[0-9a-f]{6}$/i.test(d.accent||'')?d.accent:'#ffc527'),c=raw;
+  for(var p=.05;ratio(c,bg)<4.5&&p<=1;p+=.05)c=mix(raw,to,p);
+  root.dataset.look=light?'light':'dark';
+  root.style.setProperty('--gold',css(c)); root.style.setProperty('--gold-deep',css(mix(c,bg,light?.45:.38)));
+  root.style.setProperty('--gold-dim',css(mix(c,bg,light?.82:.72))); root.style.setProperty('--on-gold',ratio(c,[20,18,14])>ratio(c,[255,255,255])?'#14120e':'#fff');
+  document.querySelector('meta[name=theme-color]').content=css(bg);
+}
+function confetti(){
+  if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;
+  var box=el('div','confetti'); box.setAttribute('aria-hidden','true');
+  for(var i=0;i<36;i++){var s=el('i');s.style.cssText='left:'+Math.random()*100+'%;animation-delay:'+Math.random()*.9+'s;--x:'+(Math.random()*160-80)+'px;--r:'+(Math.random()*900-450)+'deg;opacity:'+(.5+Math.random()*.5);box.append(s);}
+  document.body.append(box); setTimeout(function(){box.remove();},5000);
+}
+function placeHead(){
+  var c=document.querySelector('.clip.now, .clip.end'); if(!c)return;
+  var x=c.offsetLeft+(c.classList.contains('end')?c.offsetWidth-2:c.offsetWidth/2);
+  $('head').style.transform='translateX('+x+'px)';
+}
+function message(title,lead){$('title').textContent=title;$('lead').textContent=lead;$('body').hidden=true;$('watch').hidden=true;}
+
+function render(d){
+  t=TEXT[d.lang]||TEXT.en; paint(d); document.documentElement.lang=d.lang==='tl'?'fil':'en';
+  $('watch').textContent=t.watch; $('every').textContent=t.every; $('note').firstElementChild.textContent=t.team;
+  var i=STAGES.findIndex(function(s){return s[0]===d.stage;}),s=t[d.stage],over=d.stage==='delivered';
+  var revising=d.revision>0&&d.stage==='editing';
+  $('client').textContent=d.client||''; $('what').textContent=d.title||'';
+  $('title').textContent=revising?t.revising[0]:s[1];
+  $('lead').textContent=revising?t.revising[1]:s[2];
+  document.title=s[0]+' · Track your video';
+  $('watch').hidden=!/^https?:\/\//i.test(d.video_url||''); if(!$('watch').hidden)$('watch').href=d.video_url;
+
+  $('clips').innerHTML='';
+  STAGES.forEach(function(st,n){
+    var c=el('div','clip'+(n<i||over?' done':n===i?' now':'')+(over&&n===i?' end':''));
+    c.style.setProperty('--w',st[1]); c.innerHTML=wave(n+1); $('clips').append(c);
+  });
+  $('count').textContent=over?t.all.replace('{b}',STAGES.length):t.step.replace('{a}',i+1).replace('{b}',STAGES.length)+s[0];
+
+  $('facts').innerHTML='';
+  function fact(k,v){var w=el('div');w.append(el('dt','',k),el('dd','',v));$('facts').append(w);}
+  var now=new Date(),today=now.getFullYear()+'-'+String(now.getMonth()+1).padStart(2,'0')+'-'+String(now.getDate()).padStart(2,'0');
+  if(d.eta&&!over&&d.eta>=today)fact(t.target,new Date(d.eta+'T00:00').toLocaleDateString('en-PH',{weekday:'short',month:'long',day:'numeric'}));
+  if(d.videos_total>1)fact(t.videos,d.videos_done+t.of+d.videos_total);
+  if(d.revision>0)fact(t.round,d.revision);
+  fact(t.last,when(d.updated_at));
+
+  $('note').hidden=!d.note; $('note').lastElementChild.textContent=d.note||'';
+
+  var at={}; (d.history||[]).forEach(function(h){at[h.stage]=h.at;});
+  $('steps').innerHTML='';
+  STAGES.forEach(function(st,n){
+    var past=n<i||over,li=el('li',past?'done':n===i?'now':'');
+    if(n===i)li.setAttribute('aria-current','step');
+    li.append(el('span','',t[st[0]][0]));
+    if(n===i&&!over)li.append(el('span','',t.now+when(at[st[0]]||d.updated_at)));
+    else if(past)li.append(el('span','',at[st[0]]?when(at[st[0]]):t.done));
+    $('steps').append(li);
+  });
+  $('body').hidden=false;
+  $('head').classList.toggle('glide',shown); // first load: straight to the spot; later moves glide
+  if(over&&prev!=='delivered')confetti();
+  prev=d.stage; shown=true; placeHead();
+}
+
+async function load(){
+  clearTimeout(timer);
+  if(!token)return message('This link is incomplete','Please copy the full tracking link from our chat and open it again.');
+  try{
+    var r=await fetch(API,{method:'POST',headers:{apikey:KEY,Authorization:'Bearer '+KEY,'Content-Type':'application/json'},body:JSON.stringify({p_token:token})});
+    if(!r.ok)throw new Error(r.status);
+    var d=await r.json();
+    if(!d)return message('We can’t find this video','The link may be old or mistyped. Message us in our chat and we will send you a new one.');
+    var key=JSON.stringify(d); if(key!==last){last=key;render(d);}
+    $('live').textContent=t.live;
+  }catch(e){
+    if(shown)$('live').textContent=t.off;
+    else message('We can’t load your video status','Check your internet connection. We will keep trying.');
+  }
+  if(!document.hidden)timer=setTimeout(load,30000);
+}
+addEventListener('resize',function(){$('head').classList.remove('glide');placeHead();});
+if(document.fonts)document.fonts.ready.then(placeHead);
+document.addEventListener('visibilitychange',function(){if(document.hidden)clearTimeout(timer);else load();});
+load();
+</script>
+</body>
+</html>

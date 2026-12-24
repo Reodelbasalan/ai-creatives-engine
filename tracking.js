@@ -1,0 +1,194 @@
+/* CLIENT TRACKING — the editor's side of the public /track/<token> page.
+   Table + rules: supabase/video-tracking.sql. Client page: track.html.
+   Stage keys must match in all three files. */
+var VT_STAGES=[
+  ['received','Order received'],['script','Script'],['production','Scenes & voice'],['editing','Editing'],
+  ['qc','Quality check'],['review','Client review'],['delivered','Delivered']
+];
+var VT_STALE_DAYS=2, VT_PAGE=30;
+var vtRows=[], vtNames={}, vtTab='active', vtFocus=null, vtShown=VT_PAGE, vtBusy=false, vtLoadNo=0;
+
+function vtEsc(s){ return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];}); }
+function vtIndex(stage){ return VT_STAGES.findIndex(function(s){return s[0]===stage;}); }
+function vtLink(t){ return location.origin+'/track/'+t.token; }
+function vtToday(){ var d=new Date(); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); }
+function vtRow(pid){ return vtRows.find(function(r){return String(r.project.id)===String(pid);}); }
+
+function openClientTracking(projectId){ vtFocus=String(projectId); showPage('client-tracking'); }
+
+async function loadClientTracking(){
+  var box=document.getElementById('vt-list'); if(!box||!currentUser) return;
+  var mine=currentUserRole!=='admin', no=++vtLoadNo, cols='id,client_name,status,assigned_to,created_at,color_primary';
+  if(!vtRows.length) box.innerHTML='<div class="table-empty">Loading...</div>';
+  var pq=sb.from('projects').select(cols).neq('status','Approved / Done').order('created_at',{ascending:false}).limit(1000);
+  if(mine) pq=pq.eq('assigned_to',currentUser.id);
+  var res=await Promise.all([
+    pq,
+    sb.from('video_tracking').select('*,projects('+cols+')').order('updated_at',{ascending:false}).limit(1000),
+    sb.from('profiles').select('id,name,email')
+  ]);
+  if(no!==vtLoadNo) return;
+  var err=res[1].error||res[0].error;
+  if(err){
+    var missing=/video_tracking/.test(err.message||'')&&/(schema cache|does not exist)/.test(err.message||'');
+    vtRows=[]; document.getElementById('vt-tabs').innerHTML='';
+    box.innerHTML='<div class="table-empty"><div>'+(missing?'Client Tracking is not set up yet.':'Could not load tracking.')+'</div><div style="font-size:12px;margin-top:4px;color:var(--text3)">'
+      +(missing?'Admin: run supabase/video-tracking.sql once in the Supabase SQL Editor, then reload.':vtEsc(err.message))+'</div></div>';
+    return;
+  }
+  vtNames={}; (res[2].data||[]).forEach(function(p){vtNames[p.id]=p.name||p.email;});
+  var seen={};
+  vtRows=(res[1].data||[]).filter(function(t){return t.projects&&(!mine||t.projects.assigned_to===currentUser.id);}).map(function(t){
+    var p=t.projects; delete t.projects; seen[p.id]=1; return {project:p,track:t};
+  });
+  (res[0].data||[]).forEach(function(p){ if(!seen[p.id]) vtRows.push({project:p,track:null}); });
+  vtRender();
+}
+
+function vtBucket(r){ return !r.track?'none':r.track.stage==='delivered'?'delivered':'active'; }
+
+function vtRender(){
+  var q=(document.getElementById('vt-search').value||'').trim().toLowerCase();
+  var count={active:0,none:0,delivered:0}; vtRows.forEach(function(r){count[vtBucket(r)]++;});
+  document.getElementById('vt-tabs').innerHTML=[['active','In progress'],['none','No link yet'],['delivered','Delivered']].map(function(t){
+    var on=!vtFocus&&vtTab===t[0];
+    return '<button type="button" class="proj-preset-pill'+(on?' active':'')+'" aria-pressed="'+on+'" data-vt="tab" data-v="'+t[0]+'">'+t[1]+' ('+count[t[0]]+')</button>';
+  }).join('')+(vtFocus?'<button type="button" class="ghost-btn" data-vt="unfocus">Show all projects</button>':'');
+  var rows=vtRows.filter(function(r){
+    if(vtFocus) return String(r.project.id)===vtFocus;
+    return vtBucket(r)===vtTab&&(!q||(r.project.client_name||'').toLowerCase().indexOf(q)>=0);
+  });
+  var box=document.getElementById('vt-list');
+  if(!rows.length){
+    var msg=vtFocus?'This project is not in your list.':q?'No client matches your search.':{active:'No videos being tracked yet. Open "No link yet" to create the first link.',none:'Every active project already has a tracking link.',delivered:'Nothing delivered yet.'}[vtTab];
+    box.innerHTML='<div class="table-empty">'+vtEsc(msg)+'</div>'; return;
+  }
+  box.innerHTML=rows.slice(0,vtShown).map(vtCard).join('')
+    +(rows.length>vtShown?'<button type="button" class="ghost-btn" data-vt="more">Show more ('+(rows.length-vtShown)+' left)</button>':'');
+}
+
+function vtWarnings(r){
+  var t=r.track,w=[]; if(t.stage==='delivered') return w;
+  var days=Math.floor((Date.now()-new Date(t.updated_at))/864e5);
+  if(r.project.status==='Approved / Done') w.push('Project is marked Done, but the client still sees "'+VT_STAGES[vtIndex(t.stage)][1]+'".');
+  else if(days>=VT_STALE_DAYS&&t.stage!=='review') w.push('No update for '+days+' days.');
+  if(t.eta&&t.eta<vtToday()) w.push('Target date has passed. It is hidden from the client until you set a new one.');
+  return w;
+}
+
+function vtCard(r){
+  var p=r.project,t=r.track,pid=vtEsc(p.id);
+  var who='Editor: '+vtEsc(vtNames[p.assigned_to]||'Unassigned');
+  if(!t) return '<div class="editor-card vt-card vt-flat" data-pid="'+pid+'"><div><div class="editor-card-name">'+vtEsc(p.client_name)+'</div><div class="vt-meta">'+who+' · '+vtEsc(p.status)+'</div></div>'
+    +'<button type="button" class="yellow-btn" data-vt="create">Create tracking link</button></div>';
+  var i=vtIndex(t.stage),next=VT_STAGES[i+1];
+  var steps=VT_STAGES.map(function(s,n){
+    return '<button type="button" class="vt-step'+(n<i?' done':n===i?' now':'')+'" data-vt="stage" data-v="'+s[0]+'"'+(n===i?' aria-current="step"':'')+' title="Set to '+s[1]+'">'+s[1]+'</button>';
+  }).join('');
+  function f(label,name,attrs,val){ var id='vt-'+name+'-'+pid; return '<div class="form-field"><label class="form-label" for="'+id+'">'+label+'</label><input class="form-input" id="'+id+'" data-f="'+name+'" '+attrs+' value="'+vtEsc(val)+'"/></div>'; }
+  function sel(label,name,opts){ var id='vt-'+name+'-'+pid; return '<div class="form-field"><label class="form-label" for="'+id+'">'+label+'</label><select class="form-select" id="'+id+'" data-f="'+name+'">'
+    +opts.map(function(o){return '<option value="'+o[0]+'"'+(t[name]===o[0]?' selected':'')+'>'+o[1]+'</option>';}).join('')+'</select></div>'; }
+  return '<div class="editor-card vt-card" data-pid="'+pid+'">'
+    +'<div class="editor-card-top"><div><div class="editor-card-name">'+vtEsc(p.client_name)+'</div><div class="vt-meta">'+who+' · Updated '+vtEsc(new Date(t.updated_at).toLocaleString('en-PH',{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}))+(t.revision?' · Revision '+t.revision:'')+'</div></div>'
+    +'<div class="vt-links"><button type="button" class="ghost-btn" data-vt="copy">Copy link</button><button type="button" class="ghost-btn" data-vt="message">Copy message</button><a class="ghost-btn" href="'+vtEsc(vtLink(t))+'" target="_blank" rel="noopener">View as client</a></div></div>'
+    +vtWarnings(r).map(function(w){return '<div class="vt-warn">'+vtEsc(w)+'</div>';}).join('')
+    +'<div class="vt-steps" role="group" aria-label="Current stage">'+steps+'</div>'
+    +'<div class="vt-fields">'
+    +f('What we are making','title','maxlength="120" placeholder="e.g. 3 product ads"',t.title)
+    +f('Target date','eta','type="date"',t.eta)
+    +f('Videos finished','videos_done','type="number" min="0" inputmode="numeric"',t.videos_done)
+    +f('Videos in total','videos_total','type="number" min="1" inputmode="numeric"',t.videos_total)
+    +f('Video link (client sees it at Client review)','video_url','type="url" placeholder="https://drive.google.com/..."',t.video_url)
+    +f('Note to client (visible to them)','note','maxlength="500" placeholder="e.g. Finishing the captions today"',t.note)
+    +'</div><div class="vt-sub">How the client page looks</div><div class="vt-fields">'
+    +f('Client brand color','accent','type="color"',t.accent)
+    +sel('Background','look',[['dark','Dark'],['light','Light']])
+    +sel('Language','lang',[['en','English'],['tl','Taglish']])
+    +'</div><div class="editor-card-actions vt-actions">'
+    +(next?'<button type="button" class="yellow-btn" data-vt="stage" data-v="'+next[0]+'">Move to '+next[1]+'</button>':'')
+    +(t.stage==='review'||t.stage==='delivered'?'<button type="button" class="ghost-btn" data-vt="revise">Client wants changes</button>':'')
+    +'<button type="button" class="ghost-btn" data-vt="save">Save details only</button></div></div>';
+}
+
+/* Reads the card's fields. Returns null (after telling the editor) if something is off. */
+function vtRead(card){
+  var v={}; card.querySelectorAll('[data-f]').forEach(function(i){v[i.dataset.f]=i.value.trim();});
+  function bad(name,msg){ showNotif(msg,'error'); card.querySelector('[data-f="'+name+'"]').focus(); return null; }
+  var total=Number(v.videos_total),done=Number(v.videos_done||0);
+  if(!Number.isInteger(total)||total<1||total>500) return bad('videos_total','Videos in total must be from 1 to 500.');
+  if(!Number.isInteger(done)||done<0||done>total) return bad('videos_done','Videos finished cannot be more than the total.');
+  if(v.video_url&&!/^https?:\/\//i.test(v.video_url)) return bad('video_url','The video link must start with https://');
+  return {title:v.title||null,eta:v.eta||null,note:v.note||null,video_url:v.video_url||null,videos_total:total,videos_done:done,accent:v.accent.toLowerCase(),look:v.look,lang:v.lang};
+}
+
+async function vtSave(card,stage,revise){
+  var r=vtRow(card.dataset.pid),t=r.track,patch=vtRead(card); if(!patch) return;
+  var moving=stage&&stage!==t.stage;
+  if((stage==='review'||stage==='delivered')&&!patch.video_url){
+    showNotif('Add the video link first. The client will look for it at this stage.','error');
+    card.querySelector('[data-f="video_url"]').focus(); return;
+  }
+  if(moving){
+    patch.stage=stage;
+    if(patch.note===t.note) patch.note=null; // the old note was about the previous stage
+    if(stage==='delivered') patch.videos_done=patch.videos_total;
+    if(revise) patch.revision=t.revision+1;
+  }
+  var res=await sb.from('video_tracking').update(patch).eq('id',t.id).select().maybeSingle();
+  if(res.error||!res.data){ showNotif('Not saved: '+(res.error?res.error.message:'you do not have access to this project.'),'error'); return; }
+  r.track=res.data;
+  showNotif(moving?'Client now sees: '+VT_STAGES[vtIndex(stage)][1]:'Saved. The client page is updated.','success');
+  if(moving) logActivity('TRACKING_UPDATE',(r.project.client_name||'')+' — '+VT_STAGES[vtIndex(stage)][1]);
+  vtRedraw(r);
+}
+
+// Redraw only this card, so text typed in other cards stays.
+function vtRedraw(r){
+  var id=String(r.project.id);
+  var el=Array.prototype.find.call(document.querySelectorAll('#vt-list .vt-card'),function(c){return c.dataset.pid===id;});
+  if(el) el.outerHTML=vtCard(r);
+}
+
+async function vtCreate(card){
+  var r=vtRow(card.dataset.pid);
+  var stage=r.project.status==='In Production'?'editing':'received';
+  var row={project_id:r.project.id,stage:stage};
+  var brand=/#[0-9a-f]{6}\b/i.exec(r.project.color_primary||''); if(brand) row.accent=brand[0].toLowerCase(); // start with the client's own color
+  var res=await sb.from('video_tracking').insert(row).select().maybeSingle();
+  if(res.error||!res.data){
+    showNotif(res.error&&res.error.code==='23505'?'This project already has a link. Refreshing...':'Link not created: '+(res.error?res.error.message:'no access'),'error');
+    if(res.error&&res.error.code==='23505') loadClientTracking();
+    return;
+  }
+  r.track=res.data; vtFocus=String(r.project.id);
+  logActivity('TRACKING_CREATED',r.project.client_name||'');
+  vtRender(); vtCopy(vtLink(r.track),'Tracking link created and copied');
+}
+
+function vtCopy(text,ok){
+  navigator.clipboard.writeText(text).then(function(){showNotif(ok,'success');},function(){window.prompt('Copy this:',text);});
+}
+
+document.addEventListener('DOMContentLoaded',function(){
+  var page=document.getElementById('page-client-tracking'); if(!page) return;
+  document.getElementById('vt-search').addEventListener('input',function(){ vtFocus=null; vtShown=VT_PAGE; vtRender(); });
+  page.addEventListener('click',async function(e){
+    var b=e.target.closest('[data-vt]'); if(!b||vtBusy) return;
+    var act=b.dataset.vt,card=b.closest('.vt-card');
+    if(act==='tab'){ vtTab=b.dataset.v; vtFocus=null; vtShown=VT_PAGE; return vtRender(); }
+    if(act==='unfocus'){ var fr=vtRow(vtFocus); if(fr) vtTab=vtBucket(fr); vtFocus=null; return vtRender(); }
+    if(act==='more'){ vtShown+=VT_PAGE; return vtRender(); }
+    if(act==='refresh') return loadClientTracking();
+    var r=vtRow(card.dataset.pid);
+    if(act==='copy') return vtCopy(vtLink(r.track),'Link copied');
+    if(act==='message') return vtCopy('Hi! You can check the progress of your video anytime here:\n'+vtLink(r.track)+'\n\nThe page updates every time we move to the next step.','Message copied. Paste it in the chat.');
+    vtBusy=true; b.disabled=true;
+    try{
+      if(act==='create') await vtCreate(card);
+      if(act==='save') await vtSave(card);
+      if(act==='stage') await vtSave(card,b.dataset.v);
+      if(act==='revise') await vtSave(card,'editing',true);
+    }catch(err){ showNotif('Not saved: '+(err&&err.message||err),'error'); }
+    finally{ vtBusy=false; b.disabled=false; }
+  });
+});

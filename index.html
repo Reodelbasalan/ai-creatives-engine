@@ -1781,6 +1781,10 @@ body {
         My tasks
         <span class="nav-badge" id="tasks-badge" style="display:none">0</span>
       </div>
+      <div class="nav-item" onclick="showPage('client-tracking')" id="nav-client-tracking">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 21s7-6.2 7-11a7 7 0 10-14 0c0 4.8 7 11 7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>
+        Client Tracking
+      </div>
       <div class="nav-item admin-only" onclick="showPage('task-scheduler')" id="nav-task-scheduler">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/><path d="M8 14h3M8 17.5h6"/></svg>
         Task Scheduler
@@ -2558,6 +2562,16 @@ Model: Women, 25, white Pinay, professional..." style="min-height:280px;font-siz
           </div>
           <div id="editor-freebies-body"></div>
         </div>
+      </div>
+
+      <!-- CLIENT TRACKING PAGE (tracking.js) -->
+      <div class="page" id="page-client-tracking">
+        <div class="vt-bar">
+          <input class="form-input" id="vt-search" type="search" placeholder="Search client..." aria-label="Search client"/>
+          <div class="vt-tabs" id="vt-tabs"></div>
+          <button type="button" class="ghost-btn" data-vt="refresh">Refresh</button>
+        </div>
+        <div id="vt-list"></div>
       </div>
 
       <!-- TEAM CHAT PAGE -->
@@ -7513,6 +7527,7 @@ Model: Women, 25, white Pinay, professional..." style="min-height:280px;font-siz
 <div class="notif" id="notif"></div>
 
 <script src="app.js"></script>
+<script src="tracking.js"></script>
 <script src="theme.js"></script>
 <script src="login-logo.js"></script>
 <script>
