@@ -14,6 +14,18 @@ async function apiFetch(url,opts){
   }
   return res;
 }
+
+// These tables have no foreign key to profiles or projects, so Supabase cannot join them
+// (the whole list would fail). Load the rows first, then look the names up.
+async function withNames(query,table='profiles',cols='name,email',key='user_id'){
+  var res=await query, rows=[].concat(res.data||[]);
+  var ids=[...new Set(rows.map(function(r){return r[key];}).filter(Boolean))];
+  if(!ids.length) return res;
+  var found=await sb.from(table).select('id,'+cols).in('id',ids), byId={};
+  (found.data||[]).forEach(function(x){byId[x.id]=x;});
+  rows.forEach(function(r){r[table]=byId[r[key]]||null;});
+  return res;
+}
 let currentUser=null,currentUserRole='editor',selectedToneVal='',currentProjectId=null,allProjects=[];
 let adminNotes=[],clientNotes=[],uploadedImages=[];
 
@@ -886,7 +898,7 @@ async function loadDashWidgets(){
     sb.from('proposals').select('*').order('created_at',{ascending:false}).limit(50),
     sb.from('brand_creatives').select('*').eq('winner_status','Winner').limit(50),
     sb.from('clients_onboarding').select('id,name,steps').limit(200),
-    sb.from('call_logs').select('client_name,call_status,call_at').order('call_at',{ascending:false}).limit(200)
+    sb.from('call_logs').select('client_name:client,call_status,call_at').order('call_at',{ascending:false}).limit(200)
   ]);
   var sales=results[0].status==='fulfilled'?(results[0].value.data||[]):[];
   var proposals=results[1].status==='fulfilled'?(results[1].value.data||[]):[];
@@ -2811,7 +2823,7 @@ async function toggleNotifPanel(){
 let currentComments=[];
 
 async function loadComments(projectId){
-  const{data}=await sb.from('project_comments').select('*,profiles(name,email)').eq('project_id',projectId).order('created_at',{ascending:true}).limit(20);
+  const{data}=await withNames(sb.from('project_comments').select('*').eq('project_id',projectId).order('created_at',{ascending:true}).limit(20));
   currentComments=data||[];
   renderComments();
 }
@@ -3683,12 +3695,12 @@ async function togglePinnedMessages(){
   if(!section)return;
   var isShowing=section.style.display!=='none';
   if(isShowing){section.style.display='none';return;}
-  var{data}=await sb.from('chat_messages').select('*,profiles(name,email)').eq('room',currentRoom).eq('is_pinned',true).order('created_at',{ascending:false});
+  var{data}=await withNames(sb.from('chat_messages').select('*').eq('room',currentRoom).eq('is_pinned',true).order('created_at',{ascending:false}));
   var pinned=data||[];
   var box=document.getElementById('pinned-messages');
   if(box)box.innerHTML=pinned.length?pinned.map(function(m){
     return '<div style="font-size:11px;color:var(--text2);padding:4px 0;border-bottom:0.5px solid rgba(var(--r-f59e0b),0.1)">'
-      +'<span style="color:var(--amber);font-weight:600">'+(m.profiles?.name||'?')+': </span>'+escapeHtml(m.message)+'</div>';
+      +'<span style="color:var(--amber);font-weight:600">'+ctEsc(m.profiles?.name||'?')+': </span>'+escapeHtml(m.message)+'</div>';
   }).join(''):'<div style="font-size:11px;color:var(--text3)">No pinned messages.</div>';
   section.style.display='block';
 }
@@ -4631,11 +4643,11 @@ async function loadWorkUpdates(){
   var el=document.getElementById('worklog-updates-list');
   if(!el)return;
   var today=new Date().toISOString().slice(0,10);
-  var{data}=await sb.from('work_updates')
-    .select('*,projects(client_name)')
+  var{data}=await withNames(sb.from('work_updates')
+    .select('*')
     .eq('user_id',currentUser.id)
     .gte('created_at',today+'T00:00:00')
-    .order('created_at',{ascending:false});
+    .order('created_at',{ascending:false}),'projects','client_name','project_id');
   var updates=data||[];
   if(!updates.length){
     el.innerHTML='<div style="font-size:12px;color:var(--text3);padding:8px 0">No updates yet today.</div>';
@@ -4857,10 +4869,10 @@ async function loadActiveNow(){
   var el=document.getElementById('active-now-list');
   if(!el)return;
   var today=new Date().toISOString().slice(0,10);
-  var{data}=await sb.from('attendance')
-    .select('*,profiles(name,email)')
+  var{data}=await withNames(sb.from('attendance')
+    .select('*')
     .eq('date',today).is('time_out',null)
-    .order('time_in',{ascending:true});
+    .order('time_in',{ascending:true}));
   var active=data||[];
   if(!active.length){
     el.innerHTML='<div style="font-size:11px;color:var(--text3);padding:6px 0">No one timed in yet today.</div>';
@@ -4898,9 +4910,9 @@ async function loadAttendance(){
       filterEl.appendChild(opt);
     });
   }
-  var query=sb.from('attendance').select('*,profiles(name,email)').eq('date',dateFilter).order('time_in',{ascending:true});
+  var query=sb.from('attendance').select('*').eq('date',dateFilter).order('time_in',{ascending:true});
   if(editorFilter)query=query.eq('user_id',editorFilter);
-  var{data}=await query;
+  var{data}=await withNames(query);
   var records=data||[];
   var statsEl=document.getElementById('attendance-stats');
   if(statsEl){
@@ -4937,7 +4949,7 @@ async function loadAttendance(){
 }
 
 async function showAttendanceDetail(recordId){
-  var{data}=await sb.from('attendance').select('*,profiles(name,email)').eq('id',recordId).maybeSingle();
+  var{data}=await withNames(sb.from('attendance').select('*').eq('id',recordId).maybeSingle());
   if(!data)return;
   var name=data.profiles?.name||data.profiles?.email||'Unknown';
   var tasks=[];try{tasks=JSON.parse(data.tasks||'[]');}catch(e){}
@@ -5052,10 +5064,10 @@ function filterClients(){
 async function loadActivityLog(){
   var from=document.getElementById('activity-date-from')?.value||'';
   var to=document.getElementById('activity-date-to')?.value||'';
-  var query=sb.from('activity_logs').select('*,profiles(name,email)').order('created_at',{ascending:false}).limit(100);
+  var query=sb.from('activity_logs').select('*').order('created_at',{ascending:false}).limit(100);
   if(from)query=query.gte('created_at',from+'T00:00:00');
   if(to)query=query.lte('created_at',to+'T23:59:59');
-  var{data}=await query;
+  var{data}=await withNames(query);
   var records=data||[];
   var bodyEl=document.getElementById('activity-log-body');
   if(!bodyEl)return;
@@ -5078,7 +5090,7 @@ async function loadActivityLog(){
 // REVISIONS
 // ═══════════════════════════════════════
 async function loadRevisions(projectId){
-  var{data}=await sb.from('project_revisions').select('*,profiles(name,email)').eq('project_id',projectId).order('created_at',{ascending:false});
+  var{data}=await withNames(sb.from('project_revisions').select('*').eq('project_id',projectId).order('created_at',{ascending:false}));
   var revisions=data||[];
   var badge=document.getElementById('revision-count-badge');
   if(badge)badge.textContent=revisions.length;
@@ -5865,7 +5877,7 @@ async function loadOutputsTable(){
 
   // Build query
   var query=sb.from('project_outputs')
-    .select('*,profiles(name,email),projects(client_name,status,fb_page)')
+    .select('*,projects(client_name,status,fb_page)')
     .order('created_at',{ascending:false})
     .limit(200);
   if(editorFilter)query=query.eq('user_id',editorFilter);
@@ -5873,7 +5885,7 @@ async function loadOutputsTable(){
   if(dateFrom)query=query.gte('created_at',dateFrom+'T00:00:00');
   if(dateTo)query=query.lte('created_at',dateTo+'T23:59:59');
 
-  var{data}=await query;
+  var{data}=await withNames(query);
   var outputs=data||[];
 
   // Stats
@@ -7585,7 +7597,7 @@ function exportOutputsCSV(){
     // Better approach - re-fetch from table data
   });
   // Export from current data
-  sb.from('project_outputs').select('*,profiles(name,email),projects(client_name,status,fb_page)').order('created_at',{ascending:false}).limit(500)
+  withNames(sb.from('project_outputs').select('*,projects(client_name,status,fb_page)').order('created_at',{ascending:false}).limit(500))
     .then(function({data}){
       var outputs=data||[];
       var csv=['"#","Client Name","FB Page","Link","Type","Editor","Date Submitted"'].concat(
