@@ -1,7 +1,10 @@
+import { requireLogin } from './_auth.js';
+
 export default async function handler(req, res) {
   if (req.method !== 'POST') {
     return res.status(405).json({ error: 'Method not allowed' });
   }
+  if (!(await requireLogin(req, res))) return;
   try {
     const { sceneNum, scenePrompt, voiceover, avatarDesc, clientName, product, brandPersonality, audience, videoSize, pricePoint, tool } = req.body;
 

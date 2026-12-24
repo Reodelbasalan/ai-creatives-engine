@@ -387,3 +387,6 @@ svg.tip-on rect[data-tip]:not(:hover) { fill-opacity: .35; }
   .vt-main button { flex: 1 1 auto; justify-content: center; }
   .vt-flat .yellow-btn { width: 100%; min-height: 48px; justify-content: center; }
 }
+
+/* AI tools are switched off: hide their menu items and buttons */
+.ai-off{display:none!important}

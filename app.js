@@ -2,6 +2,18 @@ const SUPABASE_URL='https://csyrwvimhvhqurqlrkkw.supabase.co';
 const SUPABASE_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImNzeXJ3dmltaHZocXVycWxya2t3Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODE0MDE1ODUsImV4cCI6MjA5Njk3NzU4NX0.APMpi2u9sbzuWNJ1-y__FDMCxYb1KPoe11K_Xjnl4p0';
 const{createClient}=supabase;
 const sb=createClient(SUPABASE_URL,SUPABASE_KEY);
+
+// The AI endpoints spend credits, so every call carries the user's login
+async function apiFetch(url,opts){
+  var{data}=await sb.auth.getSession();
+  var token=data?.session?.access_token;
+  var res=await fetch(url,Object.assign({},opts,{headers:Object.assign({},opts.headers,token?{Authorization:'Bearer '+token}:{})}));
+  if([401,403,413,503].indexOf(res.status)>=0){
+    var d=await res.json().catch(function(){return{};});
+    throw new Error(d.error||'Hindi natuloy ('+res.status+'). Subukan ulit.');
+  }
+  return res;
+}
 let currentUser=null,currentUserRole='editor',selectedToneVal='',currentProjectId=null,allProjects=[];
 let adminNotes=[],clientNotes=[],uploadedImages=[];
 
@@ -328,7 +340,7 @@ function initSecurityListeners(){
 
 // ROLE-BASED PAGE PROTECTION
 var ADMIN_PAGES=['dashboard','new-project','all-projects','users','clients','analytics','submission','settings','chat','activity','attendance'];
-var EDITOR_PAGES=['editor-portal','client-tracking','all-projects','chat','profile','worklog','automation','clients','activity','attendance','for-upload','advertiser-tasks'];
+var EDITOR_PAGES=['editor-portal','client-tracking','all-projects','chat','profile','worklog','clients','activity','attendance','for-upload','advertiser-tasks'];
 var CLIENT_PAGES=['client-dashboard','profile','sales-tracker','client-creatives','client-materials'];
 
 function canAccessPage(page){
@@ -463,7 +475,7 @@ function applyRoleUI(){
     // Hide admin-only elements first
     document.querySelectorAll('.admin-only').forEach(function(el){el.style.display='none';});
     // Show editor-allowed nav items — force show even if admin-only class
-    var editorNavs=['nav-editor-portal','nav-client-tracking','nav-all-projects','nav-chat','nav-profile','nav-worklog','nav-automation','nav-clients','nav-activity','nav-attendance','nav-for-upload','nav-extensions','nav-social','nav-brand','nav-sales-tracker','nav-advertiser-tasks'];
+    var editorNavs=['nav-editor-portal','nav-client-tracking','nav-all-projects','nav-chat','nav-profile','nav-worklog','nav-clients','nav-activity','nav-attendance','nav-for-upload','nav-extensions','nav-social','nav-brand','nav-sales-tracker','nav-advertiser-tasks'];
     if(canAccessFinance()) editorNavs.push('nav-finance','nav-yearly-data');
     editorNavs.forEach(function(id){
       var el=document.getElementById(id);
@@ -532,14 +544,15 @@ function showApp(){
   initSecurityListeners();
   logActivity('LOGIN','User logged in');
   initTimeInSystem();
-  // Load team API keys for everyone (editors can generate without seeing keys)
-  loadTeamApiKeys();
   if(currentUserRole==='admin'){loadDashboard();loadNotifications();}
   else if(currentUserRole==='client'){showPage('client-dashboard');loadClientDashboard();}
   else{loadEditorPortal();loadNotifications();}
 }
 
+// AI tools are switched off (see api/_auth.js); their pages stay hidden
+var AI_OFF_PAGES=['automation','image-creatives','settings'];
 function showPage(page){
+  if(AI_OFF_PAGES.indexOf(page)>=0) page=currentUserRole==='admin'?'dashboard':'profile';
   if(page!=='client-brand' && typeof cbRestoreStrategyHome==='function') cbRestoreStrategyHome();
   document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
   document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
@@ -2550,7 +2563,7 @@ RULES: 8-12 scenes, 3-5 second visual reset, append "9:16 vertical aspect ratio,
 OUTPUT FORMAT: ### 📊 AUTOMATED PROJECT OVERVIEW\n### 🎙️ ELEVENLABS AUDIO SCRIPT\n### 🎬 SCENE-BY-SCENE PRODUCTION BLUEPRINT`;
 
   try{
-    const res=await fetch('/api/generate',{
+    const res=await apiFetch('/api/generate',{
       method:'POST',headers:{'Content-Type':'application/json'},
       body:JSON.stringify({model:'claude-sonnet-4-6',max_tokens:4000,system:systemPrompt,messages:[{role:'user',content:userPrompt}]})
     });
@@ -3823,7 +3836,7 @@ async function generateAvatar(){
   if(btn)btn.disabled=true;
   if(status)status.textContent='⚡ Generating avatar...';
   try{
-    var res=await fetch('/api/nano-generate',{
+    var res=await apiFetch('/api/nano-generate',{
       method:'POST',
       headers:{'Content-Type':'application/json'},
       body:JSON.stringify({
@@ -3926,7 +3939,7 @@ async function generateSceneImage(idx){
   // SCENE-ONLY prompt — ang mukha ay galing sa avatarUrl reference, hindi sa text
   var prompt=scene.imagePrompt||scene.videoPrompt||scene.visual||'';
   try{
-    var res=await fetch('/api/nano-generate',{
+    var res=await apiFetch('/api/nano-generate',{
       method:'POST',
       headers:{'Content-Type':'application/json'},
       body:JSON.stringify({
@@ -5152,7 +5165,7 @@ async function submitClientBrief(){
   var status=document.getElementById('client-submit-status');
   btn.disabled=true;if(status)status.textContent='⚡ Generating blueprint...';
   try{
-    var res=await fetch('/api/generate',{method:'POST',headers:{'Content-Type':'application/json'},
+    var res=await apiFetch('/api/generate',{method:'POST',headers:{'Content-Type':'application/json'},
       body:JSON.stringify({model:'claude-sonnet-4-6',max_tokens:3000,
         system:'You are an expert video ad blueprint generator for Filipino businesses.',
         messages:[{role:'user',content:brief}]})});
@@ -5301,7 +5314,7 @@ async function generateSceneImage(idx, dalleSize){
   if(autoProject?.color_primary)prompt+='. Brand color: '+autoProject.color_primary;
   prompt+=' '+sizeTag+', photorealistic, natural lighting, no text, no logos';
   try{
-    var res=await fetch('/api/nano-generate',{method:'POST',headers:{'Content-Type':'application/json'},
+    var res=await apiFetch('/api/nano-generate',{method:'POST',headers:{'Content-Type':'application/json'},
       body:JSON.stringify({prompt:prompt,apiKey:apiKey,size:imgSize,quality:getToolSetting('dalle-quality','hd'),style:getToolSetting('dalle-style','vivid')})});
     var d=await res.json();
     if(d.url){
@@ -5383,7 +5396,7 @@ generateAvatar=async function(){
   if(btn)btn.disabled=true;
   if(status)status.textContent='⚡ Generating avatar...';
   try{
-    var res=await fetch('/api/nano-generate',{
+    var res=await apiFetch('/api/nano-generate',{
       method:'POST',
       headers:{'Content-Type':'application/json'},
       body:JSON.stringify({
@@ -5449,7 +5462,7 @@ generateSceneImage=async function(idx,dalleSize){
   if(autoProject?.color_primary)prompt+='. Brand color: '+autoProject.color_primary;
   prompt+=' '+sizeTag+', photorealistic, natural lighting, no text, no logos';
   try{
-    var res=await fetch('/api/nano-generate',{
+    var res=await apiFetch('/api/nano-generate',{
       method:'POST',
       headers:{'Content-Type':'application/json'},
       body:JSON.stringify({prompt:prompt,apiKey:apiKey,size:imgSize,
@@ -7774,7 +7787,7 @@ async function generateICPrompts() {
   status.textContent = 'Calling Claude AI...';
 
   try {
-    var res = await fetch('/api/video-prompt', {
+    var res = await apiFetch('/api/video-prompt', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
@@ -7979,7 +7992,7 @@ async function generateSingleICImage(promptObj, idx) {
   var finalPrompt = promptObj.imagePrompt;
 
   // Try /api/dalle-generate (existing endpoint)
-  var res = await fetch('/api/dalle-generate', {
+  var res = await apiFetch('/api/dalle-generate', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({

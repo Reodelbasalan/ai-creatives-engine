@@ -1794,11 +1794,11 @@ body {
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87M16 3.13a4 4 0 010 7.75"/></svg>
         Team members
       </div>
-      <div class="nav-item" onclick="showPage('automation')" id="nav-automation">
+      <div class="nav-item ai-off" onclick="showPage('automation')" id="nav-automation">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>
         Automation
       </div>
-      <div class="nav-item" onclick="showPage('image-creatives')" id="nav-image-creatives">
+      <div class="nav-item ai-off" onclick="showPage('image-creatives')" id="nav-image-creatives">
   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
   Image Creatives
 </div>
@@ -1866,7 +1866,7 @@ body {
         Team chat
         <span class="nav-badge" id="chat-badge" style="display:none">0</span>
       </div>
-      <div class="nav-item" onclick="showPage('settings')" id="nav-settings">
+      <div class="nav-item ai-off" onclick="showPage('settings')" id="nav-settings">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 010 2.83 2 2 0 01-2.83 0l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-4 0v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83-2.83l.06-.06A1.65 1.65 0 004.68 15a1.65 1.65 0 00-1.51-1H3a2 2 0 010-4h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 012.83-2.83l.06.06A1.65 1.65 0 009 4.68a1.65 1.65 0 001-1.51V3a2 2 0 014 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 2.83l-.06.06A1.65 1.65 0 0019.4 9a1.65 1.65 0 001.51 1H21a2 2 0 010 4h-.09a1.65 1.65 0 00-1.51 1z"/></svg>
         Settings
       </div>
@@ -2308,7 +2308,7 @@ Model: Women, 25, white Pinay, professional..." style="min-height:280px;font-siz
           <input type="hidden" id="f-assign-to" value=""/>
           <button class="ghost-btn" id="save-details-btn" onclick="saveClientDetails()" style="color:var(--green);border-color:rgba(var(--r-22c55e),0.3);display:inline-flex;align-items:center;gap:6px"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21H5a2 2 0 01-2-2V5a2 2 0 012-2h11l5 5v11a2 2 0 01-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>Save &amp; Submit</button>
           <span id="fb-submit-hint" style="font-size:11px;color:var(--amber);display:none;margin-left:2px"></span>
-          <button class="yellow-btn" id="generate-btn" onclick="generateBlueprint()" disabled title="Temporarily disabled — use Save details only for now" style="display:inline-flex;align-items:center;gap:6px"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>Generate blueprint</button>
+          <button class="yellow-btn ai-off" id="generate-btn" onclick="generateBlueprint()" disabled title="Temporarily disabled — use Save details only for now" style="display:inline-flex;align-items:center;gap:6px"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>Generate blueprint</button>
             <span id="gen-status" style="font-size:12px;color:var(--text3)"></span>
           </div>
           <div id="blueprint-output" style="display:none;margin-top:1rem">
@@ -7514,11 +7514,11 @@ Model: Women, 25, white Pinay, professional..." style="min-height:280px;font-siz
       <button class="ghost-btn" id="modal-submit-done-btn" onclick="addOutput(true)" style="color:var(--green);border-color:rgba(var(--r-22c55e),0.3);white-space:nowrap"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:-2px;margin-right:2px"><circle cx="12" cy="12" r="9"/><polyline points="8 12 11 15 16 9"/></svg> Submit &amp; Mark Done</button>
     </div>
     <div class="section-divider"></div>
-    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px">
+    <div class="ai-off" style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px">
       <div class="section-label" style="margin:0"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:-2px;margin-right:2px"><rect x="3" y="5" width="18" height="14" rx="1"/><line x1="7" y1="5" x2="7" y2="19"/><line x1="17" y1="5" x2="17" y2="19"/><line x1="3" y1="10" x2="7" y2="10"/><line x1="3" y1="15" x2="7" y2="15"/><line x1="17" y1="10" x2="21" y2="10"/><line x1="17" y1="15" x2="21" y2="15"/></svg> Generate per scene</div>
       <button class="ghost-btn" onclick="showPage('settings')" style="font-size:10px;padding:3px 10px"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:-2px;margin-right:2px"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 01-2.83 2.83l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-4 0v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83-2.83l.06-.06A1.65 1.65 0 004.6 15a1.65 1.65 0 00-1.51-1H3a2 2 0 010-4h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 012.83-2.83l.06.06A1.65 1.65 0 009 4.6a1.65 1.65 0 001-1.51V3a2 2 0 014 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 2.83l-.06.06A1.65 1.65 0 0019.4 9a1.65 1.65 0 001.51 1H21a2 2 0 010 4h-.09a1.65 1.65 0 00-1.51 1z"/></svg> Tool settings</button>
     </div>
-    <div id="modal-scenes" style="max-height:400px;overflow-y:auto"></div>
+    <div id="modal-scenes" class="ai-off" style="max-height:400px;overflow-y:auto"></div>
   </div>
 </div>
 
@@ -7735,7 +7735,7 @@ async function icpGenerateOneImage(idx){
     var imagePrompt = strat.image_prompt || strat.imagePrompt || strat.visual || strat.name;
     // Kung may naka-connect na sariling OpenAI key, yun ang gagamitin (BYOK)
     var userKey = (typeof getUserApiKey === 'function') ? await getUserApiKey('openai') : null;
-    var res = await fetch('/api/dalle-generate', {
+    var res = await apiFetch('/api/dalle-generate', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
@@ -7962,7 +7962,7 @@ async function icpGenerate(isNewBatch) {
   status.textContent = 'AI is analyzing the business and building strategies... (30-60 secs)';
 
   try {
-    var res = await fetch('/api/ic-strategies', {
+    var res = await apiFetch('/api/ic-strategies', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(Object.assign({}, d, { brief: d.brief, notes: d.notes, batchNumber: icpState.batchNumber, usedNames: icpState.usedNames, images: icpPhotos, count: icpState.count || 15 }))
@@ -8182,7 +8182,7 @@ async function dsgGenerate(isNewBatch) {
   status.textContent = 'AI is locking the brand and building ' + d.count + ' design strategies... (30-90 secs)';
 
   try {
-    var res = await fetch('/api/design-strategies', {
+    var res = await apiFetch('/api/design-strategies', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(Object.assign({}, d, { batchNumber: dsgState.batchNumber, usedNames: dsgState.usedNames, images: dsgPhotos }))
