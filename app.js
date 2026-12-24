@@ -109,7 +109,7 @@ async function loadOutputs(projectId){
     return '<div style="display:flex;align-items:center;gap:8px;padding:8px 10px;background:var(--bg3);border:0.5px solid var(--border2);border-radius:var(--radius);margin-bottom:6px">'
       +'<span style="font-size:16px">'+icon+'</span>'
       +'<div style="flex:1;min-width:0">'
-      +'<a href="'+o.url+'" target="_blank" style="font-size:12px;color:var(--yellow);font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:block">'+o.label+'</a>'
+      +'<a href="'+ctHref(o.url)+'" target="_blank" style="font-size:12px;color:var(--yellow);font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:block">'+ctEsc(o.label)+'</a>'
       +'<div style="font-size:10px;color:var(--text3)">'+o.type+' · '+date+'</div>'
       +'</div>'
       +'<button onclick="deleteOutput(\''+o.id+'\')" style="background:none;border:none;color:var(--text4);cursor:pointer;font-size:14px;padding:2px 6px">✕</button>'
@@ -259,14 +259,14 @@ async function refreshNotifPanel(){
         var bg=n.is_read?"":"var(--yellow-dim)";
         var time=new Date(n.created_at).toLocaleString("en-PH",{month:"short",day:"numeric",hour:"2-digit",minute:"2-digit"});
         return '<div class="notif-item" data-nid="'+n.id+'" style="padding:10px 14px;border-bottom:0.5px solid var(--border);background:'+bg+';cursor:pointer">'
-          +'<div style="font-size:11px;color:var(--text)">'+( n.is_read?"":"🔔 ")+n.message+'</div>'
+          +'<div style="font-size:11px;color:var(--text)">'+( n.is_read?"":"🔔 ")+ctEsc(n.message)+'</div>'
           +'<div style="font-size:9px;color:var(--text3);margin-top:2px">'+time+'</div></div>';
       }).join("");
     }
   }
   var projHtml=items.length?items.map(function(p){
     return '<div class="proj-notif-item" data-pid="'+p.id+'" style="padding:10px 14px;border-bottom:0.5px solid var(--border);cursor:pointer;display:flex;align-items:center;gap:8px">'
-      +'<div style="flex:1"><div style="font-size:12px;color:var(--text);font-weight:500">'+p.client_name+'</div>'
+      +'<div style="flex:1"><div style="font-size:12px;color:var(--text);font-weight:500">'+ctEsc(p.client_name)+'</div>'
       +'<div style="font-size:10px;color:var(--text3);margin-top:1px">'+p.status+' · '+new Date(p.updated_at||p.created_at).toLocaleDateString("en-PH",{month:"short",day:"numeric"})+'</div></div>'
       +statusBadge(p.status)
       +'</div>';
@@ -825,8 +825,8 @@ async function loadDashboard(){
       var approveBtn="";
       if(status==="In Production")approveBtn='<button onclick="quickApprove(\''+p.id+'\',event)" style="margin-top:6px;width:100%;background:var(--green-dim);color:var(--green);border:none;border-radius:4px;padding:3px 6px;font-size:9px;cursor:pointer">Approve</button>';
       if(status==="Ready for Editor")approveBtn='<button onclick="quickApprove(\''+p.id+'\',event)" style="margin-top:6px;width:100%;background:var(--amber-dim);color:var(--amber);border:none;border-radius:4px;padding:3px 6px;font-size:9px;cursor:pointer">Done</button>';
-      var assignedTag=p.assigned_to&&editorsMap[p.assigned_to]?'<div style="font-size:9px;color:var(--green);margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">👤 '+editorsMap[p.assigned_to]+'</div>':'';
-      return '<div class="pipe-card" onclick="openModal(\''+p.id+'\')"><div class="pipe-card-name">'+p.client_name+'</div><div class="pipe-card-type">'+(p.business_type||'')+"</div>"+assignedTag+approveBtn+'<button onclick="quickAssignModal(\''+p.id+'\',event)" style="margin-top:4px;width:100%;background:var(--bg2);border:0.5px solid var(--border2);color:var(--text3);border-radius:4px;padding:3px 6px;font-size:9px;cursor:pointer">👤 '+(p.assigned_to&&editorsMap[p.assigned_to]?'Re-assign':'Assign')+'</button></div>';
+      var assignedTag=p.assigned_to&&editorsMap[p.assigned_to]?'<div style="font-size:9px;color:var(--green);margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">👤 '+ctEsc(editorsMap[p.assigned_to])+'</div>':'';
+      return '<div class="pipe-card" onclick="openModal(\''+p.id+'\')"><div class="pipe-card-name">'+ctEsc(p.client_name)+'</div><div class="pipe-card-type">'+ctEsc(p.business_type)+"</div>"+assignedTag+approveBtn+'<button onclick="quickAssignModal(\''+p.id+'\',event)" style="margin-top:4px;width:100%;background:var(--bg2);border:0.5px solid var(--border2);color:var(--text3);border-radius:4px;padding:3px 6px;font-size:9px;cursor:pointer">👤 '+(p.assigned_to&&editorsMap[p.assigned_to]?'Re-assign':'Assign')+'</button></div>';
     }).join(""):"<div class=\"pipe-empty\">—</div>";
   });
   var dashDf=document.getElementById('dash-date-from')?.value||'';
@@ -844,8 +844,8 @@ async function loadDashboard(){
   }
   document.getElementById('recent-projects-body').innerHTML=recentList.map(p=>`
     <div class="table-row projects-cols" onclick="openModal('${p.id}')">
-      <div><div class="row-name">${p.client_name}</div><div class="row-sub">${p.video_size||''} · ${p.language||''} · ${p.goal||''} ${getDeadlineStatus(p.deadline)}</div></div>
-      <div class="row-meta">${p.business_type||'—'}</div>
+      <div><div class="row-name">${ctEsc(p.client_name)}</div><div class="row-sub">${ctEsc(p.video_size||'')} · ${ctEsc(p.language||'')} · ${ctEsc(p.goal||'')} ${getDeadlineStatus(p.deadline)}</div></div>
+      <div class="row-meta">${ctEsc(p.business_type||'—')}</div>
       <div>${statusBadge(p.status)}</div>
       <div class="row-date">${fmtDate(p.updated_at||p.created_at)}</div>
     </div>`).join('')||'<div class="table-empty"><div class="table-empty-icon">📋</div><div>No projects yet</div><div style="font-size:11px;margin-top:6px;color:var(--text3)">Click + New project to get started</div></div>';
@@ -1925,8 +1925,8 @@ function renderProjectsTable(projects){
       <div onclick="toggleSelect('${p.id}',event)" style="display:flex;align-items:center;justify-content:center">
         <input type="checkbox" id="cb-${p.id}" class="proj-checkbox" style="cursor:pointer;width:14px;height:14px;accent-color:var(--yellow)" ${selectedProjects.has(p.id)?'checked':''}/>
       </div>
-      <div><div class="row-name">${p.client_name ? escapeHtml(p.client_name) : '<span style="color:var(--h-8a8a95);font-style:italic">Unnamed client</span>'} ${priorityBadge(p.priority)}</div><div class="row-sub">${p.video_size||''} · ${p.language||''}</div></div>
-      <div class="row-meta">${p.business_type||'—'}</div>
+      <div><div class="row-name">${p.client_name ? escapeHtml(p.client_name) : '<span style="color:var(--h-8a8a95);font-style:italic">Unnamed client</span>'} ${priorityBadge(p.priority)}</div><div class="row-sub">${ctEsc(p.video_size||'')} · ${ctEsc(p.language||'')}</div></div>
+      <div class="row-meta">${ctEsc(p.business_type||'—')}</div>
       <div>${statusBadge(p.status)}</div>
       <div class="row-date" title="Created: ${fmtDate(p.created_at)}">${fmtDate(p.updated_at||p.created_at)}</div>
       <div class="row-date">${p.deadline?getDeadlineStatus(p.deadline):'<span style="color:var(--h-7a7a85)">—</span>'}</div>
@@ -1971,7 +1971,7 @@ async function loadApSubmitProjectSelect(){
   sel.innerHTML='<option value="">Select project...</option>'
     +'<option value="__new__">+ New client (not listed / type name)</option>'
     +(data||[]).map(function(p){
-    return '<option value="'+p.id+'">'+p.client_name+' ('+p.status+')</option>';
+    return '<option value="'+p.id+'">'+ctEsc(p.client_name)+' ('+ctEsc(p.status)+')</option>';
   }).join('');
 }
 
@@ -2032,13 +2032,13 @@ async function loadApSubmitClientDetails(){
   window._currentApSubmitProject=data;
   var el=document.getElementById('ap-submit-client-details');
   if(el){
-    el.innerHTML='<strong style="color:var(--yellow)">'+(data.client_name||'—')+'</strong>'
-      +(data.business_type?'<br>Type: '+data.business_type:'')
-      +(data.product?'<br>Product: '+data.product.substring(0,80)+'...':'')
-      +(data.audience?'<br>Audience: '+data.audience:'')
-      +(data.goal?'<br>Goal: '+data.goal:'')
-      +(data.video_size?'<br>Size: '+data.video_size:'')
-      +(data.color_primary?'<br>Brand color: '+data.color_primary:'');
+    el.innerHTML='<strong style="color:var(--yellow)">'+ctEsc(data.client_name||'—')+'</strong>'
+      +(data.business_type?'<br>Type: '+ctEsc(data.business_type):'')
+      +(data.product?'<br>Product: '+ctEsc(data.product.substring(0,80))+'...':'')
+      +(data.audience?'<br>Audience: '+ctEsc(data.audience):'')
+      +(data.goal?'<br>Goal: '+ctEsc(data.goal):'')
+      +(data.video_size?'<br>Size: '+ctEsc(data.video_size):'')
+      +(data.color_primary?'<br>Brand color: '+ctEsc(data.color_primary):'');
   }
 }
 
@@ -2195,7 +2195,7 @@ async function loadApOutputsEditorFilter(){
   if(!sel||sel.options.length>1) return; // already loaded once
   var{data}=await sb.from('profiles').select('id,name,email').order('name');
   sel.innerHTML='<option value="">All editors</option>'+(data||[]).map(function(p){
-    return '<option value="'+p.id+'">'+(p.name||p.email)+'</option>';
+    return '<option value="'+p.id+'">'+ctEsc(p.name||p.email)+'</option>';
   }).join('');
 }
 
@@ -2279,17 +2279,17 @@ async function loadApOutputsTable(){
   var typeIcons={video:'🎬',image:'🖼️',blueprint:'📄',other:'📎'};
   bodyEl.innerHTML=outputs.map(function(o,i){
     var date=new Date(o.created_at).toLocaleDateString('en-PH',{month:'short',day:'numeric',year:'numeric'});
-    var client=o.projects?.client_name||'—';
+    var client=ctEsc(o.projects?.client_name||'—');
     var fbPage=o.projects?.fb_page||'';
-    var editor=o.profiles?.name||o.profiles?.email||'Unknown';
+    var editor=ctEsc(o.profiles?.name||o.profiles?.email||'Unknown').replace(/'/g,'&#39;');
     var icon=typeIcons[o.type]||'📎';
     var shortUrl=o.url.length>40?o.url.substring(0,40)+'...':o.url;
     var rowNum=outputs.length-i;
     return '<div class="table-row" style="grid-template-columns:0.4fr 1.4fr 1.3fr 1.7fr 0.9fr 1.1fr 32px">'
       +'<div style="color:var(--text3);font-size:11px">'+rowNum+'</div>'
       +'<div><div class="row-name">'+client+'</div><div class="row-sub">'+icon+' '+o.type+'</div></div>'
-      +'<div>'+(fbPage?'<a href="'+fbPage+'" target="_blank" style="font-size:11px;color:var(--yellow);word-break:break-all">'+fbPage+'</a>':'<span style="color:var(--text3);font-size:11px">—</span>')+'</div>'
-      +'<div><a href="'+o.url+'" target="_blank" style="font-size:11px;color:var(--yellow);word-break:break-all">'+shortUrl+'</a></div>'
+      +'<div>'+(fbPage?'<a href="'+ctHref(fbPage)+'" target="_blank" style="font-size:11px;color:var(--yellow);word-break:break-all">'+ctEsc(fbPage)+'</a>':'<span style="color:var(--text3);font-size:11px">—</span>')+'</div>'
+      +'<div><a href="'+ctHref(o.url)+'" target="_blank" style="font-size:11px;color:var(--yellow);word-break:break-all">'+ctEsc(shortUrl)+'</a></div>'
       +'<div class="row-date">'+date+'</div>'
       +'<div onclick="openUserStatsModal(\''+(o.user_id||'')+'\')" style="cursor:pointer;font-size:11px;color:var(--text2);text-decoration:underline;text-decoration-color:transparent" onmouseover="this.style.textDecorationColor=\'var(--yellow)\';this.style.color=\'var(--yellow)\'" onmouseout="this.style.textDecorationColor=\'transparent\';this.style.color=\'var(--text2)\'" title="View '+editor+'\'s full stats">'+editor+'</div>'
       +((currentUserRole==='admin'||o.user_id===currentUser.id)?'<div class="proj-row-del" title="Delete" onclick="deleteOutputRow(\''+o.id+'\')"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 01-2 2H7a2 2 0 01-2-2V6M8 6V4a2 2 0 012-2h4a2 2 0 012 2v2"/></svg></div>':'<div></div>')
@@ -2317,14 +2317,14 @@ async function loadEditorPortal(){
     <div class="editor-card">
       <div class="editor-card-top">
         <div>
-          <div class="editor-card-name">${p.client_name}</div>
-          <div class="editor-card-meta">${p.business_type||''} · ${p.goal||''} · ${p.video_size||''} · ${p.language||''} · ${statusBadge(p.status)}</div>
+          <div class="editor-card-name">${ctEsc(p.client_name)}</div>
+          <div class="editor-card-meta">${ctEsc(p.business_type||'')} · ${ctEsc(p.goal||'')} · ${ctEsc(p.video_size||'')} · ${ctEsc(p.language||'')} · ${statusBadge(p.status)}</div>
         </div>
         <div style="display:flex;gap:6px;align-items:center">
           ${getDeadlineStatus(p.deadline)}
         </div>
       </div>
-      ${p.emphasize?`<div style="font-size:12px;color:var(--text2);margin-bottom:12px">${p.emphasize}</div>`:''}
+      ${p.emphasize?`<div style="font-size:12px;color:var(--text2);margin-bottom:12px">${ctEsc(p.emphasize)}</div>`:''}
       <div class="editor-card-actions">
         <button class="ghost-btn" onclick="openModal('${p.id}')">📄 View blueprint</button>
         <button class="ghost-btn" onclick="openClientTracking('${p.id}')">📍 Client tracking</button>
@@ -2382,7 +2382,7 @@ async function loadEditorFreebiesTasks(){
     return '<div class="table-row" style="grid-template-columns:0.4fr 1.6fr 1.6fr 2fr 1fr 1.2fr;align-items:center">'
       +'<div style="color:var(--text3);font-size:11px">'+rowNum+'</div>'
       +'<div><div class="row-name">'+escapeHtml(clientLabel)+'</div><div class="row-sub">'+(c.freebies_count||0)+' freebies</div></div>'
-      +'<div>'+(fbPage?'<a href="'+fbPage+'" target="_blank" style="font-size:11px;color:var(--yellow);word-break:break-all">'+fbPage+'</a>':'<span style="color:var(--text3);font-size:11px">—</span>')+'</div>'
+      +'<div>'+(fbPage?'<a href="'+ctHref(fbPage)+'" target="_blank" style="font-size:11px;color:var(--yellow);word-break:break-all">'+ctEsc(fbPage)+'</a>':'<span style="color:var(--text3);font-size:11px">—</span>')+'</div>'
       +'<div>'+linkCell+'</div>'
       +'<div class="row-date">'+dateStr+'</div>'
       +'<div>'+statusCell+'</div>'
@@ -2439,7 +2439,7 @@ async function loadUsers(){
   const{data}=await sb.from('profiles').select('*').order('created_at',{ascending:false});
   document.getElementById('users-body').innerHTML=(data||[]).length?(data).map(u=>`
     <div class="table-row user-table-cols" style="cursor:pointer" onclick="openUserStatsModal('${u.id}')" title="View output stats">
-      <div><div class="row-name">${u.name||'—'}</div><div class="row-sub">${u.email||''}</div></div>
+      <div><div class="row-name">${ctEsc(u.name||'—')}</div><div class="row-sub">${ctEsc(u.email||'')}</div></div>
       <div><span class="user-role-badge ${u.role==='admin'?'role-admin':'role-editor'}">${u.role}</span></div>
       <div class="row-date">${fmtDate(u.created_at)}</div>
       <div><button class="ghost-btn" style="font-size:11px;padding:4px 10px;color:var(--red);border-color:rgba(var(--r-ef4444),0.2)" onclick="event.stopPropagation();deleteUser('${u.id}')">Remove</button></div>
@@ -2683,16 +2683,16 @@ async function openModal(id){
     if(edData)assignedName=edData.name||edData.email;
   }
   // Build material links
-  var gdriveHtml=p.gdrive_link?'<a href="'+p.gdrive_link+'" target="_blank" style="color:var(--yellow)">'+p.gdrive_link+'</a>':'—';
-  var moodHtml=p.moodboard_link?'<a href="'+p.moodboard_link+'" target="_blank" style="color:var(--yellow)">'+p.moodboard_link+'</a>':'—';
-  var sampleHtml=p.sample_video_link?'<a href="'+p.sample_video_link+'" target="_blank" style="color:var(--yellow)">'+p.sample_video_link+'</a>':'—';
+  var gdriveHtml=p.gdrive_link?'<a href="'+ctHref(p.gdrive_link)+'" target="_blank" style="color:var(--yellow)">'+ctEsc(p.gdrive_link)+'</a>':'—';
+  var moodHtml=p.moodboard_link?'<a href="'+ctHref(p.moodboard_link)+'" target="_blank" style="color:var(--yellow)">'+ctEsc(p.moodboard_link)+'</a>':'—';
+  var sampleHtml=p.sample_video_link?'<a href="'+ctHref(p.sample_video_link)+'" target="_blank" style="color:var(--yellow)">'+ctEsc(p.sample_video_link)+'</a>':'—';
   var colorsHtml=(p.color_primary||p.color_secondary)
     ? [p.color_primary,p.color_secondary].filter(Boolean).join(' / ')
     : '—';
-  var detailLines=[
+  var detailLines=[ // label, value, raw link (only when the value is ready-made HTML)
     ['Client',p.client_name],['Business type',p.business_type],
-    ['FB Page',p.fb_page?('<a href="'+p.fb_page+'" target="_blank" style="color:var(--yellow)">'+p.fb_page+'</a>'):'—'],
-    ['Website',p.website?('<a href="'+p.website+'" target="_blank" style="color:var(--yellow)">'+p.website+'</a>'):'—'],
+    ['FB Page',p.fb_page?('<a href="'+ctHref(p.fb_page)+'" target="_blank" style="color:var(--yellow)">'+ctEsc(p.fb_page)+'</a>'):'—',p.fb_page],
+    ['Website',p.website?('<a href="'+ctHref(p.website)+'" target="_blank" style="color:var(--yellow)">'+ctEsc(p.website)+'</a>'):'—',p.website],
     ['Goal',p.goal],['Language',p.language],
     ['Video size',p.video_size],['Duration',p.duration],
     ['Tone',p.tone],['Brand colors',colorsHtml],
@@ -2700,24 +2700,24 @@ async function openModal(id){
     ['Pain point',p.pain_point],['USP',p.usp],
     ['Product / Service',p.product],
     ['Script / Emphasis',p.emphasize],
-    ['GDrive Materials',gdriveHtml],
-    ['Moodboard',moodHtml],
-    ['Sample Video',sampleHtml]
+    ['GDrive Materials',gdriveHtml,p.gdrive_link],
+    ['Moodboard',moodHtml,p.moodboard_link],
+    ['Sample Video',sampleHtml,p.sample_video_link]
   ];
   if(p.client_extra) detailLines.push(['Extra Notes',p.client_extra]);
   document.getElementById('modal-detail-grid').innerHTML=detailLines.map(function(pair){
-    return '<span class="db-line"><span class="db-label">'+pair[0]+':</span> '+(pair[1]||'—')+'</span>';
+    return '<span class="db-line"><span class="db-label">'+pair[0]+':</span> '+(pair.length>2?pair[1]:ctEsc(pair[1]||'—'))+'</span>';
   }).join('');
   // I-save ang plain-text version (walang HTML tags) para sa Copy button
   window.currentModalPlainText=detailLines.map(function(pair){
-    var v=String(pair[1]||'—').replace(/<[^>]*>/g,'');
+    var v=String((pair.length>2?pair[2]:pair[1])||'—');
     return pair[0]+': '+v;
   }).join('\n');
   // Load team members for assignment
   const{data:members}=await sb.from('profiles').select('id,name,email,role').order('name');
   const assignSelect=document.getElementById('modal-assign-select');
   const editors=(members||[]).filter(m=>m.role==='editor');
-  assignSelect.innerHTML='<option value="">Unassigned</option>'+editors.map(m=>`<option value="${m.id}" ${p.assigned_to===m.id?'selected':''}>${m.name||m.email}</option>`).join('');
+  assignSelect.innerHTML='<option value="">Unassigned</option>'+editors.map(m=>`<option value="${m.id}" ${p.assigned_to===m.id?'selected':''}>${ctEsc(m.name||m.email)}</option>`).join('');
   // Show priority in modal
   const prioSelect=document.getElementById('modal-priority-select');
   if(prioSelect)prioSelect.value=p.priority||'normal';
@@ -2788,7 +2788,7 @@ async function toggleNotifPanel(){
     const{data}=await sb.from('projects').select('*').in('status',['Ready for Editor','In Production']).order('updated_at',{ascending:false}).limit(10);
     panel.innerHTML=(data||[]).length?(data).map(p=>`
       <div onclick="openModal('${p.id}');toggleNotifPanel()" style="padding:10px 14px;border-bottom:0.5px solid var(--border);cursor:pointer;transition:background 0.1s" onmouseover="this.style.background='var(--bg3)'" onmouseout="this.style.background=''">
-        <div style="font-size:12px;color:var(--text);font-weight:600;margin-bottom:2px">${p.client_name}</div>
+        <div style="font-size:12px;color:var(--text);font-weight:600;margin-bottom:2px">${ctEsc(p.client_name)}</div>
         <div style="display:flex;align-items:center;gap:6px"><span style="font-size:9px;color:var(--text3)">${fmtDate(p.updated_at||p.created_at)}</span>${statusBadge(p.status)}</div>
       </div>`).join(''):'<div style="padding:1.5rem;text-align:center;font-size:12px;color:var(--text3)">No active projects</div>';
   }
@@ -2810,8 +2810,8 @@ function renderComments(){
     <div style="display:flex;gap:8px;margin-bottom:8px;align-items:flex-start">
       <div style="width:22px;height:22px;border-radius:50%;background:var(--yellow-dim);border:0.5px solid var(--yellow);display:flex;align-items:center;justify-content:center;font-size:9px;font-weight:700;color:var(--yellow);flex-shrink:0">${((c.profiles?.name||c.profiles?.email||'?')[0]).toUpperCase()}</div>
       <div style="flex:1;background:var(--bg3);border:0.5px solid var(--border2);border-radius:var(--radius);padding:7px 10px">
-        <div style="font-size:9px;color:var(--text3);margin-bottom:3px">${c.profiles?.name||c.profiles?.email||'Unknown'} · ${fmtDate(c.created_at)}</div>
-        <div style="font-size:12px;color:var(--text2)">${c.comment}</div>
+        <div style="font-size:9px;color:var(--text3);margin-bottom:3px">${ctEsc(c.profiles?.name||c.profiles?.email||'Unknown')} · ${fmtDate(c.created_at)}</div>
+        <div style="font-size:12px;color:var(--text2)">${ctEsc(c.comment)}</div>
       </div>
     </div>`).join(''):'<div style="font-size:11px;color:var(--text3);padding:8px 0">No comments yet.</div>';
 }
@@ -2896,7 +2896,7 @@ function exportPDF(){
   win.document.write(`
     <!DOCTYPE html><html><head>
     <meta charset="UTF-8">
-    <title>${p.client_name} — Blueprint</title>
+    <title>${ctEsc(p.client_name)} — Blueprint</title>
     <style>
       body{font-family:Arial,sans-serif;font-size:13px;line-height:1.8;padding:40px;max-width:800px;margin:0 auto;color:#111}
       h1{font-size:20px;margin-bottom:4px}
@@ -2905,9 +2905,9 @@ function exportPDF(){
       @media print{body{padding:20px}}
     </style>
     </head><body>
-    <h1>${p.client_name}</h1>
-    <div class="meta">${p.business_type||''} · ${p.video_size||''} · ${p.language||''} · ${fmtDate(p.created_at)}</div>
-    <pre>${blueprint}</pre>
+    <h1>${ctEsc(p.client_name)}</h1>
+    <div class="meta">${ctEsc(p.business_type||'')} · ${ctEsc(p.video_size||'')} · ${ctEsc(p.language||'')} · ${fmtDate(p.created_at)}</div>
+    <pre>${ctEsc(blueprint)}</pre>
     <script>window.onload=()=>window.print();</script>
     </body></html>
   `);
@@ -3022,7 +3022,7 @@ async function loadAnalytics(){
     return`<div style="padding:12px 16px;border-bottom:0.5px solid var(--border);display:flex;align-items:center;gap:12px">
       <div style="width:32px;height:32px;border-radius:50%;background:var(--yellow-dim);border:0.5px solid var(--yellow);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;color:var(--yellow);flex-shrink:0">${(e.name||e.email||'?')[0].toUpperCase()}</div>
       <div style="flex:1">
-        <div style="font-size:12px;color:var(--text);font-weight:600">${e.name||e.email}</div>
+        <div style="font-size:12px;color:var(--text);font-weight:600">${ctEsc(e.name||e.email)}</div>
         <div style="font-size:10px;color:var(--text3);margin-top:2px">${assigned.length} assigned · ${edProd} in prod · ${edDone} done · avg ${perf.avgTurnaround||0}d</div>
       </div>
       <div style="display:flex;gap:6px;align-items:center">
@@ -3044,9 +3044,9 @@ async function loadAnalytics(){
   document.getElementById('analytics-projects').innerHTML=all.map(p=>{
     const editor=eds.find(e=>e.id===p.assigned_to);
     return`<div class="table-row" style="grid-template-columns:2fr 1fr 1fr 1fr" onclick="openModal('${p.id}')">
-      <div><div class="row-name">${p.client_name}</div><div class="row-sub">${p.video_size||''} · ${p.language||''}</div></div>
+      <div><div class="row-name">${ctEsc(p.client_name)}</div><div class="row-sub">${ctEsc(p.video_size||'')} · ${ctEsc(p.language||'')}</div></div>
       <div>${statusBadge(p.status)}</div>
-      <div class="row-meta" style="font-size:11px">${editor?editor.name||editor.email:'Unassigned'}</div>
+      <div class="row-meta" style="font-size:11px">${ctEsc(editor?editor.name||editor.email:'Unassigned')}</div>
       <div class="row-date">${fmtDate(p.created_at)}</div>
     </div>`;
   }).join('')||'<div class="table-empty">No projects yet.</div>';
@@ -3344,8 +3344,8 @@ async function loadProfile(){
       var date=new Date(r.created_at).toLocaleDateString('en-PH',{month:'short',day:'numeric',year:'numeric'});
       return '<div style="display:flex;align-items:center;gap:8px;padding:8px 0;border-bottom:0.5px solid var(--border);font-size:12px">'
         +'<span>'+r.icon+'</span>'
-        +'<span style="flex:1;color:var(--text)">'+r.label+'</span>'
-        +'<a href="'+r.url+'" target="_blank" style="color:var(--yellow);font-size:11px">Open</a>'
+        +'<span style="flex:1;color:var(--text)">'+ctEsc(r.label)+'</span>'
+        +'<a href="'+ctHref(r.url)+'" target="_blank" style="color:var(--yellow);font-size:11px">Open</a>'
         +'<span style="color:var(--text3);font-size:11px;white-space:nowrap">'+date+'</span>'
         +'</div>';
     }).join(''):'<div style="color:var(--text3);font-size:12px">No submissions yet.</div>';
@@ -3777,7 +3777,7 @@ async function loadAutomationProject(){
   var info=document.getElementById('auto-project-info');
   if(info){
     info.style.display='block';
-    info.innerHTML='<strong>'+data.client_name+'</strong> · '+data.business_type+' · '+data.video_size
+    info.innerHTML='<strong>'+ctEsc(data.client_name)+'</strong> · '+ctEsc(data.business_type)+' · '+ctEsc(data.video_size)
       +'<br><span style="color:var(--text3);font-size:11px">Blueprint: '+( data.blueprint?data.blueprint.length+' chars':'Not generated')+'</span>';
   }
   // Parse scenes from blueprint
@@ -4582,12 +4582,12 @@ async function loadWorkLogTasks(){
     var prioColor=p.priority==='urgent'?'var(--red)':p.priority==='normal'?'var(--amber)':'var(--text3)';
     return '<div style="display:flex;align-items:center;gap:10px;padding:10px 12px;background:var(--bg3);border:0.5px solid var(--border2);border-radius:var(--radius);margin-bottom:6px">'
       +'<div style="flex:1">'
-      +'<div style="font-size:12px;font-weight:600;color:var(--text)">'+p.client_name+'</div>'
+      +'<div style="font-size:12px;font-weight:600;color:var(--text)">'+ctEsc(p.client_name)+'</div>'
       +'<div style="font-size:10px;color:var(--text3);margin-top:2px;display:flex;gap:8px;align-items:center">'
       +statusBadge(p.status)+' '+deadline
       +'</div></div>'
       +'<div style="display:flex;gap:6px">'
-      +'<button data-pid="'+p.id+'" data-pname="'+p.client_name+'" class="update-task-btn" style="font-size:10px;padding:3px 10px;background:var(--yellow-dim);border:0.5px solid rgba(var(--r-facc15),0.2);border-radius:4px;color:var(--yellow);cursor:pointer;font-weight:600">📝 Update</button>'
+      +'<button data-pid="'+p.id+'" data-pname="'+ctEsc(p.client_name)+'" class="update-task-btn" style="font-size:10px;padding:3px 10px;background:var(--yellow-dim);border:0.5px solid rgba(var(--r-facc15),0.2);border-radius:4px;color:var(--yellow);cursor:pointer;font-weight:600">📝 Update</button>'
       +'<button data-pid="'+p.id+'" class="done-task-btn" style="font-size:10px;padding:3px 10px;background:var(--green-dim);border:0.5px solid rgba(var(--r-22c55e),0.2);border-radius:4px;color:var(--green);cursor:pointer;font-weight:600">✅ Done</button>'
       +'</div></div>';
   }).join('');
@@ -4610,7 +4610,7 @@ async function loadWorkLogProjectSelect(){
   var{data}=await sb.from('projects').select('id,client_name')
     .eq('assigned_to',currentUser.id).neq('status','Approved / Done');
   sel.innerHTML=(data||[]).map(function(p){
-    return '<option value="'+p.id+'">'+p.client_name+'</option>';
+    return '<option value="'+p.id+'">'+ctEsc(p.client_name)+'</option>';
   }).join('');
 }
 
@@ -4637,10 +4637,10 @@ async function loadWorkUpdates(){
     var eta=u.eta?'<span style="font-size:9px;color:var(--purple)">ETA: '+u.eta+'</span>':'';
     return '<div style="padding:10px 12px;background:var(--bg3);border:0.5px solid var(--border2);border-left:2px solid '+color+';border-radius:var(--radius);margin-bottom:6px">'
       +'<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:4px">'
-      +'<div style="font-size:11px;font-weight:600;color:'+color+'">'+icon+' '+(u.projects?.client_name||'Project')+'</div>'
+      +'<div style="font-size:11px;font-weight:600;color:'+color+'">'+icon+' '+ctEsc(u.projects?.client_name||'Project')+'</div>'
       +'<div style="display:flex;gap:8px;align-items:center">'+eta+'<span style="font-size:10px;color:var(--text3)">'+time+'</span></div>'
       +'</div>'
-      +'<div style="font-size:12px;color:var(--text2)">'+u.notes+'</div>'
+      +'<div style="font-size:12px;color:var(--text2)">'+ctEsc(u.notes)+'</div>'
       +'</div>';
   }).join('');
 }
@@ -4750,8 +4750,8 @@ async function openTimeInModal(){
     listEl.innerHTML=tasks.length?tasks.map(function(p){
       return '<label style="display:flex;align-items:center;gap:10px;padding:8px 10px;background:var(--bg3);border:0.5px solid var(--border2);border-radius:var(--radius);margin-bottom:6px;cursor:pointer">'
         +'<input type="checkbox" value="'+p.id+'" class="task-checkbox" style="width:14px;height:14px;accent-color:var(--yellow);cursor:pointer"/>'
-        +'<div><div style="font-size:12px;color:var(--text);font-weight:500">'+p.client_name+'</div>'
-        +'<div style="font-size:10px;color:var(--text3)">'+p.status+' · '+(p.business_type||'')+'</div></div>'
+        +'<div><div style="font-size:12px;color:var(--text);font-weight:500">'+ctEsc(p.client_name)+'</div>'
+        +'<div style="font-size:10px;color:var(--text3)">'+p.status+' · '+ctEsc(p.business_type)+'</div></div>'
         +'</label>';
     }).join(''):'<div style="font-size:12px;color:var(--text3);padding:8px">No assigned tasks — admin will assign shortly.</div>';
   }
@@ -4802,7 +4802,7 @@ async function openTimeOutModal(){
   var taskDetails='';
   if(tasks.length){
     var{data}=await sb.from('projects').select('client_name,status').in('id',tasks);
-    taskDetails=(data||[]).map(function(p){return '• '+p.client_name+' ('+p.status+')'}).join('<br>');
+    taskDetails=(data||[]).map(function(p){return '• '+ctEsc(p.client_name)+' ('+p.status+')'}).join('<br>');
   }
   var summaryEl=document.getElementById('timeout-summary');
   if(summaryEl){
@@ -4913,7 +4913,7 @@ async function loadAttendance(){
     var isLate=r.time_in&&new Date(r.time_in).getHours()>=9;
     var timeInDisplay=timeIn+(isLate?' <span style="font-size:9px;color:var(--amber);font-weight:600">Late</span>':'');
     return '<div class="table-row" style="grid-template-columns:1.5fr 0.8fr 1fr 1fr 1fr 1fr;cursor:pointer" data-rid="'+r.id+'" class2="att-row">'
-      +'<div><div class="row-name">'+name+'</div>'+(tasks.length?'<div class="row-sub">'+tasks.length+' task(s)</div>':'')+'</div>'
+      +'<div><div class="row-name">'+ctEsc(name)+'</div>'+(tasks.length?'<div class="row-sub">'+tasks.length+' task(s)</div>':'')+'</div>'
       +'<div class="row-date">'+r.date+'</div>'
       +'<div style="font-size:12px">'+timeInDisplay+'</div>'
       +'<div style="font-size:12px;color:var(--text2)">'+timeOut+'</div>'
@@ -4986,7 +4986,7 @@ async function loadClients(){
     var payColor=c.payment_status==='paid'?'var(--green)':c.payment_status==='overdue'?'var(--red)':'var(--amber)';
     var payIcon=c.payment_status==='paid'?'✅':c.payment_status==='overdue'?'⚠️':'❌';
     return '<div class="table-row" style="grid-template-columns:2fr 1.5fr 1fr 1fr 1fr 100px">'
-      +'<div><div class="row-name">'+(c.name||'—')+'</div><div class="row-sub">'+(c.company||'')+'</div></div>'
+      +'<div><div class="row-name">'+ctEsc(c.name||'—')+'</div><div class="row-sub">'+ctEsc(c.company)+'</div></div>'
       +'<div><div class="row-meta" style="font-size:11px">'+(c.email||'')+'</div><div class="row-sub">'+(c.phone||'')+'</div></div>'
       +'<div class="row-meta">'+(c.plan||'basic')+'</div>'
       +'<div><span style="font-size:10px;color:'+payColor+';font-weight:600">'+payIcon+' '+(c.payment_status||'unpaid')+'</span></div>'
@@ -5053,9 +5053,9 @@ async function loadActivityLog(){
     var time=new Date(r.created_at).toLocaleString('en-PH',{month:'short',day:'numeric',hour:'2-digit',minute:'2-digit'});
     var color=actionColor[r.action]||'var(--text2)';
     return '<div class="table-row" style="grid-template-columns:1.5fr 1fr 2fr 1fr">'
-      +'<div class="row-meta">'+name+'</div>'
-      +'<div><span style="font-size:10px;color:'+color+';font-weight:600;background:var(--bg3);padding:2px 8px;border-radius:20px">'+r.action+'</span></div>'
-      +'<div style="font-size:11px;color:var(--text3)">'+(r.details||'—')+'</div>'
+      +'<div class="row-meta">'+ctEsc(name)+'</div>'
+      +'<div><span style="font-size:10px;color:'+color+';font-weight:600;background:var(--bg3);padding:2px 8px;border-radius:20px">'+ctEsc(r.action)+'</span></div>'
+      +'<div style="font-size:11px;color:var(--text3)">'+ctEsc(r.details||'—')+'</div>'
       +'<div class="row-date">'+time+'</div>'
       +'</div>';
   }).join('');
@@ -5076,8 +5076,8 @@ async function loadRevisions(projectId){
     var time=new Date(r.created_at).toLocaleDateString('en-PH',{month:'short',day:'numeric'});
     var doneBtn=r.is_done?'<span style="font-size:9px;color:var(--green);padding:1px 6px;border-radius:3px;background:var(--green-dim)">✓ Done</span>':'<button onclick="markRevisionDone(\''+r.id+'\')" style="font-size:9px;padding:1px 8px;background:var(--green-dim);color:var(--green);border:none;border-radius:3px;cursor:pointer">✓ Done</button>';
     return '<div style="padding:7px 10px;background:var(--bg3);border:0.5px solid '+(r.is_done?'var(--border2)':'rgba(var(--r-f59e0b),0.2)')+';border-radius:var(--radius);margin-bottom:4px;display:flex;align-items:flex-start;gap:8px">'
-      +'<div style="flex:1"><div style="font-size:11px;color:'+(r.is_done?'var(--text3)':'var(--text2)')+';'+(r.is_done?'text-decoration:line-through':'')+'">'+r.description+'</div>'
-      +'<div style="font-size:9px;color:var(--text3);margin-top:2px">'+(r.profiles?.name||r.profiles?.email||'?')+' · '+time+'</div></div>'
+      +'<div style="flex:1"><div style="font-size:11px;color:'+(r.is_done?'var(--text3)':'var(--text2)')+';'+(r.is_done?'text-decoration:line-through':'')+'">'+ctEsc(r.description)+'</div>'
+      +'<div style="font-size:9px;color:var(--text3);margin-top:2px">'+ctEsc(r.profiles?.name||r.profiles?.email||'?')+' · '+time+'</div></div>'
       +doneBtn+'</div>';
   }).join('');
 }
@@ -5142,7 +5142,7 @@ async function loadClientDashboard(){
       +'<div class="stat-card c-purple"><div class="stat-label">Ready</div><div class="stat-val" style="color:var(--purple)">'+all.filter(function(p){return p.status==='Ready for Editor';}).length+'</div></div>';
   }
   var bodyEl=document.getElementById('client-projects-body');
-  if(bodyEl){bodyEl.innerHTML=all.length?all.map(function(p){return '<div class="editor-card"><div class="editor-card-top"><div><div class="editor-card-name">'+p.client_name+'</div><div class="editor-card-meta">'+fmtDate(p.created_at)+' · '+(p.video_size||'')+'</div></div>'+statusBadge(p.status)+'</div></div>';}).join(''):'<div class="table-empty"><div class="table-empty-icon">📋</div>No projects yet.</div>';}
+  if(bodyEl){bodyEl.innerHTML=all.length?all.map(function(p){return '<div class="editor-card"><div class="editor-card-top"><div><div class="editor-card-name">'+ctEsc(p.client_name)+'</div><div class="editor-card-meta">'+fmtDate(p.created_at)+' · '+ctEsc(p.video_size)+'</div></div>'+statusBadge(p.status)+'</div></div>';}).join(''):'<div class="table-empty"><div class="table-empty-icon">📋</div>No projects yet.</div>';}
 }
 
 async function submitClientBrief(){
@@ -5517,7 +5517,7 @@ async function loadEditorOutputProjectSelect(){
     .neq('status','Approved / Done')
     .order('client_name');
   sel.innerHTML='<option value="">Select project...</option>'+(data||[]).map(function(p){
-    return '<option value="'+p.id+'">'+p.client_name+' ('+p.status+')</option>';
+    return '<option value="'+p.id+'">'+ctEsc(p.client_name)+' ('+ctEsc(p.status)+')</option>';
   }).join('');
 }
 
@@ -5540,8 +5540,8 @@ async function loadEditorRecentOutputs(){
     return '<div style="display:flex;align-items:center;gap:8px;padding:8px 10px;background:var(--bg3);border:0.5px solid var(--border2);border-radius:var(--radius);margin-bottom:6px">'
       +'<span style="font-size:16px">'+(typeIcons[o.type]||'📎')+'</span>'
       +'<div style="flex:1;min-width:0">'
-      +'<div style="font-size:11px;font-weight:600;color:var(--text);overflow:hidden;text-overflow:ellipsis;white-space:nowrap">'+(o.projects?.client_name||'Project')+'</div>'
-      +'<a href="'+o.url+'" target="_blank" style="font-size:10px;color:var(--yellow);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:block">'+o.url.substring(0,40)+'...</a>'
+      +'<div style="font-size:11px;font-weight:600;color:var(--text);overflow:hidden;text-overflow:ellipsis;white-space:nowrap">'+ctEsc(o.projects?.client_name||'Project')+'</div>'
+      +'<a href="'+ctHref(o.url)+'" target="_blank" style="font-size:10px;color:var(--yellow);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:block">'+ctEsc(o.url.substring(0,40))+'...</a>'
       +'</div>'
       +'<div style="font-size:9px;color:var(--text3);white-space:nowrap">'+date+'</div>'
       +'</div>';
@@ -5558,13 +5558,13 @@ async function loadSubmitClientDetails(){
   window._currentSubmitProject=data;
   var el=document.getElementById('submit-client-details');
   if(el){
-    el.innerHTML='<strong style="color:var(--yellow)">'+(data.client_name||'—')+'</strong>'
-      +(data.business_type?'<br>Type: '+data.business_type:'')
-      +(data.product?'<br>Product: '+data.product.substring(0,80)+'...':'')
-      +(data.audience?'<br>Audience: '+data.audience:'')
-      +(data.goal?'<br>Goal: '+data.goal:'')
-      +(data.video_size?'<br>Size: '+data.video_size:'')
-      +(data.color_primary?'<br>Brand color: '+data.color_primary:'');
+    el.innerHTML='<strong style="color:var(--yellow)">'+ctEsc(data.client_name||'—')+'</strong>'
+      +(data.business_type?'<br>Type: '+ctEsc(data.business_type):'')
+      +(data.product?'<br>Product: '+ctEsc(data.product.substring(0,80))+'...':'')
+      +(data.audience?'<br>Audience: '+ctEsc(data.audience):'')
+      +(data.goal?'<br>Goal: '+ctEsc(data.goal):'')
+      +(data.video_size?'<br>Size: '+ctEsc(data.video_size):'')
+      +(data.color_primary?'<br>Brand color: '+ctEsc(data.color_primary):'');
   }
 }
 
@@ -5822,7 +5822,7 @@ async function openUserStatsModal(userId){
     return '<div style="display:flex;align-items:center;gap:8px;padding:8px 0;border-bottom:0.5px solid var(--border);font-size:12px">'
       +'<span>'+r.icon+'</span>'
       +'<span style="flex:1;color:var(--text)">'+escapeHtml(r.label)+'</span>'
-      +'<a href="'+r.url+'" target="_blank" style="color:var(--yellow);font-size:11px">Open</a>'
+      +'<a href="'+ctHref(r.url)+'" target="_blank" style="color:var(--yellow);font-size:11px">Open</a>'
       +'<span style="color:var(--text3);font-size:11px;white-space:nowrap">'+date+'</span>'
       +'</div>';
   }).join(''):'<div style="padding:12px 0;color:var(--text3);font-size:11.5px">No submissions yet.</div>';
@@ -5892,9 +5892,9 @@ async function loadOutputsTable(){
   var typeIcons={video:'🎬',image:'🖼️',blueprint:'📄',other:'📎'};
   bodyEl.innerHTML=outputs.map(function(o,i){
     var date=new Date(o.created_at).toLocaleDateString('en-PH',{month:'short',day:'numeric',year:'numeric'});
-    var editor=o.profiles?.name||o.profiles?.email||'Unknown';
-    var client=o.projects?.client_name||'—';
-    var projStatus=o.projects?.status||'';
+    var editor=ctEsc(o.profiles?.name||o.profiles?.email||'Unknown').replace(/'/g,'&#39;');
+    var client=ctEsc(o.projects?.client_name||'—');
+    var projStatus=ctEsc(o.projects?.status);
     var fbPage=o.projects?.fb_page||'';
     var icon=typeIcons[o.type]||'📎';
     var shortUrl=o.url.length>40?o.url.substring(0,40)+'...':o.url;
@@ -5902,9 +5902,9 @@ async function loadOutputsTable(){
     return '<div class="table-row" style="grid-template-columns:0.4fr 1.6fr 1.6fr 2fr 1fr 32px">'
       +'<div style="color:var(--text3);font-size:11px">'+rowNum+'</div>'
       +'<div><div class="row-name">'+client+'</div><div class="row-sub">'+icon+' '+o.type+' · '+editor+(projStatus?' · '+projStatus:'')+'</div></div>'
-      +'<div>'+(fbPage?'<a href="'+fbPage+'" target="_blank" style="font-size:11px;color:var(--yellow);word-break:break-all">'+fbPage+'</a>':'<span style="color:var(--text3);font-size:11px">—</span>')+'</div>'
-      +'<div><a href="'+o.url+'" target="_blank" style="font-size:11px;color:var(--yellow);word-break:break-all">'+shortUrl+'</a>'
-      +(o.label?'<div style="font-size:10px;color:var(--text3)">'+o.label+'</div>':'')+'</div>'
+      +'<div>'+(fbPage?'<a href="'+ctHref(fbPage)+'" target="_blank" style="font-size:11px;color:var(--yellow);word-break:break-all">'+ctEsc(fbPage)+'</a>':'<span style="color:var(--text3);font-size:11px">—</span>')+'</div>'
+      +'<div><a href="'+ctHref(o.url)+'" target="_blank" style="font-size:11px;color:var(--yellow);word-break:break-all">'+ctEsc(shortUrl)+'</a>'
+      +(o.label?'<div style="font-size:10px;color:var(--text3)">'+ctEsc(o.label)+'</div>':'')+'</div>'
       +'<div class="row-date">'+date+'</div>'
       +'<div class="proj-row-del" title="Delete (e.g. accidental duplicate)" onclick="deleteOutputRow(\''+o.id+'\')"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 01-2 2H7a2 2 0 01-2-2V6M8 6V4a2 2 0 012-2h4a2 2 0 012 2v2"/></svg></div>'
       +'</div>';
@@ -6299,7 +6299,7 @@ function renderFinAdsTable(adsLog){
       +'<div class="row-date">'+fmtDate(a.spend_date)+'</div>'
       +'<div style="font-weight:650;color:var(--purple)">'+finPHP(a.total_ads_spent)+'</div>'
       +'<div style="font-size:11px;color:var(--text2)">'+(a.cost_per_message?finPHP(a.cost_per_message):'—')+'</div>'
-      +'<div style="font-size:11px;color:var(--text2)">'+(a.total_messages||0)+' msgs'+(a.notes?' · '+a.notes:'')+'</div>'
+      +'<div style="font-size:11px;color:var(--text2)">'+(a.total_messages||0)+' msgs'+(a.notes?' · '+ctEsc(a.notes):'')+'</div>'
       +'<div class="proj-row-del" title="Edit" onclick="editAdsSpend(\''+a.id+'\')" style="color:var(--yellow)"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z"/></svg></div>'
       +'<div class="proj-row-del" title="Delete" onclick="deleteAdsSpend(\''+a.id+'\')"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 01-2 2H7a2 2 0 01-2-2V6M8 6V4a2 2 0 012-2h4a2 2 0 012 2v2"/></svg></div>'
       +'</div>';
@@ -6327,11 +6327,11 @@ function renderFinSalesTable(sales){
     return '<div class="table-row" style="grid-template-columns:0.4fr 0.9fr 1.6fr 0.9fr 0.6fr 1.25fr 1fr 1fr 32px 32px 32px;cursor:pointer" onclick="editSale(\''+o.id+'\')" title="Click to view / edit">'
       +'<div style="color:var(--text3);font-size:11px">'+(sales.length-i)+'</div>'
       +'<div class="row-date">'+fmtDate(o.order_date)+'</div>'
-      +'<div><div class="row-name">'+(o.client_name||'—')+(o.customer_type==='Repeat'?'<span class="fin-ctag rep">Repeat</span>':o.customer_type==='New'?'<span class="fin-ctag new">New</span>':'')+'</div><div class="row-sub">'+subParts.join(' · ')+'</div></div>'
-      +'<div style="font-size:11px;color:var(--text2)">'+(o.order_package||'—')+'</div>'
+      +'<div><div class="row-name">'+ctEsc(o.client_name||'—')+(o.customer_type==='Repeat'?'<span class="fin-ctag rep">Repeat</span>':o.customer_type==='New'?'<span class="fin-ctag new">New</span>':'')+'</div><div class="row-sub">'+ctEsc(subParts.join(' · '))+'</div></div>'
+      +'<div style="font-size:11px;color:var(--text2)">'+ctEsc(o.order_package||'—')+'</div>'
       +'<div style="font-size:13px;font-weight:700;color:'+(finVideos(o)>1?'var(--yellow)':'var(--text2)')+'">'+finVideos(o)+'</div>'
       +'<div>'+amtCell+'</div>'
-      +'<div style="font-size:11px;color:var(--text2)">'+(o.va_name||'—')+(o.sale_source==='Organic'?' <span style="font-size:9px;font-weight:700;color:var(--h-4ade80);border:1px solid rgba(var(--r-4ade80),0.35);border-radius:8px;padding:1px 6px;margin-left:3px">'+gIcon('sprout','var(--h-4ade80)',11)+' Organic</span>':'')+'</div>'
+      +'<div style="font-size:11px;color:var(--text2)">'+ctEsc(o.va_name||'—')+(o.sale_source==='Organic'?' <span style="font-size:9px;font-weight:700;color:var(--h-4ade80);border:1px solid rgba(var(--r-4ade80),0.35);border-radius:8px;padding:1px 6px;margin-left:3px">'+gIcon('sprout','var(--h-4ade80)',11)+' Organic</span>':'')+'</div>'
       +'<div onclick="event.stopPropagation()">'+finStatusSelect(o,sc)+'</div>'
       +'<div class="proj-row-del" title="Edit" onclick="event.stopPropagation();editSale(\''+o.id+'\')"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z"/></svg></div>'
       +'<div class="proj-row-del" title="Generate Invoice" onclick="event.stopPropagation();openInvoiceModal(\''+o.id+'\')" style="color:var(--yellow)"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="9" y1="13" x2="15" y2="13"/><line x1="9" y1="17" x2="15" y2="17"/></svg></div>'
@@ -7252,10 +7252,10 @@ async function loadFinancePage(){
       return '<div class="table-row" style="grid-template-columns:0.4fr 0.9fr 1.2fr 1.6fr 1fr 1.4fr 32px 32px">'
         +'<div style="color:var(--text3);font-size:11px">'+(expenses.length-i)+'</div>'
         +'<div class="row-date">'+fmtDate(e.expense_date)+'</div>'
-        +'<div style="font-size:11px;color:var(--text2)">'+(e.category||'—')+'</div>'
-        +'<div class="row-name">'+(e.item_name||'—')+'</div>'
+        +'<div style="font-size:11px;color:var(--text2)">'+ctEsc(e.category||'—')+'</div>'
+        +'<div class="row-name">'+ctEsc(e.item_name||'—')+'</div>'
         +'<div style="font-weight:650;color:var(--h-f87171)">'+finPHP(e.amount)+'</div>'
-        +'<div style="font-size:11px;color:var(--text3)">'+(e.notes||'—')+'</div>'
+        +'<div style="font-size:11px;color:var(--text3)">'+ctEsc(e.notes||'—')+'</div>'
         +'<div class="proj-row-del" title="Edit" onclick="editExpense(\''+e.id+'\')" style="color:var(--yellow)"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z"/></svg></div>'
         +'<div class="proj-row-del" title="Delete" onclick="deleteExpense(\''+e.id+'\')"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 01-2 2H7a2 2 0 01-2-2V6M8 6V4a2 2 0 012-2h4a2 2 0 012 2v2"/></svg></div>'
         +'</div>';
@@ -7344,7 +7344,7 @@ async function openInvoiceModal(saleId){
   document.getElementById('inv-unit-price').value=sale.sales_amount||0;
   document.getElementById('inv-discount').value=0;
   document.getElementById('inv-wtax').value=0;
-  document.getElementById('inv-preview-summary').innerHTML='<strong style="color:var(--yellow)">'+(sale.client_name||'—')+'</strong> · '+fmtDate(sale.order_date)+' · '+finPHP(sale.sales_amount)+'<br>Review the details below, then generate the PDF.';
+  document.getElementById('inv-preview-summary').innerHTML='<strong style="color:var(--yellow)">'+ctEsc(sale.client_name||'—')+'</strong> · '+fmtDate(sale.order_date)+' · '+finPHP(sale.sales_amount)+'<br>Review the details below, then generate the PDF.';
   document.getElementById('invoice-modal').classList.add('open');
 }
 
@@ -10386,6 +10386,8 @@ function ctShiftMonth(dir){   // -1 = mas luma, +1 = mas bago
 }
 
 function ctEsc(s){ return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+// Links typed by clients: anything that would run as code instead of opening a page becomes '#'.
+function ctHref(u){ u=String(u==null?'':u); return /^(javascript|data|vbscript):/i.test(u.replace(/[\x00-\x20]/g,''))?'#':ctEsc(u); }
 function ctPeso(n){ return '₱'+(Number(n)||0).toLocaleString('en-PH',{maximumFractionDigits:0}); }
 
 function ctFilteredLogs(){
