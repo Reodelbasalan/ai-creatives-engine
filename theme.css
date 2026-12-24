@@ -351,11 +351,9 @@ svg.tip-on rect[data-tip]:not(:hover) { fill-opacity: .35; }
 .vt-card a.ghost-btn { text-decoration: none; }
 .vt-guide { font-size: 13px; line-height: 1.55; color: var(--text2); background: var(--bg2); border: 1px solid var(--border2); border-radius: 12px; padding: 0 16px; margin-bottom: 16px; max-width: 760px; }
 .vt-guide summary { cursor: pointer; padding: 12px 0; font-weight: 600; color: var(--text); }
-.vt-guide b, .vt-guide th { color: var(--text); font-weight: 600; }
+.vt-guide b { color: var(--text); font-weight: 600; }
 .vt-guide ol { margin: 0 0 14px; padding-left: 20px; }
 .vt-guide li { margin-bottom: 6px; }
-.vt-guide th, .vt-guide td { text-align: left; vertical-align: top; padding: 6px 14px 6px 0; }
-.vt-guide th { white-space: nowrap; }
 .vt-guide p { margin: 12px 0 16px; }
 .vt-warn { font-size: 12.5px; color: var(--h-f59e0b); background: rgba(var(--r-f59e0b), .1); border-radius: 8px; padding: 8px 12px; margin-bottom: 10px; }
 .vt-steps { display: grid; grid-template-columns: repeat(auto-fill, minmax(112px, 1fr)); gap: 4px; margin: 14px 0 16px; }
@@ -367,6 +365,22 @@ svg.tip-on rect[data-tip]:not(:hover) { fill-opacity: .35; }
 .vt-fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr)); gap: 10px 12px; margin-bottom: 14px; }
 .vt-sub { font-size: 13px; font-weight: 600; color: var(--text); margin: 4px 0 8px; }
 .vt-fields input[type="color"] { height: 42px; padding: 5px; cursor: pointer; }
-.vt-actions { flex-wrap: wrap; }
+.vt-card { max-width: 760px; }
+.vt-bar5 { display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px; margin: 14px 0 8px; }
+.vt-bar5 i { height: 6px; border-radius: 3px; background: var(--bg4); }
+.vt-bar5 i.on { background: var(--yellow); }
+.vt-now { font-size: 14px; color: var(--text2); margin-bottom: 14px; }
+.vt-now b { color: var(--text); }
+.vt-count { display: flex; align-items: center; justify-content: space-between; gap: 12px; font-size: 14px; color: var(--text); margin-bottom: 14px; }
+.vt-main { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.vt-main button, .vt-count button { min-height: 44px; }
+.vt-main .vt-go { flex: 1 1 100%; min-height: 54px; justify-content: center; font-size: 16px; }
+.vt-more { margin-top: 12px; }
+.vt-more summary { cursor: pointer; padding: 10px 0; font-size: 13px; font-weight: 600; color: var(--text2); }
+.vt-more .vt-links { margin-bottom: 14px; }
 @media (min-width: 900px) { .vt-steps { grid-template-columns: repeat(5, 1fr); } }
-@media (max-width: 700px) { .vt-card .editor-card-top { flex-direction: column; } }
+@media (max-width: 700px) {
+  #vt-search, .vt-card input, .vt-card select { font-size: 16px !important; min-height: 44px; } /* smaller text makes iPhones zoom in */
+  .vt-main button { flex: 1 1 auto; justify-content: center; }
+  .vt-flat .yellow-btn { width: 100%; min-height: 48px; justify-content: center; }
+}

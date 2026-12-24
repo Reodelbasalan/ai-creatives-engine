@@ -4,12 +4,15 @@
 var VT_STAGES=[
   ['received','Order received'],['production','Creating'],['editing','Editing'],['review','Client review'],['delivered','Delivered']
 ];
+// The one big button on each card: what the editor does next.
+var VT_NEXT={received:'Start creating',production:'Start editing',editing:'Send for client review',review:'Mark as delivered'};
 var VT_STALE_DAYS=2, VT_PAGE=30;
-var vtRows=[], vtNames={}, vtTab='active', vtFocus=null, vtShown=VT_PAGE, vtBusy=false, vtLoadNo=0;
+var vtRows=[], vtNames={}, vtTab='active', vtFocus=null, vtShown=VT_PAGE, vtBusy=false, vtLoadNo=0, vtMovedAt=0;
 
 function vtEsc(s){ return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];}); }
 function vtIndex(stage){ return VT_STAGES.findIndex(function(s){return s[0]===stage;}); }
 function vtLink(t){ return location.origin+'/track/'+t.token; }
+function vtMessage(t){ return 'Hi! You can check the progress of your video anytime here:\n'+vtLink(t)+'\n\nThe page updates every time we move to the next step.'; }
 function vtToday(){ var d=new Date(); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); }
 function vtRow(pid){ return vtRows.find(function(r){return String(r.project.id)===String(pid);}); }
 
@@ -87,33 +90,42 @@ function vtCard(r){
   function f(label,name,attrs,val){ var id='vt-'+name+'-'+pid; return '<div class="form-field"><label class="form-label" for="'+id+'">'+label+'</label><input class="form-input" id="'+id+'" data-f="'+name+'" '+attrs+' value="'+vtEsc(val)+'"/></div>'; }
   function sel(label,name,opts){ var id='vt-'+name+'-'+pid; return '<div class="form-field"><label class="form-label" for="'+id+'">'+label+'</label><select class="form-select" id="'+id+'" data-f="'+name+'">'
     +opts.map(function(o){return '<option value="'+o[0]+'"'+(t[name]===o[0]?' selected':'')+'>'+o[1]+'</option>';}).join('')+'</select></div>'; }
+  var linkField=f(t.stage==='editing'?'Finished video link':'Video link','video_url','type="url" inputmode="url" placeholder="Paste the Google Drive link"',t.video_url), atEdit=t.stage==='editing';
   return '<div class="editor-card vt-card" data-pid="'+pid+'">'
-    +'<div class="editor-card-top"><div><div class="editor-card-name">'+vtEsc(p.client_name)+'</div><div class="vt-meta">'+who+' · Updated '+vtEsc(new Date(t.updated_at).toLocaleString('en-PH',{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}))+(t.revision?' · Revision '+t.revision:'')+'</div></div>'
-    +'<div class="vt-links"><button type="button" class="ghost-btn" data-vt="copy">Copy link</button><button type="button" class="ghost-btn" data-vt="message">Copy message</button><a class="ghost-btn" href="'+vtEsc(vtLink(t))+'" target="_blank" rel="noopener">View as client</a></div></div>'
+    +'<div class="editor-card-name">'+vtEsc(p.client_name)+'</div>'
+    +'<div class="vt-meta">'+(currentUserRole==='admin'?who+' · ':'')+'Updated '+vtEsc(new Date(t.updated_at).toLocaleString('en-PH',{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}))+(t.revision?' · Revision '+t.revision:'')+'</div>'
+    +'<div class="vt-bar5" aria-hidden="true">'+VT_STAGES.map(function(s,n){return '<i class="'+(n<=i?'on':'')+'"></i>';}).join('')+'</div>'
+    +'<div class="vt-now">Step '+(i+1)+' of '+VT_STAGES.length+': <b class="now">'+VT_STAGES[i][1]+'</b></div>'
     +vtWarnings(r).map(function(w){return '<div class="vt-warn">'+vtEsc(w)+'</div>';}).join('')
-    +'<div class="vt-steps" role="group" aria-label="Current stage">'+steps+'</div>'
-    +'<div class="vt-fields">'
+    +(t.videos_total>1&&next?'<div class="vt-count"><span>'+t.videos_done+' of '+t.videos_total+' videos finished</span>'+(t.videos_done<t.videos_total?'<button type="button" class="ghost-btn" data-vt="plus">+1 finished</button>':'')+'</div>':'')
+    +(atEdit?linkField:'')
+    +'<div class="vt-main">'
+    +(next?'<button type="button" class="yellow-btn vt-go" data-vt="stage" data-v="'+next[0]+'">'+VT_NEXT[t.stage]+'</button>':'')
+    +(t.stage==='review'||t.stage==='delivered'?'<button type="button" class="ghost-btn" data-vt="revise">Client wants changes</button>':'')
+    +(r.undo?'<button type="button" class="ghost-btn" data-vt="undo">Undo</button>':'')
+    +'<button type="button" class="ghost-btn" data-vt="message">Copy message for client</button></div>'
+    +'<details class="vt-more"'+(r.open?' open':'')+'><summary>More options</summary>'
+    +'<div class="vt-links"><button type="button" class="ghost-btn" data-vt="copy">Copy link only</button><a class="ghost-btn" href="'+vtEsc(vtLink(t))+'" target="_blank" rel="noopener">View as client</a></div>'
+    +'<div class="vt-sub">Go to a different step</div><div class="vt-steps" role="group" aria-label="Go to a different step">'+steps+'</div>'
+    +'<div class="vt-sub">Details the client sees</div><div class="vt-fields">'
     +f('What we are making','title','maxlength="120" placeholder="e.g. 3 product ads"',t.title)
     +f('Target date','eta','type="date"',t.eta)
     +f('Videos finished','videos_done','type="number" min="0" inputmode="numeric"',t.videos_done)
     +f('Videos in total','videos_total','type="number" min="1" inputmode="numeric"',t.videos_total)
-    +f('Video link (client sees it at Client review)','video_url','type="url" placeholder="https://drive.google.com/..."',t.video_url)
-    +f('Note to client (visible to them)','note','maxlength="500" placeholder="e.g. Finishing the captions today"',t.note)
+    +(atEdit?'':linkField)
+    +f('Note to client','note','maxlength="500" placeholder="e.g. Finishing the captions today"',t.note)
     +'</div><div class="vt-sub">How the client page looks</div><div class="vt-fields">'
     +f('Client brand color','accent','type="color"',t.accent)
     +sel('Animation','design',[['story','Mascot story'],['map','Map ride'],['factory','Video factory']])
     +sel('Background','look',[['dark','Dark'],['light','Light']])
     +sel('Language','lang',[['en','English'],['tl','Taglish']])
-    +'</div><div class="editor-card-actions vt-actions">'
-    +(next?'<button type="button" class="yellow-btn" data-vt="stage" data-v="'+next[0]+'">Move to '+next[1]+'</button>':'')
-    +(t.stage==='review'||t.stage==='delivered'?'<button type="button" class="ghost-btn" data-vt="revise">Client wants changes</button>':'')
-    +'<button type="button" class="ghost-btn" data-vt="save">Save details only</button></div></div>';
+    +'</div><button type="button" class="yellow-btn" data-vt="save">Save details</button></details></div>';
 }
 
 /* Reads the card's fields. Returns null (after telling the editor) if something is off. */
 function vtRead(card){
   var v={}; card.querySelectorAll('[data-f]').forEach(function(i){v[i.dataset.f]=i.value.trim();});
-  function bad(name,msg){ showNotif(msg,'error'); card.querySelector('[data-f="'+name+'"]').focus(); return null; }
+  function bad(name,msg){ vtPoint(card,name,msg); return null; }
   var total=Number(v.videos_total),done=Number(v.videos_done||0);
   if(!Number.isInteger(total)||total<1||total>500) return bad('videos_total','Videos in total must be from 1 to 500.');
   if(!Number.isInteger(done)||done<0||done>total) return bad('videos_done','Videos finished cannot be more than the total.');
@@ -121,12 +133,16 @@ function vtRead(card){
   return {title:v.title||null,eta:v.eta||null,note:v.note||null,video_url:v.video_url||null,videos_total:total,videos_done:done,accent:v.accent.toLowerCase(),design:v.design,look:v.look,lang:v.lang};
 }
 
+function vtPoint(card,name,msg){ // show the message and take the editor to the field, even if it is folded away
+  var i=card.querySelector('[data-f="'+name+'"]'),d=i.closest('details'); if(d) d.open=true;
+  showNotif(msg,'error'); i.focus();
+}
+
 async function vtSave(card,stage,revise){
   var r=vtRow(card.dataset.pid),t=r.track,patch=vtRead(card); if(!patch) return;
   var moving=stage&&stage!==t.stage;
   if((stage==='review'||stage==='delivered')&&!patch.video_url){
-    showNotif('Add the video link first. The client will look for it at this stage.','error');
-    card.querySelector('[data-f="video_url"]').focus(); return;
+    return vtPoint(card,'video_url','Paste the video link first, so the client can watch it.');
   }
   if(moving){
     patch.stage=stage;
@@ -136,9 +152,21 @@ async function vtSave(card,stage,revise){
   }
   var res=await sb.from('video_tracking').update(patch).eq('id',t.id).select().maybeSingle();
   if(res.error||!res.data){ showNotif('Not saved: '+(res.error?res.error.message:'you do not have access to this project.'),'error'); return; }
+  r.undo=moving?{stage:t.stage,revision:t.revision,note:t.note,videos_done:t.videos_done}:null;
+  if(moving) vtMovedAt=Date.now();
   r.track=res.data;
   showNotif(moving?'Client now sees: '+VT_STAGES[vtIndex(stage)][1]:'Saved. The client page is updated.','success');
   if(moving) logActivity('TRACKING_UPDATE',(r.project.client_name||'')+' — '+VT_STAGES[vtIndex(stage)][1]);
+  vtRedraw(r);
+}
+
+// Wrong tap: put the client page back to how it was.
+async function vtUndo(card){
+  var r=vtRow(card.dataset.pid),res=await sb.from('video_tracking').update(r.undo).eq('id',r.track.id).select().maybeSingle();
+  if(res.error||!res.data){ showNotif('Not undone: '+(res.error?res.error.message:'you do not have access to this project.'),'error'); return; }
+  r.track=res.data; r.undo=null; vtMovedAt=Date.now();
+  showNotif('Undone. Client now sees: '+VT_STAGES[vtIndex(r.track.stage)][1],'success');
+  logActivity('TRACKING_UPDATE',(r.project.client_name||'')+' — back to '+VT_STAGES[vtIndex(r.track.stage)][1]);
   vtRedraw(r);
 }
 
@@ -146,7 +174,8 @@ async function vtSave(card,stage,revise){
 function vtRedraw(r){
   var id=String(r.project.id);
   var el=Array.prototype.find.call(document.querySelectorAll('#vt-list .vt-card'),function(c){return c.dataset.pid===id;});
-  if(el) el.outerHTML=vtCard(r);
+  if(!el) return;
+  var d=el.querySelector('details'); r.open=!!(d&&d.open); el.outerHTML=vtCard(r);
 }
 
 async function vtCreate(card){
@@ -162,7 +191,7 @@ async function vtCreate(card){
   }
   r.track=res.data; vtFocus=String(r.project.id);
   logActivity('TRACKING_CREATED',r.project.client_name||'');
-  vtRender(); vtCopy(vtLink(r.track),'Tracking link created and copied');
+  vtRender(); vtCopy(vtMessage(r.track),'Link created. Message copied, paste it in the client chat.');
 }
 
 function vtCopy(text,ok){
@@ -181,11 +210,14 @@ document.addEventListener('DOMContentLoaded',function(){
     if(act==='refresh') return loadClientTracking();
     var r=vtRow(card.dataset.pid);
     if(act==='copy') return vtCopy(vtLink(r.track),'Link copied');
-    if(act==='message') return vtCopy('Hi! You can check the progress of your video anytime here:\n'+vtLink(r.track)+'\n\nThe page updates every time we move to the next step.','Message copied. Paste it in the chat.');
+    if(act==='message') return vtCopy(vtMessage(r.track),'Message copied. Paste it in the client chat.');
+    if((act==='stage'||act==='revise')&&Date.now()-vtMovedAt<1200) return; // a double tap must not skip a step
     vtBusy=true; b.disabled=true;
     try{
       if(act==='create') await vtCreate(card);
       if(act==='save') await vtSave(card);
+      if(act==='undo') await vtUndo(card);
+      if(act==='plus'){ var n=card.querySelector('[data-f="videos_done"]'),was=n.value; n.value=r.track.videos_done+1; await vtSave(card); if(n.isConnected) n.value=was; }
       if(act==='stage') await vtSave(card,b.dataset.v);
       if(act==='revise') await vtSave(card,'editing',true);
     }catch(err){ showNotif('Not saved: '+(err&&err.message||err),'error'); }
