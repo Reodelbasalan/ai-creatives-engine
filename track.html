@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
 <meta name="referrer" content="no-referrer">
-<meta name="theme-color" content="#12100c">
+<meta name="theme-color" content="#120629">
 <meta property="og:title" content="Track your video">
 <meta property="og:description" content="See which step your video is on right now.">
 <title>Track your video</title>
@@ -13,14 +13,14 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,400..800&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#12100c;--track:#1d1a14;--clip:#2b271e;--line:#3a3529;--ink:#f7f2e6;--soft:#b9b09c;--gold:#ffc527}
-[data-look=light]{--bg:#faf9f6;--track:#efece5;--clip:#e0dcd2;--line:#cbc5b8;--ink:#1b1812;--soft:#635c4e}
-[data-look=light] header img{background:#12100c;border-radius:14px;padding:6px}
+:root{--bg:#120629;--track:#1f0d45;--clip:#2f1762;--line:#4a2f85;--ink:#f6f2fb;--soft:#bcaedb;--gold:#ffc527;--sky:#d9c6ff;--ground:#9b63e8}
+[data-look=light]{--bg:#f8f5fd;--track:#ece4f9;--clip:#dccff3;--line:#c5b3e6;--ink:#1c0a42;--soft:#5f5180}
+[data-look=light] header img{background:#2b0f5c;border-radius:12px;padding:10px 14px}
 *{box-sizing:border-box;margin:0}
-body{background:var(--bg);color:var(--ink);font:400 16px/1.55 Archivo,system-ui,sans-serif;min-height:100vh;-webkit-font-smoothing:antialiased}
+body{background:var(--bg) radial-gradient(120% 560px at 50% 0,rgba(155,99,232,.3),transparent) no-repeat;color:var(--ink);font:400 16px/1.55 Archivo,system-ui,sans-serif;min-height:100vh;-webkit-font-smoothing:antialiased}
 .wrap{max-width:880px;margin:0 auto;padding:20px 20px 64px}
-header{display:flex;align-items:center;gap:14px;margin-bottom:48px}
-header img{width:76px;height:auto}
+header{display:flex;align-items:center;flex-wrap:wrap;gap:14px 22px;margin-bottom:44px}
+header img{width:190px;height:auto}
 .client{font-weight:650;line-height:1.3;overflow-wrap:anywhere}
 .what{color:var(--soft);font-size:14px;overflow-wrap:anywhere}
 h1{font-size:clamp(32px,7vw,58px);line-height:1.04;font-weight:750;font-stretch:115%;letter-spacing:-.02em;text-wrap:balance;max-width:16ch}
@@ -130,7 +130,7 @@ li time,li span+span{font-variant-numeric:tabular-nums;font-weight:400;font-size
 <body>
 <div class="wrap">
   <header>
-    <img src="/track-logo.webp" width="240" height="222" alt="AdGenius">
+    <img src="/track-logo.webp?v=2" width="492" height="154" alt="Viral UGC Promoter">
     <div><div class="client" id="client"></div><div class="what" id="what"></div></div>
   </header>
   <main>
@@ -188,12 +188,12 @@ function ratio(a,b){var x=lum(a),y=lum(b);return (Math.max(x,y)+.05)/(Math.min(x
 function mix(a,b,p){return a.map(function(x,i){return Math.round(x+(b[i]-x)*p);});}
 function css(c){return 'rgb('+c.join(',')+')';}
 function paint(d){
-  var light=d.look==='light',root=document.documentElement,bg=light?[250,249,246]:[18,16,12],to=light?[0,0,0]:[255,255,255];
-  var raw=rgb(/^#[0-9a-f]{6}$/i.test(d.accent||'')?d.accent:'#ffc527'),c=raw;
+  var light=d.look==='light',root=document.documentElement,bg=light?[248,245,253]:[18,6,41],to=light?[0,0,0]:[255,255,255];
+  var raw=rgb(/^#[0-9a-f]{6}$/i.test(d.accent||'')?d.accent:'#ffc527'),c=light&&css(raw)==='rgb(255,197,39)'?[96,46,159]:raw; // our gold is too pale on light, so use our purple there
   for(var p=.05;ratio(c,bg)<4.5&&p<=1;p+=.05)c=mix(raw,to,p);
   root.dataset.look=light?'light':'dark';
   root.style.setProperty('--gold',css(c)); 
-  root.style.setProperty('--prop',css(raw)); root.style.setProperty('--sky',css(mix(raw,[255,255,255],.76))); root.style.setProperty('--ground',css(mix(raw,[255,255,255],.45)));
+  root.style.setProperty('--prop',css(raw));
   root.style.setProperty('--on-gold',ratio(c,[20,18,14])>ratio(c,[255,255,255])?'#14120e':'#fff');
   document.querySelector('meta[name=theme-color]').content=css(bg);
 }
