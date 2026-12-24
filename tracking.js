@@ -90,6 +90,25 @@ function vtWarnings(r){
   return w;
 }
 
+/* The finished video, playable on the card. Drive files must be shared as "Anyone with the link".
+   It sits in a closed <details>, so nothing loads until someone opens it. */
+function vtVideo(url){
+  var u; try{ u=new URL(url); }catch(e){ return ''; }
+  if(!/^https?:$/.test(u.protocol)) return '';
+  var h=u.hostname.replace(/^www\./,''),p=u.pathname,m,src='',player;
+  if(h==='drive.google.com'){
+    if((m=/\/folders\/([\w-]+)/.exec(p))) src='https://drive.google.com/embeddedfolderview?id='+m[1]+'#grid';
+    else if((m=/\/file\/(?:u\/\d+\/)?d\/([\w-]+)/.exec(p)||/^([\w-]+)$/.exec(u.searchParams.get('id')||''))) src='https://drive.google.com/file/d/'+m[1]+'/preview';
+  } else if(h==='youtu.be'||h==='youtube.com'||h==='m.youtube.com'){
+    m=/^([\w-]{6,20})$/.exec(h==='youtu.be'?p.slice(1):u.searchParams.get('v')||p.replace(/^\/(shorts|embed|live)\//,''));
+    if(m) src='https://www.youtube-nocookie.com/embed/'+m[1];
+  }
+  if(src) player='<iframe class="vt-player" src="'+vtEsc(src)+'" title="Video" loading="lazy" allow="fullscreen; encrypted-media" allowfullscreen></iframe>';
+  else if(/\.(mp4|webm|mov|m4v)$/i.test(p)) player='<video class="vt-player" src="'+vtEsc(u.href)+'" controls playsinline preload="none"></video>';
+  else player='<div class="vt-warn">This link cannot play here ('+vtEsc(h)+'). Check that it is the video\'s Google Drive link.</div>';
+  return '<details class="vt-watch"><summary>Watch the video</summary>'+player+'<a class="ghost-btn" href="'+vtEsc(u.href)+'" target="_blank" rel="noopener">Open in a new tab</a></details>';
+}
+
 function vtCard(r){
   var p=r.project,t=r.track,pid=vtEsc(p.id);
   var who='Editor: '+vtEsc(vtNames[p.assigned_to]||'Unassigned');
@@ -111,6 +130,7 @@ function vtCard(r){
     +vtWarnings(r).map(function(w){return '<div class="vt-warn">'+vtEsc(w)+'</div>';}).join('')
     +(currentUserRole==='admin'&&!t.project_id?'<div class="form-field vt-who"><label class="form-label" for="vt-who-'+pid+'">Editor</label><select class="form-select" id="vt-who-'+pid+'" data-vt-who>'+vtEditorOptions(p.assigned_to)+'</select></div>':'')
     +(t.videos_total>1&&next?'<div class="vt-count"><span>'+t.videos_done+' of '+t.videos_total+' videos finished</span>'+(t.videos_done<t.videos_total?'<button type="button" class="ghost-btn" data-vt="plus">+1 finished</button>':'')+'</div>':'')
+    +(t.video_url?vtVideo(t.video_url):'')
     +(atEdit?linkField:'')
     +'<div class="vt-main">'
     +(next?'<button type="button" class="yellow-btn vt-go" data-vt="stage" data-v="'+next[0]+'">'+VT_NEXT[t.stage]+'</button>':'')
@@ -188,7 +208,7 @@ function vtRedraw(r){
   var id=String(r.project.id);
   var el=Array.prototype.find.call(document.querySelectorAll('#vt-list .vt-card'),function(c){return c.dataset.pid===id;});
   if(!el) return;
-  var d=el.querySelector('details'); r.open=!!(d&&d.open); el.outerHTML=vtCard(r);
+  var d=el.querySelector('.vt-more'); r.open=!!(d&&d.open); el.outerHTML=vtCard(r);
 }
 
 async function vtCreate(card){

@@ -379,6 +379,9 @@ svg.tip-on rect[data-tip]:not(:hover) { fill-opacity: .35; }
 .vt-main { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
 .vt-main button, .vt-count button { min-height: 44px; }
 .vt-main .vt-go { flex: 1 1 100%; min-height: 54px; justify-content: center; font-size: 16px; }
+.vt-watch { margin-bottom: 14px; }
+.vt-watch summary { cursor: pointer; padding: 10px 0; font-size: 14px; font-weight: 600; color: var(--text); }
+.vt-player { display: block; width: 100%; height: min(70vh, 560px); border: 0; border-radius: 12px; background: #14120c; margin-bottom: 10px; }
 .vt-more { margin-top: 12px; }
 .vt-more summary { cursor: pointer; padding: 10px 0; font-size: 13px; font-weight: 600; color: var(--text2); }
 .vt-more .vt-links { margin-bottom: 14px; }
