@@ -102,6 +102,7 @@ function vtCard(r){
     +f('Note to client (visible to them)','note','maxlength="500" placeholder="e.g. Finishing the captions today"',t.note)
     +'</div><div class="vt-sub">How the client page looks</div><div class="vt-fields">'
     +f('Client brand color','accent','type="color"',t.accent)
+    +sel('Animation','design',[['story','Mascot story'],['map','Map ride'],['factory','Video factory']])
     +sel('Background','look',[['dark','Dark'],['light','Light']])
     +sel('Language','lang',[['en','English'],['tl','Taglish']])
     +'</div><div class="editor-card-actions vt-actions">'
@@ -118,7 +119,7 @@ function vtRead(card){
   if(!Number.isInteger(total)||total<1||total>500) return bad('videos_total','Videos in total must be from 1 to 500.');
   if(!Number.isInteger(done)||done<0||done>total) return bad('videos_done','Videos finished cannot be more than the total.');
   if(v.video_url&&!/^https?:\/\//i.test(v.video_url)) return bad('video_url','The video link must start with https://');
-  return {title:v.title||null,eta:v.eta||null,note:v.note||null,video_url:v.video_url||null,videos_total:total,videos_done:done,accent:v.accent.toLowerCase(),look:v.look,lang:v.lang};
+  return {title:v.title||null,eta:v.eta||null,note:v.note||null,video_url:v.video_url||null,videos_total:total,videos_done:done,accent:v.accent.toLowerCase(),design:v.design,look:v.look,lang:v.lang};
 }
 
 async function vtSave(card,stage,revise){

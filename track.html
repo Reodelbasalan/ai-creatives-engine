@@ -13,7 +13,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,400..800&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#12100c;--track:#1d1a14;--clip:#2b271e;--line:#3a3529;--ink:#f7f2e6;--soft:#b9b09c;--gold:#ffc527;--gold-deep:#a87400}
+:root{--bg:#12100c;--track:#1d1a14;--clip:#2b271e;--line:#3a3529;--ink:#f7f2e6;--soft:#b9b09c;--gold:#ffc527}
 [data-look=light]{--bg:#faf9f6;--track:#efece5;--clip:#e0dcd2;--line:#cbc5b8;--ink:#1b1812;--soft:#635c4e}
 [data-look=light] header img{background:#12100c;border-radius:14px;padding:6px}
 *{box-sizing:border-box;margin:0}
@@ -28,21 +28,82 @@ h1{font-size:clamp(32px,7vw,58px);line-height:1.04;font-weight:750;font-stretch:
 .watch{display:inline-block;margin-top:24px;background:var(--gold);color:var(--on-gold);font-weight:700;font-size:17px;text-decoration:none;padding:14px 26px;border-radius:8px}
 .watch:hover{filter:brightness(1.08)}
 a:focus-visible,button:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
-/* the timeline: one clip per stage, the playhead sits on the current one */
-.timeline{position:relative;margin:44px 0 12px;background:var(--track);border-radius:10px;padding:22px 8px 8px;
-  background-image:repeating-linear-gradient(90deg,var(--line) 0 1px,transparent 1px 12px);background-size:100% 7px;background-repeat:no-repeat;background-position:8px 8px}
-.clips{display:flex;gap:3px;height:64px}
-.clip{position:relative;flex:var(--w) 1 0;min-width:0;background:var(--clip);border-radius:5px;overflow:hidden}
-.clip svg{position:absolute;inset:0;width:100%;height:100%;fill:var(--line)}
-.clip.done{background:var(--gold-deep)}.clip.done svg{fill:var(--gold)}
-.clip.now{background:var(--gold-dim);box-shadow:inset 0 0 0 2px var(--gold)}.clip.now svg{fill:var(--gold);animation:play 1.5s ease-in-out infinite alternate}
-@keyframes play{from{transform:scaleY(.72)}to{transform:scaleY(1.12)}}
-.confetti{position:fixed;inset:0;overflow:hidden;pointer-events:none}
-.confetti i{position:absolute;top:-20px;width:9px;height:15px;border-radius:2px;background:var(--gold);animation:fall 3.6s cubic-bezier(.3,.2,.7,1) both}
-@keyframes fall{to{transform:translate(var(--x),110vh) rotate(var(--r))}}
-.head{position:absolute;top:8px;bottom:0;left:0;width:2px;margin-left:-1px;background:var(--ink)}
-.head.glide{transition:transform .9s cubic-bezier(.3,.8,.3,1)}
-.head::before{content:"";position:absolute;top:-2px;left:-6px;width:14px;height:13px;background:var(--ink);clip-path:polygon(0 0,100% 0,100% 55%,50% 100%,0 55%)}
+/* SCENES: drawings are in track-scenes.js */
+.scene{margin:36px 0 0;border-radius:20px;overflow:hidden;aspect-ratio:5/3;background:linear-gradient(var(--sky) 85%,var(--ground) 85%)}
+.scene svg{display:block;width:100%;height:100%}
+.bob{animation:bob 2.2s ease-in-out infinite}
+.float{animation:bob 3.1s ease-in-out infinite reverse}
+.rock{animation:rock 5s ease-in-out infinite}
+.blink{animation:blink 4.2s infinite}
+.wave{animation:wave .7s ease-in-out infinite alternate}
+.twinkle{animation:twinkle 1.9s ease-in-out infinite alternate}
+.glow{animation:glow 1.3s ease-in-out infinite alternate}
+.pulse{animation:pulse 1s ease-in-out infinite alternate}
+.spin{animation:spin 1.6s linear infinite}
+.sway{animation:rock 2.6s ease-in-out infinite}
+.jiggle{animation:jiggle .45s ease-in-out infinite alternate}
+.puff{animation:puff .9s ease-out infinite}
+.rec{animation:rec 1s steps(2,jump-none) infinite}
+.clap{animation:clap 2.4s infinite}
+.pop{animation:pop 4s infinite both}.p1{animation-delay:.6s}.p2{animation-delay:1.2s}
+.write{stroke-dasharray:1 1;animation:write 5s infinite both}.w1{animation-name:write1}.w2{animation-name:write2}.w3{animation-name:write3}
+.scribble{animation:scribble 5s infinite}
+.type{animation:type .28s ease-in-out infinite alternate}.t2{animation-delay:-.28s}
+.scrub{animation:scrub 3.4s linear infinite}
+.cut{animation:cut 3.4s infinite}.c1{animation-delay:.9s}.c2{animation-delay:1.8s}
+.snipA{animation:snip .6s ease-in-out infinite alternate}.snipB{animation:snip .6s ease-in-out infinite alternate-reverse}
+.inspect{animation:inspect 4.4s ease-in-out infinite}
+.heart{animation:heart 2.7s ease-out infinite both}.h1{animation-delay:.9s}.h2{animation-delay:1.8s}
+.ping{animation:ping 1.6s ease-out infinite}
+.slow{animation-duration:5s}.back{animation-direction:reverse}
+.belt{animation:belt .8s linear infinite}
+.goin{animation:goin 4s linear infinite}.goout{animation:goout 4s linear infinite both}
+.hum{animation:hum .16s linear infinite alternate}
+.lever{animation:lever 4s ease-in-out infinite}
+.scene.full{background:var(--sky)}.scene.full+.road+.count{margin-top:14px}
+.arrive{animation:arrive 2s cubic-bezier(.2,.7,.3,1) both}
+@keyframes bob{50%{transform:translateY(-6px)}}
+@keyframes rock{0%,100%{transform:rotate(-3deg)}50%{transform:rotate(3deg)}}
+@keyframes blink{0%,93%,100%{transform:scaleY(1)}96%{transform:scaleY(.08)}}
+@keyframes wave{from{transform:rotate(-12deg)}to{transform:rotate(20deg)}}
+@keyframes twinkle{from{transform:scale(.6)}to{transform:scale(1.1)}}
+@keyframes glow{from{opacity:.35}to{opacity:.9}}
+@keyframes pulse{from{transform:scale(.94)}to{transform:scale(1.1)}}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes jiggle{from{transform:translateY(0)}to{transform:translateY(-2px)}}
+@keyframes puff{from{transform:scale(.4);opacity:.9}to{transform:translateX(-14px) scale(1.4);opacity:0}}
+@keyframes rec{from{opacity:1}to{opacity:.15}}
+@keyframes clap{0%,55%,70%,100%{transform:rotate(-24deg)}62%{transform:rotate(0)}}
+@keyframes pop{0%,8%{transform:scale(0)}16%{transform:scale(1.3)}22%,92%{transform:scale(1)}100%{transform:scale(0)}}
+@keyframes write{0%{stroke-dashoffset:1}20%,96%{stroke-dashoffset:0;opacity:1}100%{stroke-dashoffset:0;opacity:0}}
+@keyframes write1{0%,20%{stroke-dashoffset:1}40%,96%{stroke-dashoffset:0;opacity:1}100%{stroke-dashoffset:0;opacity:0}}
+@keyframes write2{0%,40%{stroke-dashoffset:1}60%,96%{stroke-dashoffset:0;opacity:1}100%{stroke-dashoffset:0;opacity:0}}
+@keyframes write3{0%,60%{stroke-dashoffset:1}80%,96%{stroke-dashoffset:0;opacity:1}100%{stroke-dashoffset:0;opacity:0}}
+@keyframes scribble{0%,100%{transform:translate(8px,-54px)}19%{transform:translate(70px,-51px)}21%{transform:translate(7px,-38px)}39%{transform:translate(69px,-35px)}41%{transform:translate(6px,-22px)}59%{transform:translate(68px,-19px)}61%{transform:translate(5px,-6px)}79%,90%{transform:translate(44px,-4px)}}
+@keyframes type{from{transform:translateY(0)}to{transform:translateY(-5px)}}
+@keyframes scrub{to{transform:translateX(122px)}}
+@keyframes cut{0%,12%,100%{transform:translateY(0)}6%{transform:translateY(-3px)}}
+@keyframes snip{from{transform:rotate(-9deg)}to{transform:rotate(9deg)}}
+@keyframes inspect{0%,100%{transform:translate(0,0)}35%{transform:translate(74px,-12px)}65%{transform:translate(52px,24px)}}
+@keyframes heart{0%{transform:translateY(12px);opacity:0}25%{opacity:1}100%{transform:translateY(-44px);opacity:0}}
+@keyframes ping{from{transform:scale(.6);opacity:1}to{transform:scale(1.8);opacity:0}}
+@keyframes belt{to{transform:translateX(28px)}}
+@keyframes goin{from{transform:translateX(-50px)}45%,100%{transform:translateX(160px)}}
+@keyframes goout{0%,50%{transform:translateX(200px)}100%{transform:translateX(420px)}}
+@keyframes hum{from{transform:rotate(-.5deg)}to{transform:rotate(.5deg)}}
+@keyframes lever{0%,38%,60%,100%{transform:rotate(0)}48%{transform:rotate(-34deg)}}
+@keyframes arrive{from{transform:translateX(-300px)}to{transform:none}}
+/* the road: one stop per stage, the rider waits at the current one */
+.road{position:relative;height:104px;margin-bottom:10px}
+.lane{position:absolute;left:0;right:0;bottom:8px;height:22px;border-radius:11px;background:var(--clip)}
+.lane::after{content:"";position:absolute;left:14px;right:14px;top:10px;height:2px;background:repeating-linear-gradient(90deg,var(--soft) 0 10px,transparent 10px 20px);opacity:.55}
+.ridden{position:absolute;left:0;top:0;bottom:0;border-radius:11px;background:var(--gold)}
+.stop{position:absolute;z-index:1;top:3px;width:16px;height:16px;margin-left:-8px;border-radius:50%;background:var(--bg);border:3px solid var(--line)}
+.stop.done{border-color:var(--bg);background:var(--bg)}
+.stop.done::after{content:"";position:absolute;left:3px;top:0;width:3px;height:6px;border:solid var(--gold);border-width:0 2px 2px 0;transform:rotate(45deg)}
+.rider{position:absolute;z-index:2;bottom:16px;width:88px;margin-left:-44px}
+.rider svg{display:block;width:100%;overflow:visible}
+.glide .rider{transition:left 1.6s cubic-bezier(.4,.1,.3,1)}.glide .ridden{transition:width 1.6s cubic-bezier(.4,.1,.3,1)}
 .count{color:var(--soft);font-size:14px}
 .facts{display:flex;flex-wrap:wrap;gap:20px 48px;margin:32px 0 0}
 .facts dt{color:var(--soft);font-size:14px}
@@ -57,8 +118,8 @@ li.done{color:var(--ink)}li.now{color:var(--gold);font-weight:700}
 li time,li span+span{font-variant-numeric:tabular-nums;font-weight:400;font-size:15px;text-align:right;flex-shrink:0}
 .live{color:var(--soft);font-size:14px;margin-top:28px}
 [hidden]{display:none!important}
-@media(min-width:700px){.clips{height:88px}header{margin-bottom:64px}}
-@media(prefers-reduced-motion:reduce){.head.glide{transition:none}.clip.now svg{animation:none}}
+@media(min-width:700px){.scene{aspect-ratio:auto;height:340px}.rider{width:112px;margin-left:-56px}.road{height:122px}header{margin-bottom:64px}}
+@media(prefers-reduced-motion:reduce){.scene *,.road *{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
@@ -71,7 +132,8 @@ li time,li span+span{font-variant-numeric:tabular-nums;font-weight:400;font-size
     <div aria-live="polite"><h1 id="title">Finding your video...</h1><p class="lead" id="lead"></p></div>
     <a class="watch" id="watch" target="_blank" rel="noopener noreferrer" hidden>Watch your video</a>
     <div id="body" hidden>
-      <div class="timeline" id="timeline" aria-hidden="true"><div class="clips" id="clips"></div><div class="head" id="head"></div></div>
+      <div class="scene" id="scene" aria-hidden="true"></div>
+      <div class="road" id="road" aria-hidden="true"><div class="lane" id="lane"></div><div class="rider" id="rider"></div></div>
       <p class="count" id="count"></p>
       <dl class="facts" id="facts"></dl>
       <div class="note" id="note" hidden><b>From the team</b><span></span></div>
@@ -81,9 +143,10 @@ li time,li span+span{font-variant-numeric:tabular-nums;font-weight:400;font-size
     </div>
   </main>
 </div>
+<script src="/track-scenes.js"></script>
 <script>
-// Stage keys must match tracking.js and supabase/video-tracking.sql. The number = clip width.
-var STAGES=[['received',1],['script',1.4],['production',2.1],['editing',2.6],['qc',1],['review',1.4],['delivered',1]];
+// Stage keys must match tracking.js and supabase/video-tracking.sql. Drawings: track-scenes.js.
+var STAGES=['received','script','production','editing','qc','review','delivered'];
 var TEXT={
  en:{
   received:['Order received','We have your order','Your project is in line. We are going over your details and materials.'],
@@ -111,15 +174,10 @@ var TEXT={
 var t=TEXT.en;
 var API='https://csyrwvimhvhqurqlrkkw.supabase.co/rest/v1/rpc/get_video_tracking';
 var KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImNzeXJ3dmltaHZocXVycWxya2t3Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODE0MDE1ODUsImV4cCI6MjA5Njk3NzU4NX0.APMpi2u9sbzuWNJ1-y__FDMCxYb1KPoe11K_Xjnl4p0';
-var token=(location.pathname.match(/\/track\/([0-9a-f]{32})\/?$/)||[])[1], last='', shown=false, timer, prev;
+var token=(location.pathname.match(/\/track\/([0-9a-f]{32})\/?$/)||[])[1], last='', shown=false, timer, prev, look;
 function $(id){return document.getElementById(id);}
 function el(tag,cls,text){var e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e;}
 function when(s){return new Date(s).toLocaleString('en-PH',{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'});}
-function wave(seed){ // clip texture, same shape on every visit
-  var d='',h=seed*97+13;
-  for(var i=0;i<40;i++){h=(h*1103515245+12345)%2147483648;var a=8+(h/2147483648)*34*(.55+.45*Math.sin(i/4+seed));d+='M'+i*2.5+' '+(50-a)+'h1.3v'+2*a+'h-1.3z';}
-  return '<svg viewBox="0 0 100 100" preserveAspectRatio="none"><path d="'+d+'"/></svg>';
-}
 // Client's own color. It is lightened or darkened only as far as needed to stay readable.
 function rgb(h){return [1,3,5].map(function(i){return parseInt(h.substr(i,2),16);});}
 function lum(c){var v=c.map(function(x){x/=255;return x<=.03928?x/12.92:Math.pow((x+.055)/1.055,2.4);});return .2126*v[0]+.7152*v[1]+.0722*v[2];}
@@ -131,8 +189,9 @@ function paint(d){
   var raw=rgb(/^#[0-9a-f]{6}$/i.test(d.accent||'')?d.accent:'#ffc527'),c=raw;
   for(var p=.05;ratio(c,bg)<4.5&&p<=1;p+=.05)c=mix(raw,to,p);
   root.dataset.look=light?'light':'dark';
-  root.style.setProperty('--gold',css(c)); root.style.setProperty('--gold-deep',css(mix(c,bg,light?.45:.38)));
-  root.style.setProperty('--gold-dim',css(mix(c,bg,light?.82:.72))); root.style.setProperty('--on-gold',ratio(c,[20,18,14])>ratio(c,[255,255,255])?'#14120e':'#fff');
+  root.style.setProperty('--gold',css(c)); 
+  root.style.setProperty('--prop',css(raw)); root.style.setProperty('--sky',css(mix(raw,[255,255,255],.76))); root.style.setProperty('--ground',css(mix(raw,[255,255,255],.45)));
+  root.style.setProperty('--on-gold',ratio(c,[20,18,14])>ratio(c,[255,255,255])?'#14120e':'#fff');
   document.querySelector('meta[name=theme-color]').content=css(bg);
 }
 function confetti(){
@@ -141,17 +200,12 @@ function confetti(){
   for(var i=0;i<36;i++){var s=el('i');s.style.cssText='left:'+Math.random()*100+'%;animation-delay:'+Math.random()*.9+'s;--x:'+(Math.random()*160-80)+'px;--r:'+(Math.random()*900-450)+'deg;opacity:'+(.5+Math.random()*.5);box.append(s);}
   document.body.append(box); setTimeout(function(){box.remove();},5000);
 }
-function placeHead(){
-  var c=document.querySelector('.clip.now, .clip.end'); if(!c)return;
-  var x=c.offsetLeft+(c.classList.contains('end')?c.offsetWidth-2:c.offsetWidth/2);
-  $('head').style.transform='translateX('+x+'px)';
-}
 function message(title,lead){$('title').textContent=title;$('lead').textContent=lead;$('body').hidden=true;$('watch').hidden=true;}
 
 function render(d){
   t=TEXT[d.lang]||TEXT.en; paint(d); document.documentElement.lang=d.lang==='tl'?'fil':'en';
   $('watch').textContent=t.watch; $('every').textContent=t.every; $('note').firstElementChild.textContent=t.team;
-  var i=STAGES.findIndex(function(s){return s[0]===d.stage;}),s=t[d.stage],over=d.stage==='delivered';
+  var i=STAGES.findIndex(function(s){return s===d.stage;}),s=t[d.stage],over=d.stage==='delivered';
   var revising=d.revision>0&&d.stage==='editing';
   $('client').textContent=d.client||''; $('what').textContent=d.title||'';
   $('title').textContent=revising?t.revising[0]:s[1];
@@ -159,11 +213,18 @@ function render(d){
   document.title=s[0]+' · Track your video';
   $('watch').hidden=!/^https?:\/\//i.test(d.video_url||''); if(!$('watch').hidden)$('watch').href=d.video_url;
 
-  $('clips').innerHTML='';
-  STAGES.forEach(function(st,n){
-    var c=el('div','clip'+(n<i||over?' done':n===i?' now':'')+(over&&n===i?' end':''));
-    c.style.setProperty('--w',st[1]); c.innerHTML=wave(n+1); $('clips').append(c);
-  });
+  if(prev!==d.stage||look!==d.design){
+    $('scene').innerHTML=scene(d.stage,d.design,prev?STAGES.indexOf(prev):null);
+    $('scene').classList.toggle('full',d.design==='map'); $('road').hidden=d.design==='map'; look=d.design; // the map already shows the route
+  }
+  $('road').classList.toggle('glide',shown); // first load: straight to the stop; later moves ride there
+  function stop(n){return (n+.5)/STAGES.length*100+'%';}
+  if(!shown){
+    $('rider').innerHTML='<svg viewBox="-12 -16 134 118">'+rider()+'</svg>'; $('lane').append(el('div','ridden'));
+    STAGES.forEach(function(st,n){var c=el('div','stop');c.style.left=stop(n);$('lane').append(c);});
+  }
+  document.querySelectorAll('.stop').forEach(function(c,n){c.classList.toggle('done',n<i||over);});
+  $('rider').style.left=stop(i); document.querySelector('.ridden').style.width=over?'100%':stop(i);
   $('count').textContent=over?t.all.replace('{b}',STAGES.length):t.step.replace('{a}',i+1).replace('{b}',STAGES.length)+s[0];
 
   $('facts').innerHTML='';
@@ -181,15 +242,14 @@ function render(d){
   STAGES.forEach(function(st,n){
     var past=n<i||over,li=el('li',past?'done':n===i?'now':'');
     if(n===i)li.setAttribute('aria-current','step');
-    li.append(el('span','',t[st[0]][0]));
-    if(n===i&&!over)li.append(el('span','',t.now+when(at[st[0]]||d.updated_at)));
-    else if(past)li.append(el('span','',at[st[0]]?when(at[st[0]]):t.done));
+    li.append(el('span','',t[st][0]));
+    if(n===i&&!over)li.append(el('span','',t.now+when(at[st]||d.updated_at)));
+    else if(past)li.append(el('span','',at[st]?when(at[st]):t.done));
     $('steps').append(li);
   });
   $('body').hidden=false;
-  $('head').classList.toggle('glide',shown); // first load: straight to the spot; later moves glide
   if(over&&prev!=='delivered')confetti();
-  prev=d.stage; shown=true; placeHead();
+  prev=d.stage; shown=true;
 }
 
 async function load(){
@@ -208,8 +268,6 @@ async function load(){
   }
   if(!document.hidden)timer=setTimeout(load,30000);
 }
-addEventListener('resize',function(){$('head').classList.remove('glide');placeHead();});
-if(document.fonts)document.fonts.ready.then(placeHead);
 document.addEventListener('visibilitychange',function(){if(document.hidden)clearTimeout(timer);else load();});
 load();
 </script>

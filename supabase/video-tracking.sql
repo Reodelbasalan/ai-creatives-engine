@@ -24,6 +24,7 @@ begin
       videos_total int  not null default 1 check (videos_total between 1 and 500),
       videos_done  int  not null default 0 check (videos_done >= 0 and videos_done <= videos_total),
       accent       text not null default '#ffc527' check (accent ~ '^#[0-9a-f]{6}$'),
+      design       text not null default 'story' check (design in ('story','map','factory')),
       look         text not null default 'dark' check (look in ('dark','light')),
       lang         text not null default 'en' check (lang in ('en','tl')),
       history      jsonb not null default '[]'::jsonb,
@@ -81,7 +82,7 @@ language sql stable security definer set search_path = '' as $$
     'note', t.note, 'eta', t.eta,
     'video_url', case when t.stage in ('review','delivered') then t.video_url end,
     'videos_total', t.videos_total, 'videos_done', t.videos_done,
-    'accent', t.accent, 'look', t.look, 'lang', t.lang,
+    'accent', t.accent, 'design', t.design, 'look', t.look, 'lang', t.lang,
     'history', t.history, 'updated_at', t.updated_at)
   from public.video_tracking t join public.projects p on p.id = t.project_id
   where t.token = p_token
