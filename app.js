@@ -6644,6 +6644,7 @@ function editSale(id){
 
 function cancelSaleEdit(){
   document.getElementById('fin-sale-track-wrap').style.display='';
+  document.getElementById('fin-sale-track').checked=true; // every new sale starts with a tracking link
   document.getElementById('fin-sale-edit-id').value='';
   var titleEl=document.getElementById('fin-sale-form-title');
   if(titleEl){ titleEl.textContent=''; titleEl.style.display='none'; }
