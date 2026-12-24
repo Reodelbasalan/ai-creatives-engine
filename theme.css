@@ -349,6 +349,23 @@ svg.tip-on rect[data-tip]:not(:hover) { fill-opacity: .35; }
 .vt-meta { font-size: 12px; color: var(--text2); }
 .vt-flat { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
 .vt-card a.ghost-btn { text-decoration: none; }
+#vt-dash:not(:empty) { max-width: 760px; margin-bottom: 16px; padding: 16px; background: var(--bg2); border: 1px solid var(--border2); border-radius: 12px; }
+.vt-tiles { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin: 14px 0 4px; }
+.vt-tile { padding: 12px; border-radius: 10px; background: var(--bg3); }
+.vt-tile b { display: block; font-size: 26px; line-height: 1.15; color: var(--text); font-variant-numeric: tabular-nums; }
+.vt-tile span { font-size: 12px; color: var(--text2); }
+.vt-tile.warn b { color: var(--h-f59e0b); }
+#vt-dash summary { cursor: pointer; padding: 12px 0 8px; font-size: 14px; font-weight: 600; color: var(--text); }
+.vt-table { width: 100%; border-collapse: collapse; font-size: 13.5px; font-variant-numeric: tabular-nums; }
+.vt-table th, .vt-table td { padding: 9px 6px; text-align: right; color: var(--text); border-top: 1px solid var(--border2); }
+.vt-table th:first-child { text-align: left; padding-left: 0; overflow-wrap: anywhere; }
+.vt-table thead th { border-top: 0; font-size: 12px; font-weight: 500; color: var(--text2); }
+.vt-table tbody th { font-weight: 600; }
+.vt-table .main { font-size: 15px; font-weight: 700; }
+.vt-table .zero { color: var(--text2); }
+.vt-table .late { color: var(--h-f59e0b); font-weight: 700; }
+#vt-dash p { margin: 10px 0 0; line-height: 1.5; }
+@media (max-width: 640px) { .vt-tiles { grid-template-columns: 1fr 1fr; } .vt-table { font-size: 13px; } .vt-table thead th { font-size: 11px; } .vt-table th, .vt-table td { padding: 9px 3px; } }
 .vt-guide { font-size: 13px; line-height: 1.55; color: var(--text2); background: var(--bg2); border: 1px solid var(--border2); border-radius: 12px; padding: 0 16px; margin-bottom: 16px; max-width: 760px; }
 .vt-guide summary { cursor: pointer; padding: 12px 0; font-weight: 600; color: var(--text); }
 .vt-guide b { color: var(--text); font-weight: 600; }
