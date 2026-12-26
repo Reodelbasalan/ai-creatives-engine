@@ -483,7 +483,7 @@ function applyRoleUI(){
     document.querySelectorAll('.admin-only').forEach(function(el){el.style.display='none';});
     // Show editor-allowed nav items — force show even if admin-only class
     var editorNavs=['nav-editor-portal','nav-client-tracking','nav-all-projects','nav-chat','nav-profile','nav-worklog','nav-clients','nav-activity','nav-attendance','nav-for-upload','nav-extensions','nav-social','nav-brand','nav-sales-tracker','nav-advertiser-tasks'];
-    if(canAccessFinance()) editorNavs.push('nav-finance','nav-yearly-data');
+    if(canAccessFinance()) editorNavs.push('nav-finance','nav-yearly-data','nav-proposal-gpt');
     editorNavs.forEach(function(id){
       var el=document.getElementById(id);
       if(el){el.style.display='flex';el.style.setProperty('display','flex','important');}
@@ -518,7 +518,7 @@ function applyRoleUI(){
     document.querySelectorAll('.nav-item').forEach(function(el){el.style.display='none';});
     document.querySelectorAll('.admin-only').forEach(function(el){el.style.display='none';});
     var callerNavs=['nav-call-tracker','nav-profile'];
-    if(canAccessFinance()) callerNavs.push('nav-finance','nav-yearly-data');
+    if(canAccessFinance()) callerNavs.push('nav-finance','nav-yearly-data','nav-proposal-gpt');
     callerNavs.forEach(function(id){
       var el=document.getElementById(id);
       if(el){el.style.display='flex';el.style.setProperty('display','flex','important');}
@@ -566,7 +566,7 @@ function showPage(page){
   const pg=document.getElementById('page-'+page);if(pg)pg.classList.add('active');
   const nv=document.getElementById('nav-'+page);if(nv)nv.classList.add('active');
   try{ localStorage.setItem('ace_last_page',page); }catch(e){}
-  const titles={dashboard:'Dashboard','new-project':'New project','all-projects':'All projects','editor-portal':'My tasks',users:'Team members',analytics:'Analytics',finance:'Sales & Expenses','yearly-data':'Yearly Data',submission:'Client form',settings:'Settings',chat:'Team chat',profile:'My profile',clients:'Clients','client-dashboard':'My dashboard',activity:'Activity log',attendance:'Attendance',worklog:'Work log',automation:'Automation Pipeline','image-creatives':'⚡ Image Creatives',extensions:'Extensions',social:'Social Posting',brand:'Own Brand Creatives','client-brand':'Client Brand Creatives','call-tracker':'Call Tracker','advertiser-tasks':'Advertiser Tasks','sales-tracker':'Sales & Ads Tracker','creatives-tracking':'Creatives Tracking','client-onboarding':'Client Onboarding','client-creatives':'My Creatives','client-materials':'My Materials','proposal-builder':'Proposal Builder','task-scheduler':'Task Scheduler','client-tracking':'Client Tracking'};
+  const titles={dashboard:'Dashboard','new-project':'New project','all-projects':'All projects','editor-portal':'My tasks',users:'Team members',analytics:'Analytics',finance:'Sales & Expenses','yearly-data':'Yearly Data',submission:'Client form',settings:'Settings',chat:'Team chat',profile:'My profile',clients:'Clients','client-dashboard':'My dashboard',activity:'Activity log',attendance:'Attendance',worklog:'Work log',automation:'Automation Pipeline','image-creatives':'⚡ Image Creatives',extensions:'Extensions',social:'Social Posting',brand:'Own Brand Creatives','client-brand':'Client Brand Creatives','call-tracker':'Call Tracker','advertiser-tasks':'Advertiser Tasks','sales-tracker':'Sales & Ads Tracker','creatives-tracking':'Creatives Tracking','client-onboarding':'Client Onboarding','client-creatives':'My Creatives','client-materials':'My Materials','proposal-builder':'Proposal Builder','proposal-gpt':'ChatGPT Proposal','task-scheduler':'Task Scheduler','client-tracking':'Client Tracking'};
   document.getElementById('topbar-title').textContent=titles[page]||page;
   var tbCenter=document.getElementById('topbar-center');
   if(tbCenter) tbCenter.style.display = (page==='image-creatives') ? 'flex' : 'none';
@@ -597,6 +597,7 @@ function showPage(page){
   if(page==='creatives-tracking'){loadCreativeTrack();}
   if(page==='client-onboarding'){loadClientOnb();}
   if(page==='proposal-builder'){loadProposals();}
+  if(page==='proposal-gpt'){loadProposalGpt();}
   if(page==='task-scheduler'){loadTaskScheduler();}
   if(page==='client-creatives'){loadClientCreatives();}
   if(page==='client-materials'){loadClientMaterials();}
@@ -7353,237 +7354,234 @@ var PRINTER_INFO={
   dateIssued:'__/__/2026',
   series:'0001 - 0500 10Booklets (50x2)'
 };
-var _invCurrentSale=null;
+var INV_LAST_NO=500; // end of the approved series in PRINTER_INFO.series
+var _invCurrentSale=null, _invRecord=null, _invNextNo=null, _invDbReady=true;
+
+function invEl(id){ return document.getElementById(id); }
+function invNum(id){ return parseFloat(invEl(id).value)||0; }
+function invPad(n){ return String(n).padStart(4,'0'); }
+function invRound(n){ return Math.round(n*100)/100; }
+
+function invItemDesc(sale){
+  var pkg=sale.order_package&&sale.order_package!=='Custom'?sale.order_package+' package':'';
+  var detail=sale.video_type||(pkg?'':sale.notes)||'';
+  var n=finVideos(sale);
+  return [pkg,detail].filter(Boolean).join(' - ')||(n+' video creative'+(n>1?'s':''));
+}
 
 async function openInvoiceModal(saleId){
   var{data:sale}=await sb.from('sales_orders').select('*').eq('id',saleId).maybeSingle();
   if(!sale){ showNotif('Could not load this sale','error'); return; }
+  var res=await Promise.all([
+    sb.from('sales_invoices').select('*').eq('sale_id',saleId).order('invoice_no',{ascending:false}).limit(1),
+    sb.from('sales_invoices').select('details').eq('client_name',sale.client_name||'').order('invoice_no',{ascending:false}).limit(1),
+    sb.rpc('next_invoice_no')
+  ]);
+  _invDbReady=!res[0].error&&!res[2].error;
   _invCurrentSale=sale;
-  var{count}=await sb.from('sales_orders').select('id',{count:'exact',head:true});
-  var suggestedNum=String((count||1)).padStart(4,'0');
-  document.getElementById('inv-number').value=suggestedNum;
-  document.getElementById('inv-sale-type').value=sale.paid_status==='Paid'?'Cash Sales':'Charge Sales';
-  document.getElementById('inv-client-name').value=sale.client_name||'';
-  document.getElementById('inv-tin').value='';
-  document.getElementById('inv-address').value=sale.business||'';
-  document.getElementById('inv-item-desc').value=[sale.order_package,sale.video_type].filter(Boolean).join(' — ')||'Service';
-  document.getElementById('inv-qty').value=1;
-  document.getElementById('inv-unit-price').value=sale.sales_amount||0;
-  document.getElementById('inv-discount').value=0;
-  document.getElementById('inv-wtax').value=0;
-  document.getElementById('inv-preview-summary').innerHTML='<strong style="color:var(--yellow)">'+ctEsc(sale.client_name||'—')+'</strong> · '+fmtDate(sale.order_date)+' · '+finPHP(sale.sales_amount)+'<br>Review the details below, then generate the PDF.';
-  document.getElementById('invoice-modal').classList.add('open');
+  _invRecord=_invDbReady&&res[0].data[0]||null;
+  _invNextNo=_invDbReady?res[2].data:null;
+
+  // A saved invoice reopens as it was; a new one starts from the sale and the client's last TIN and address
+  var last=(res[1].data&&res[1].data[0]&&res[1].data[0].details)||{};
+  var qty=finVideos(sale), amount=Number(sale.sales_amount)||0;
+  var d=Object.assign({
+    date:String(sale.order_date||'').slice(0,10),
+    saleType:sale.paid_status==='Paid'?'Cash Sales':'Charge Sales',
+    name:sale.client_name||'', tin:last.tin||'', address:last.address||'',
+    item:invItemDesc(sale), qty:qty, unit:invRound(amount/qty), amount:amount,
+    discount:0, wtax:0
+  },(_invRecord&&_invRecord.details)||{},{received:finPaidAmt(sale)});
+  invEl('inv-date').value=d.date;
+  invEl('inv-sale-type').value=d.saleType;
+  invEl('inv-client-name').value=d.name;
+  invEl('inv-tin').value=d.tin;
+  invEl('inv-address').value=d.address;
+  invEl('inv-item-desc').value=d.item;
+  invEl('inv-qty').value=d.qty;
+  invEl('inv-unit-price').value=d.unit;
+  invEl('inv-amount').value=d.amount;
+  invEl('inv-discount').value=d.discount;
+  invEl('inv-wtax').value=d.wtax;
+  invEl('inv-received').value=d.received;
+  invEl('inv-preview-summary').innerHTML='<strong style="color:var(--yellow)">'+ctEsc(sale.client_name||'—')+'</strong> · '+fmtDate(sale.order_date)+' · '+finPHP(sale.sales_amount)+'<br>Review the details below, then generate the PDF.';
+  invShowNumber();
+  invEl('invoice-modal').classList.add('open');
+}
+
+function invShowNumber(){
+  invEl('inv-number').value=_invRecord?invPad(_invRecord.invoice_no):(_invNextNo?invPad(_invNextNo):'');
+  var hint=invEl('inv-number-hint');
+  if(!_invDbReady) hint.textContent='Hindi pa naka-on ang auto number. I-run muna ang supabase/sales-invoices.sql, o i-type ang number mula sa booklet.';
+  else if(_invRecord) hint.innerHTML='May invoice na ang sale na ito. <button type="button" class="ghost-btn" style="font-size:10px;padding:2px 8px" onclick="invNewNumber()">Gumawa ng bagong number</button>';
+  else if(!_invNextNo) hint.textContent='Unang invoice sa system: i-type ang susunod na number sa booklet. Automatic na ang mga kasunod.';
+  else hint.textContent='Automatic na susunod na number.';
+}
+
+// Downpayment and balance can each need an invoice of their own
+function invNewNumber(){ _invRecord=null; invShowNumber(); }
+
+// The amount is what the client pays, so quantity only changes the price per piece
+function invCalc(from){
+  var qty=invNum('inv-qty')||1;
+  if(from==='unit') invEl('inv-amount').value=invRound(qty*invNum('inv-unit-price'));
+  else invEl('inv-unit-price').value=invRound(invNum('inv-amount')/qty);
 }
 
 function closeInvoiceModal(){
-  document.getElementById('invoice-modal').classList.remove('open');
+  invEl('invoice-modal').classList.remove('open');
 }
 
-function generateInvoicePDF(){
+async function generateInvoicePDF(){
   if(typeof window.jspdf==='undefined'){ showNotif('PDF library failed to load — check your connection and try again.','error'); return; }
-  var{jsPDF}=window.jspdf;
-  var doc=new jsPDF({unit:'pt',format:[420,720]});
-  var pw=doc.internal.pageSize.getWidth();
-  var ph=doc.internal.pageSize.getHeight();
-  var margin=28;
-  var y=margin;
+  var no=parseInt(invEl('inv-number').value,10);
+  if(!(no>0)){ showNotif('Ilagay ang Invoice No.','error'); return; }
+  if(no>INV_LAST_NO){ showNotif('Lampas na sa approved series (hanggang '+invPad(INV_LAST_NO)+')','error'); return; }
+  var inv={
+    date:invEl('inv-date').value, saleType:invEl('inv-sale-type').value,
+    name:invEl('inv-client-name').value.trim(), tin:invEl('inv-tin').value.trim(), address:invEl('inv-address').value.trim(),
+    item:invEl('inv-item-desc').value.trim(), qty:invNum('inv-qty')||1, unit:invNum('inv-unit-price'), amount:invNum('inv-amount'),
+    discount:invNum('inv-discount'), wtax:invNum('inv-wtax')
+  };
+  if(!inv.name||!inv.date||!inv.item){ showNotif('Kailangan ang name, date at item','error'); return; }
+  inv.totalDue=invRound(inv.amount-inv.discount-inv.wtax);
+  if(inv.totalDue<0){ showNotif('Mas malaki ang bawas kaysa amount — pakicheck','error'); return; }
+  inv.received=Math.min(invNum('inv-received'),inv.totalDue);
 
-  var invNo=document.getElementById('inv-number').value||'0001';
-  var saleType=document.getElementById('inv-sale-type').value;
-  var clientName=document.getElementById('inv-client-name').value||'—';
-  var tin=document.getElementById('inv-tin').value||'';
-  var address=document.getElementById('inv-address').value||'';
-  var itemDesc=document.getElementById('inv-item-desc').value||'Service';
-  var qty=parseFloat(document.getElementById('inv-qty').value)||1;
-  var unitPrice=parseFloat(document.getElementById('inv-unit-price').value)||0;
-  var discount=parseFloat(document.getElementById('inv-discount').value)||0;
-  var wtax=parseFloat(document.getElementById('inv-wtax').value)||0;
-  var amount=qty*unitPrice;
-  var totalSales=amount;
-  var totalDue=totalSales-discount-wtax;
-  var dateStr=_invCurrentSale?new Date(_invCurrentSale.order_date).toLocaleDateString('en-PH',{month:'2-digit',day:'2-digit',year:'2-digit'}):'';
-  var peso=function(n){ return 'P '+Number(n||0).toLocaleString('en-PH',{minimumFractionDigits:2,maximumFractionDigits:2}); };
-
-  function checkbox(x,yy,checked){
-    doc.setDrawColor(0); doc.setLineWidth(0.8);
-    doc.rect(x,yy,9,9);
-    if(checked){
-      doc.setLineWidth(1.2);
-      doc.line(x+1.5,yy+4.8,x+3.6,yy+7.3);
-      doc.line(x+3.6,yy+7.3,x+7.6,yy+1.6);
+  var btn=invEl('inv-generate-btn');
+  if(btn.disabled) return;
+  btn.disabled=true;
+  try{
+    if(_invDbReady){
+      var row={invoice_no:no,sale_id:_invCurrentSale.id,client_name:inv.name,total_due:inv.totalDue,details:inv,updated_at:new Date().toISOString()};
+      var r=_invRecord
+        ? await sb.from('sales_invoices').update(row).eq('id',_invRecord.id).select('*').maybeSingle()
+        : await sb.from('sales_invoices').insert(row).select('*').maybeSingle();
+      if(r.error){
+        showNotif(r.error.code==='23505'?'Nagamit na ang Invoice No. '+invPad(no)+'. Isara at buksan ulit para sa susunod na number.':'Hindi na-save ang invoice: '+r.error.message,'error');
+        return;
+      }
+      _invRecord=r.data;
     }
-  }
-
-  // Outer border
-  doc.setDrawColor(0); doc.setLineWidth(1.2);
-  doc.rect(margin-10,margin-10,pw-2*(margin-10),ph-2*(margin-10));
-
-  // Header
-  doc.setFont('helvetica','bold'); doc.setFontSize(15);
-  doc.text(BIZ_INFO.name,margin,y+10);
-  doc.setFont('helvetica','normal'); doc.setFontSize(8.5);
-  doc.text(BIZ_INFO.prop,margin,y+24);
-  doc.text(BIZ_INFO.tinLine,margin,y+35);
-  var addrMaxWidth=pw-2*margin-90;
-  var addrLines=doc.splitTextToSize(BIZ_INFO.address,addrMaxWidth);
-  doc.text(addrLines,margin,y+46);
-  var addrBlockH=addrLines.length*10;
-
-  doc.setFont('helvetica','bold'); doc.setFontSize(10);
-  doc.text('SERVICE',pw-margin,y+10,{align:'right'});
-  doc.text('INVOICE',pw-margin,y+22,{align:'right'});
-  doc.setFontSize(9);
-  doc.text('No.',pw-margin-55,y+38);
-  doc.setTextColor(200,0,0);
-  doc.text(invNo,pw-margin,y+38,{align:'right'});
-  doc.setTextColor(0,0,0);
-
-  y+=48+addrBlockH;
-  doc.setFontSize(8.5);
-  checkbox(margin,y-8,saleType==='Cash Sales');
-  doc.text('CASH SALES',margin+14,y);
-  checkbox(margin,y+3,saleType==='Charge Sales');
-  doc.text('CHARGE SALES',margin+14,y+11);
-  doc.rect(pw-margin-95,y-9,95,12);
-  doc.text('DATE: '+dateStr,pw-margin-90,y);
-
-  y+=26;
-
-  // SOLD TO box — bordered kagaya ng physical invoice
-  var soldToTop=y;
-  doc.setFont('helvetica','bold'); doc.setFontSize(9);
-  y+=13;
-  doc.text('SOLD TO:',margin+4,y);
-  y+=13;
-  doc.setFont('helvetica','normal'); doc.setFontSize(8.5);
-  doc.text('Registered Name:',margin+4,y);
-  doc.setFont('helvetica','bold');
-  doc.text(clientName,margin+94,y);
-  y+=14;
-  doc.setFont('helvetica','normal');
-  doc.text('TIN:',margin+4,y);
-  doc.text(tin,margin+34,y);
-  y+=14;
-  doc.text('Business Address:',margin+4,y);
-  var bizAddrMaxWidth=pw-2*margin-100;
-  var bizAddrLines=doc.splitTextToSize(address,bizAddrMaxWidth);
-  doc.text(bizAddrLines,margin+99,y);
-  y+=6+Math.max(10,bizAddrLines.length*10);
-  var soldToBottom=y;
-  doc.setLineWidth(0.8);
-  doc.rect(margin,soldToTop,pw-2*margin,soldToBottom-soldToTop);
-
-  // Item table
-  y+=4;
-  var col1=margin,col2=margin+180,col3=margin+240,col4=pw-margin;
-  doc.setFillColor(225,225,225);
-  doc.rect(margin,y,pw-2*margin,16,'FD');
-  doc.setFont('helvetica','bold'); doc.setFontSize(8);
-  doc.text('Item Description/Nature of Service',col1+2,y+10);
-  doc.text('Quantity',col2+2,y+10);
-  doc.text('Unit Cost/Price',col3+2,y+10);
-  doc.text('Amount',col4-2,y+10,{align:'right'});
-  doc.line(col2,y,col2,y+16); doc.line(col3,y,col3,y+16);
-  y+=16;
-  var rowH=16;
-  doc.setFont('helvetica','normal'); doc.setFontSize(8.5);
-  doc.rect(margin,y,pw-2*margin,rowH);
-  doc.line(col2,y,col2,y+rowH); doc.line(col3,y,col3,y+rowH);
-  doc.text(itemDesc,col1+2,y+11,{maxWidth:col2-col1-4});
-  doc.text(String(qty),col2+2,y+11);
-  doc.text(peso(unitPrice),col3+2,y+11);
-  doc.text(peso(amount),col4-2,y+11,{align:'right'});
-  y+=rowH;
-  for(var r=0;r<6;r++){
-    doc.rect(margin,y,pw-2*margin,rowH);
-    doc.line(col2,y,col2,y+rowH); doc.line(col3,y,col3,y+rowH);
-    y+=rowH;
-  }
-
-  // Totals box
-  var totBoxW=180, totBoxX=pw-margin-totBoxW;
-  doc.setFont('helvetica','normal'); doc.setFontSize(8.5);
-  function totRow(label,val,bold,sublabel){
-    var rh=sublabel?22:16;
-    doc.rect(totBoxX,y,totBoxW-62,rh); doc.rect(totBoxX+totBoxW-62,y,62,rh);
-    doc.setFont('helvetica',bold?'bold':'normal');
-    if(sublabel){
-      doc.text(label,totBoxX+4,y+10);
-      doc.setFontSize(6.3);
-      doc.text(sublabel,totBoxX+4,y+19);
-      doc.setFontSize(8.5);
-    } else {
-      doc.text(label,totBoxX+4,y+11);
-    }
-    doc.text(peso(val),totBoxX+totBoxW-4,y+(sublabel?14:11),{align:'right'});
-    y+=rh;
-  }
-  totRow('Total Sales',totalSales,false);
-  totRow('Less: Discount',discount,false,'(SC/PWD/NAAC/MOV/SP)');
-  totRow('Less: Withholding Tax',wtax,false);
-  totRow('TOTAL AMOUNT DUE',totalDue,true);
-
-  y+=24;
-  var receivedY=y;
-  doc.setFont('helvetica','normal'); doc.setFontSize(8);
-  checkbox(margin,y-9,false);
-  doc.text('Received the amount of',margin+14,y-2);
-  y+=14;
-  doc.line(margin,y+8,margin+120,y+8);
-  doc.setFont('helvetica','bold'); doc.text(peso(totalDue),margin,y+6);
-
-  // SC/PWD/NAAC/MOV — Solo Parent ID No. / Signature boxes (right side)
-  var scLabelW=98, scBoxW=76, scRowH=18;
-  var scLabelX=pw-margin-scBoxW-4;
-  var scBoxX=pw-margin-scBoxW;
-  var scY=receivedY-14;
-  doc.setFont('helvetica','normal'); doc.setFontSize(6.3);
-  doc.text('SC/PWD/NAAC/MOV/',scLabelX,scY+6,{align:'right'});
-  doc.text('Solo Parent ID No.:',scLabelX,scY+13,{align:'right'});
-  doc.rect(scBoxX,scY,scBoxW,scRowH);
-  scY+=scRowH+3;
-  doc.text('SC/PWD/NAAC/MOV/',scLabelX,scY+6,{align:'right'});
-  doc.setFont('helvetica','bold');
-  doc.text('Signature:',scLabelX,scY+13,{align:'right'});
-  doc.setFont('helvetica','normal');
-  doc.rect(scBoxX,scY,scBoxW,scRowH);
-
-  y+=30;
-  doc.setFont('helvetica','bold'); doc.setFontSize(8.5);
-  doc.text('"THIS DOCUMENT IS',margin,y);
-  doc.text('NOT VALID FOR CLAIM',margin,y+11);
-  doc.text('OF INPUT TAXES"',margin,y+22);
-
-  doc.line(pw-margin-140,y+20,pw-margin,y+20);
-  doc.setFont('helvetica','normal'); doc.setFontSize(7.5);
-  doc.text('Signature',pw-margin-140,y+29);
-
-  // ── Printer accreditation footer (kagaya ng physical booklet) ──
-  y+=48;
-  doc.setLineWidth(0.6);
-  doc.line(margin,y,pw-margin,y);
-  y+=10;
-  var footBoxW=210, footBoxH=44;
-  doc.rect(margin,y,footBoxW,footBoxH);
-  doc.setFont('helvetica','bold'); doc.setFontSize(6.3);
-  doc.text(PRINTER_INFO.name,margin+3,y+8);
-  doc.setFont('helvetica','normal');
-  doc.text(PRINTER_INFO.prop,margin+3,y+15);
-  doc.text(PRINTER_INFO.address,margin+3,y+22,{maxWidth:footBoxW-6});
-  doc.text('Printer\'s Accreditation: '+PRINTER_INFO.accredNo,margin+3,y+31);
-  doc.text('Date of Accreditation: '+PRINTER_INFO.accredDate,margin+3,y+37);
-  doc.text('Valid Until: '+PRINTER_INFO.validUntil,margin+3,y+43);
-
-  doc.setFontSize(7.5);
-  doc.text('BIR AUTHORITY TO PRINT NO. OCN '+PRINTER_INFO.atpNo,margin+footBoxW+10,y+10,{maxWidth:pw-margin-(margin+footBoxW+10)});
-  doc.text('Date Issued '+PRINTER_INFO.dateIssued,margin+footBoxW+10,y+22);
-  doc.text('Approved Series: '+PRINTER_INFO.series,margin+footBoxW+10,y+34,{maxWidth:pw-margin-(margin+footBoxW+10)});
-
-  doc.save('Invoice-'+invNo+'-'+clientName.replace(/[^a-z0-9]/gi,'')+'.pdf');
-  closeInvoiceModal();
-  showNotif('Invoice generated! 🧾','success');
+    buildInvoiceDoc(inv,invPad(no)).save('Invoice-'+invPad(no)+'-'+inv.name.replace(/[^a-z0-9]/gi,'')+'.pdf');
+    closeInvoiceModal();
+    showNotif(_invDbReady?'Invoice generated! 🧾':'Na-generate, pero hindi naitala ang number '+invPad(no)+'. I-run muna ang SQL.',_invDbReady?'success':'error');
+  } finally { btn.disabled=false; }
 }
 
+// Drawn on a 924 x 1311 grid measured from the BIR invoice PDF, scaled down to an A4-size page.
+function buildInvoiceDoc(inv,invNo){
+  var k=595.28/924;
+  var doc=new window.jspdf.jsPDF({unit:'pt',format:[924*k,1311*k]});
+  // The PDF's built-in font has no emoji or fancy letters
+  function clean(s){ return String(s).normalize('NFKC').replace(/[\u2013\u2014]/g,'-').replace(/[\u2018\u2019]/g,"'").replace(/[\u201c\u201d]/g,'"').replace(/₱/g,'P').replace(/[^\x20-\x7e\xa0-\xff]/g,'').trim(); }
+  function money(n){ return Number(n).toLocaleString('en-PH',{minimumFractionDigits:n%1?2:0,maximumFractionDigits:2}); }
+  function font(size,bold){ doc.setFont('helvetica',bold?'bold':'normal'); doc.setFontSize(size*k); }
+  function text(s,x,y,size,bold,align,fitW){
+    font(size,bold);
+    // The scale sticks in the PDF until it is set again, so every text sets it
+    doc.text(s,x*k,y*k,{align:align||'left',horizontalScale:fitW?fitW*k/doc.getTextWidth(s):1});
+  }
+  function box(x1,y1,x2,y2,w,fill){ doc.setLineWidth((w||2)*k); doc.rect(x1*k,y1*k,(x2-x1)*k,(y2-y1)*k,fill?'FD':'S'); }
+  function line(x1,y1,x2,y2,w){ doc.setLineWidth((w||2)*k); doc.line(x1*k,y1*k,x2*k,y2*k); }
+  function tick(x,y){
+    doc.setDrawColor(58,181,74); doc.setLineCap('round');
+    line(x,y+9,x+9,y+18,6); line(x+9,y+18,x+27,y-10,6);
+    doc.setDrawColor(0); doc.setLineCap('butt');
+  }
+  // One line if it fits, else two smaller ones; bottom line stays on y
+  function fit(s,cx,y,maxW,size,minSize){
+    s=clean(s); if(!s) return;
+    var lines;
+    for(var z=size;;z--){
+      font(z,true); lines=doc.splitTextToSize(s,maxW*k);
+      if(lines.length===1||(lines.length===2&&z<=16)||z<=minSize) break;
+    }
+    lines=lines.slice(0,3);
+    lines.forEach(function(l,i){ text(l,cx,y-(lines.length-1-i)*z*1.15,z,true,'center'); });
+  }
+  doc.setDrawColor(0); doc.setTextColor(0);
+
+  text(BIZ_INFO.name,80,63,37,true,'left',577);
+  text(BIZ_INFO.prop,80,87,15.5,true);
+  text(BIZ_INFO.tinLine,80,108,15.5,true);
+  var cut=BIZ_INFO.address.indexOf('City of');
+  text(BIZ_INFO.address.slice(0,cut).trim(),80,129,15.5,true);
+  text(BIZ_INFO.address.slice(cut),80,150,15.5,true);
+
+  text('SERVICE',726,92,20,false,'center');
+  text('INVOICE',726,120,20,true,'center');
+  doc.setTextColor(158,42,43); text('No. '+invNo,726,163,33,true,'center'); doc.setTextColor(0);
+
+  box(83,184,110,206); text('CASH SALES',125,201,20);
+  box(83,208,110,229); text('CHARGE SALES',125,227,20);
+  tick(88,inv.saleType==='Cash Sales'?184:208);
+  box(495,180,842,227,3);
+  text('DATE:',504,214,24);
+  var dp=inv.date.split('-');
+  text(dp[1]+'/'+dp[2]+'/'+dp[0],726,215,31,false,'center');
+
+  box(80,234,842,448,3); line(80,277,842,277,3);
+  text('SOLD TO:',91,268,22.5,true);
+  text('Registered Name:',103,315,23); line(303,320,762,320);
+  text('TIN:',103,367,23); line(153,367,766,367);
+  text('Business Address:',103,420,23); line(306,420,768,420);
+  fit(inv.name,532,313,450,23,13);
+  fit(inv.tin,460,360,500,23,13);
+  fit(inv.address,537,414,456,23,13);
+
+  var rows=[523,566,616,655,699,740,793,839,885], cols=[434,543,673];
+  doc.setFillColor(166,166,166); box(80,464,842,523,3,true);
+  text('Item Description/Nature of Service',261,500,18.5,false,'center');
+  text('Quantity',488,503,23.5,false,'center');
+  text('Unit Cost/Price',608,500,17.5,false,'center');
+  text('Amount',758,504,23.5,false,'center');
+  box(80,523,842,885,3);
+  rows.slice(1,-1).forEach(function(y){ line(80,y,842,y); });
+  cols.forEach(function(x){ line(x,464,x,885); });
+  fit(inv.item,257,605,340,22,13);
+  fit(String(inv.qty),488,605,100,23,13);
+  fit(money(inv.unit),608,605,120,22,13);
+  fit(money(inv.amount),758,605,158,23,13);
+
+  box(450,892,842,1071,3); line(682,892,682,1071);
+  [935,978,1019].forEach(function(y){ line(450,y,842,y); });
+  text('Total Sales',676,925,22,true,'right');
+  text('Less: Discount',676,954,19,false,'right');
+  text('(SC/PWD/NAAC/MOV/SP)',676,972,17,false,'right');
+  text('Less: Withholding Tax',676,1009,21,false,'right');
+  text('TOTAL AMOUNT DUE',676,1055,20.5,true,'right');
+  fit(money(inv.amount),762,922,150,23,13);
+  if(inv.discount) fit(money(inv.discount),762,965,150,23,13);
+  if(inv.wtax) fit(money(inv.wtax),762,1007,150,23,13);
+  fit(money(inv.totalDue),762,1055,150,23,13);
+
+  box(125,937,143,957); text('Received the amount of',152,956,20.5);
+  if(inv.received>0){ tick(125,936); fit(money(inv.received),257,1007,280,23,13); }
+  line(96,1017,391,1017);
+
+  text('\u201cTHIS DOCUMENT IS',244,1099,22,true,'center');
+  text('NOT VALID FOR CLAIM',244,1126,22,true,'center');
+  text('OF INPUT TAXES\u201d',244,1153,22,true,'center');
+
+  box(670,1082,842,1166,3); line(670,1124,842,1124);
+  text('SC/PWD/NAAC/MOV/',661,1105,15,false,'right');
+  text('Solo Parent ID No.:',661,1120,15,false,'right');
+  text('SC/PWD/NAAC/MOV/',661,1147,15,false,'right');
+  text('Signature:',661,1162,15,true,'right');
+
+  box(80,1187,842,1261,3); box(89,1191,393,1257,1);
+  text(PRINTER_INFO.name,96,1203,9.6,true,'left',284);
+  text(PRINTER_INFO.prop,96,1213.5,9.6,true);
+  text(PRINTER_INFO.address,96,1224,9.6,true);
+  text("Printer's Accreditation: "+PRINTER_INFO.accredNo,96,1234,9.6);
+  text('Date of Accreditation: '+PRINTER_INFO.accredDate,96,1243.5,9.6);
+  text('Valid Until: '+PRINTER_INFO.validUntil,96,1253,9.6);
+  text('BIR AUTHORITY TO PRINT NO. OCN '+PRINTER_INFO.atpNo+'_____',415,1213,16.5,false,'left',403);
+  text('Date Issued '+PRINTER_INFO.dateIssued,415,1231,16.5);
+  text('Approved Series: '+PRINTER_INFO.series,415,1249,16.5,false,'left',353);
+  return doc;
+}
 
 function exportOutputsCSV(){
   var rows=document.querySelectorAll('#outputs-table-body .table-row');

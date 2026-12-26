@@ -1447,6 +1447,20 @@ body{background:var(--bg);color:var(--text);font-family:'Inter',sans-serif;font-
 #nav-client-onboarding:hover{color:var(--h-60a5fa);background:rgba(var(--r-60a5fa),0.07)}
 #nav-client-onboarding.active{color:var(--h-60a5fa);background:rgba(var(--r-60a5fa),0.1);border:0.5px solid rgba(var(--r-60a5fa),0.35);font-weight:600}
 #nav-client-onboarding.active::before{background:var(--h-60a5fa);box-shadow:0 0 8px var(--h-60a5fa)}
+#nav-proposal-gpt svg{color:var(--h-4ade80)}
+#nav-proposal-gpt{color:rgba(var(--r-4ade80),0.78)}
+#nav-proposal-gpt:hover{color:var(--h-4ade80);background:rgba(var(--r-4ade80),0.07)}
+#nav-proposal-gpt.active{color:var(--h-4ade80);background:rgba(var(--r-4ade80),0.1);border:0.5px solid rgba(var(--r-4ade80),0.35);font-weight:600}
+#nav-proposal-gpt.active::before{background:var(--h-4ade80);box-shadow:0 0 8px var(--h-4ade80)}
+.pg-grid{display:grid;grid-template-columns:1.4fr 1fr;gap:16px;align-items:start}
+.pg-chips{display:flex;flex-wrap:wrap;gap:6px}
+.pg-chips label{cursor:pointer}
+.pg-chips input{position:absolute;opacity:0}
+.pg-chips span{display:inline-block;padding:6px 12px;border:0.5px solid var(--border2);border-radius:20px;font-size:12px;color:var(--text2)}
+.pg-chips input:checked+span{border-color:var(--yellow);color:var(--yellow)}
+.pg-chips input:focus-visible+span{outline:2px solid var(--yellow)}
+#pg-preview{white-space:pre-wrap;overflow-wrap:anywhere;font-family:inherit;font-size:11.5px;line-height:1.6;color:var(--text2);max-height:52vh;overflow:auto;margin:0 0 12px}
+@media(max-width:900px){.pg-grid{grid-template-columns:1fr}}
 #nav-proposal-builder svg{color:var(--h-e879f9)}
 #nav-proposal-builder{color:rgba(var(--r-e879f9),0.78)}
 #nav-proposal-builder:hover{color:var(--h-e879f9);background:rgba(var(--r-e879f9),0.07)}
@@ -1910,6 +1924,10 @@ body {
       <div class="nav-item admin-only" onclick="showPage('proposal-builder')" id="nav-proposal-builder">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="9" y1="13" x2="15" y2="13"/><line x1="9" y1="17" x2="13" y2="17"/></svg>
         Proposal Builder
+      </div>
+      <div class="nav-item admin-only" onclick="showPage('proposal-gpt')" id="nav-proposal-gpt">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/><line x1="8" y1="8" x2="16" y2="8"/><line x1="8" y1="12" x2="13" y2="12"/></svg>
+        ChatGPT Proposal
       </div>
       <div class="nav-section admin-only">Other Systems</div>
       <div class="nav-sys admin-only">
@@ -3970,6 +3988,42 @@ Model: Women, 25, white Pinay, professional..." style="min-height:280px;font-siz
           </div>
 
           <div id="prop-body"></div>
+        </div>
+      </div>
+
+      <!-- CHATGPT PROPOSAL PAGE (admin + sales) -->
+      <div class="page" id="page-proposal-gpt">
+        <div style="max-width:1150px">
+          <div class="section-label" style="margin:0 0 4px">ChatGPT Proposal</div>
+          <div style="font-size:12px;color:var(--text3);margin-bottom:14px">Sagutan ang form, pindutin ang button, tapos i-paste (Ctrl+V) sa ChatGPT.</div>
+          <div class="pg-grid">
+            <form class="form-card" id="pg-form" onsubmit="return false" oninput="pgUpdate()">
+              <div class="form-grid">
+                <div class="form-field"><label class="form-label" for="pg-client">Pangalan ng client</label><input class="form-input" id="pg-client" placeholder="e.g. Maria Santos"/></div>
+                <div class="form-field"><label class="form-label" for="pg-brand">Brand / business <span class="opt">(optional)</span></label><input class="form-input" id="pg-brand" placeholder="e.g. Santos Skin Clinic"/></div>
+                <div class="form-field full"><label class="form-label" for="pg-offer">Ano ang binebenta nila <span class="opt">(optional)</span></label><textarea class="form-textarea" id="pg-offer" placeholder="Product o service, presyo, target customer" style="min-height:64px"></textarea></div>
+                <div class="form-field full"><label class="form-label" for="pg-goal">Goal ng client</label><textarea class="form-textarea" id="pg-goal" placeholder="e.g. 30 bookings kada buwan" style="min-height:64px"></textarea></div>
+                <div class="form-field full"><label class="form-label" for="pg-discussed">Ano ang napag-usapan <span class="opt">(optional)</span></label><textarea class="form-textarea" id="pg-discussed" placeholder="Mga detalye mula sa chat o call" style="min-height:64px"></textarea></div>
+                <div class="form-field full"><label class="form-label" for="pg-wants">Ano ang gusto niya <span class="opt">(optional)</span></label><textarea class="form-textarea" id="pg-wants" placeholder="Style, dami ng video, deadline, budget" style="min-height:64px"></textarea></div>
+                <div class="form-field full"><label class="form-label" for="pg-objection">Objection ng client <span class="opt">(optional)</span></label><textarea class="form-textarea" id="pg-objection" placeholder="e.g. Mahal, natatakot na walang benta, magtatanong pa sa asawa" style="min-height:64px"></textarea></div>
+                <div class="form-field full"><div class="form-label">Package na kailangan</div><div class="pg-chips"><label><input type="checkbox" name="pg-package" value="Trial"/><span>Trial</span></label><label><input type="checkbox" name="pg-package" value="Starter"/><span>Starter</span></label><label><input type="checkbox" name="pg-package" value="Booster"/><span>Booster</span></label><label><input type="checkbox" name="pg-package" value="Pro"/><span>Pro</span></label><label><input type="checkbox" name="pg-package" value="Elite"/><span>Elite</span></label><label><input type="checkbox" name="pg-package" value="Custom"/><span>Custom</span></label></div></div>
+                <div class="form-field full"><label class="form-label" for="pg-price">Presyo at payment terms <span class="opt">(optional)</span></label><input class="form-input" id="pg-price" placeholder="e.g. ₱8,697, 50% downpayment"/></div>
+                <div class="form-field full"><label class="form-label" for="pg-services">Ibibigay nating service <span class="opt">(optional)</span></label><textarea class="form-textarea" id="pg-services" placeholder="e.g. 3 video ads, ads setup, 1 month management" style="min-height:64px"></textarea></div>
+                <div class="form-field full"><label class="form-label" for="pg-help">Paano natin matutulungan ang brand niya <span class="opt">(optional)</span></label><textarea class="form-textarea" id="pg-help" placeholder="Paano maaabot ang goal niya gamit ang service natin" style="min-height:64px"></textarea></div>
+                <div class="form-field"><label class="form-label" for="pg-output">Gagawin ni ChatGPT</label><select class="form-select" id="pg-output"><option>Caption na pang-send sa chat</option><option>Buong proposal</option><option>Caption at buong proposal</option></select></div>
+                <div class="form-field"><label class="form-label" for="pg-lang">Language</label><select class="form-select" id="pg-lang"><option>Taglish</option><option>Tagalog</option><option>English</option></select></div>
+              </div>
+            </form>
+            <div class="form-card">
+              <div class="form-card-title">Prompt para kay ChatGPT</div>
+              <pre id="pg-preview" tabindex="0"></pre>
+              <button class="yellow-btn" style="width:100%" onclick="pgSend(true)">Copy at buksan ang ChatGPT</button>
+              <div style="display:flex;gap:8px;margin-top:8px">
+                <button class="ghost-btn" style="flex:1" onclick="pgSend(false)">Copy lang</button>
+                <button class="ghost-btn" style="flex:1" onclick="pgClear()">Bagong client</button>
+              </div>
+            </div>
+          </div>
         </div>
       </div>
 
@@ -7360,20 +7414,24 @@ Model: Women, 25, white Pinay, professional..." style="min-height:280px;font-siz
     </div>
     <div style="background:var(--bg4);border:0.5px solid var(--border2);border-radius:var(--radius);padding:10px 12px;margin-bottom:14px;font-size:11.5px;color:var(--text2);line-height:1.7" id="inv-preview-summary"></div>
     <div class="form-grid">
-      <div class="form-field"><label class="form-label">Invoice No.</label><input class="form-input" id="inv-number" placeholder="0001"/></div>
+      <div class="form-field"><label class="form-label">Invoice No.</label><input class="form-input" id="inv-number" inputmode="numeric" placeholder="0001"/></div>
       <div class="form-field"><label class="form-label">Sale type</label>
         <select class="form-select" id="inv-sale-type"><option>Cash Sales</option><option>Charge Sales</option></select>
       </div>
+      <div class="form-field full" id="inv-number-hint" style="font-size:11px;color:var(--text3);margin-top:-4px"></div>
       <div class="form-field full"><label class="form-label">Registered Name <span class="opt">(Sold To)</span></label><input class="form-input" id="inv-client-name"/></div>
       <div class="form-field"><label class="form-label">TIN <span class="opt">(optional)</span></label><input class="form-input" id="inv-tin" placeholder="000-000-000-000"/></div>
       <div class="form-field"><label class="form-label">Business Address <span class="opt">(optional)</span></label><input class="form-input" id="inv-address"/></div>
       <div class="form-field full"><label class="form-label">Item / Nature of Service</label><input class="form-input" id="inv-item-desc"/></div>
-      <div class="form-field"><label class="form-label">Quantity</label><input type="number" class="form-input" id="inv-qty" value="1"/></div>
-      <div class="form-field"><label class="form-label">Unit Price (₱)</label><input type="number" class="form-input" id="inv-unit-price"/></div>
+      <div class="form-field"><label class="form-label">Invoice Date</label><input type="date" class="form-input" id="inv-date"/></div>
+      <div class="form-field"><label class="form-label">Quantity</label><input type="number" min="1" class="form-input" id="inv-qty" value="1" oninput="invCalc('qty')"/></div>
+      <div class="form-field"><label class="form-label">Unit Price (₱)</label><input type="number" class="form-input" id="inv-unit-price" oninput="invCalc('unit')"/></div>
+      <div class="form-field"><label class="form-label">Amount (₱)</label><input type="number" class="form-input" id="inv-amount" oninput="invCalc('amount')"/></div>
       <div class="form-field"><label class="form-label">Less Discount (₱) <span class="opt">(optional)</span></label><input type="number" class="form-input" id="inv-discount" value="0"/></div>
       <div class="form-field"><label class="form-label">Less Withholding Tax (₱) <span class="opt">(optional)</span></label><input type="number" class="form-input" id="inv-wtax" value="0"/></div>
+      <div class="form-field full"><label class="form-label">Received the amount of (₱) <span class="opt">(binayad na ni client)</span></label><input type="number" class="form-input" id="inv-received"/></div>
     </div>
-    <button class="yellow-btn" onclick="generateInvoicePDF()" style="margin-top:14px;width:100%"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:-2px;margin-right:2px"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg> Download Invoice PDF</button>
+    <button class="yellow-btn" id="inv-generate-btn" onclick="generateInvoicePDF()" style="margin-top:14px;width:100%"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:-2px;margin-right:2px"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg> Download Invoice PDF</button>
   </div>
 </div>
 
@@ -7547,6 +7605,7 @@ Model: Women, 25, white Pinay, professional..." style="min-height:280px;font-siz
 
 <script src="app.js"></script>
 <script src="tracking.js"></script>
+<script src="proposal-gpt.js"></script>
 <script src="theme.js"></script>
 <script src="login-logo.js"></script>
 <script>
