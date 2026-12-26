@@ -1452,15 +1452,15 @@ body{background:var(--bg);color:var(--text);font-family:'Inter',sans-serif;font-
 #nav-proposal-gpt:hover{color:var(--h-4ade80);background:rgba(var(--r-4ade80),0.07)}
 #nav-proposal-gpt.active{color:var(--h-4ade80);background:rgba(var(--r-4ade80),0.1);border:0.5px solid rgba(var(--r-4ade80),0.35);font-weight:600}
 #nav-proposal-gpt.active::before{background:var(--h-4ade80);box-shadow:0 0 8px var(--h-4ade80)}
-.pg-grid{display:grid;grid-template-columns:1.4fr 1fr;gap:16px;align-items:start}
-.pg-chips{display:flex;flex-wrap:wrap;gap:6px}
-.pg-chips label{cursor:pointer}
-.pg-chips input{position:absolute;opacity:0}
-.pg-chips span{display:inline-block;padding:6px 12px;border:0.5px solid var(--border2);border-radius:20px;font-size:12px;color:var(--text2)}
-.pg-chips input:checked+span{border-color:var(--yellow);color:var(--yellow)}
-.pg-chips input:focus-visible+span{outline:2px solid var(--yellow)}
-#pg-preview{white-space:pre-wrap;overflow-wrap:anywhere;font-family:inherit;font-size:11.5px;line-height:1.6;color:var(--text2);max-height:52vh;overflow:auto;margin:0 0 12px}
-@media(max-width:900px){.pg-grid{grid-template-columns:1fr}}
+.gptp-grid{display:grid;grid-template-columns:1.4fr 1fr;gap:16px;align-items:start}
+.gptp-chips{display:flex;flex-wrap:wrap;gap:6px}
+.gptp-chips label{cursor:pointer}
+.gptp-chips input{position:absolute;opacity:0}
+.gptp-chips span{display:inline-block;padding:6px 12px;border:0.5px solid var(--border2);border-radius:20px;font-size:12px;color:var(--text2)}
+.gptp-chips input:checked+span{border-color:var(--yellow);color:var(--yellow)}
+.gptp-chips input:focus-visible+span{outline:2px solid var(--yellow)}
+#gptp-preview{white-space:pre-wrap;overflow-wrap:anywhere;font-family:inherit;font-size:11.5px;line-height:1.6;color:var(--text2);max-height:52vh;overflow:auto;margin:0 0 12px}
+@media(max-width:900px){.gptp-grid{grid-template-columns:1fr}}
 #nav-proposal-builder svg{color:var(--h-e879f9)}
 #nav-proposal-builder{color:rgba(var(--r-e879f9),0.78)}
 #nav-proposal-builder:hover{color:var(--h-e879f9);background:rgba(var(--r-e879f9),0.07)}
@@ -3996,31 +3996,31 @@ Model: Women, 25, white Pinay, professional..." style="min-height:280px;font-siz
         <div style="max-width:1150px">
           <div class="section-label" style="margin:0 0 4px">ChatGPT Proposal</div>
           <div style="font-size:12px;color:var(--text3);margin-bottom:14px">Sagutan ang form, pindutin ang button, tapos i-paste (Ctrl+V) sa ChatGPT.</div>
-          <div class="pg-grid">
-            <form class="form-card" id="pg-form" onsubmit="return false" oninput="pgUpdate()">
+          <div class="gptp-grid">
+            <form class="form-card" id="gptp-form" onsubmit="return false" oninput="gptpUpdate()">
               <div class="form-grid">
-                <div class="form-field"><label class="form-label" for="pg-client">Pangalan ng client</label><input class="form-input" id="pg-client" placeholder="e.g. Maria Santos"/></div>
-                <div class="form-field"><label class="form-label" for="pg-brand">Brand / business <span class="opt">(optional)</span></label><input class="form-input" id="pg-brand" placeholder="e.g. Santos Skin Clinic"/></div>
-                <div class="form-field full"><label class="form-label" for="pg-offer">Ano ang binebenta nila <span class="opt">(optional)</span></label><textarea class="form-textarea" id="pg-offer" placeholder="Product o service, presyo, target customer" style="min-height:64px"></textarea></div>
-                <div class="form-field full"><label class="form-label" for="pg-goal">Goal ng client</label><textarea class="form-textarea" id="pg-goal" placeholder="e.g. 30 bookings kada buwan" style="min-height:64px"></textarea></div>
-                <div class="form-field full"><label class="form-label" for="pg-discussed">Ano ang napag-usapan <span class="opt">(optional)</span></label><textarea class="form-textarea" id="pg-discussed" placeholder="Mga detalye mula sa chat o call" style="min-height:64px"></textarea></div>
-                <div class="form-field full"><label class="form-label" for="pg-wants">Ano ang gusto niya <span class="opt">(optional)</span></label><textarea class="form-textarea" id="pg-wants" placeholder="Style, dami ng video, deadline, budget" style="min-height:64px"></textarea></div>
-                <div class="form-field full"><label class="form-label" for="pg-objection">Objection ng client <span class="opt">(optional)</span></label><textarea class="form-textarea" id="pg-objection" placeholder="e.g. Mahal, natatakot na walang benta, magtatanong pa sa asawa" style="min-height:64px"></textarea></div>
-                <div class="form-field full"><div class="form-label">Package na kailangan</div><div class="pg-chips"><label><input type="checkbox" name="pg-package" value="Trial"/><span>Trial</span></label><label><input type="checkbox" name="pg-package" value="Starter"/><span>Starter</span></label><label><input type="checkbox" name="pg-package" value="Booster"/><span>Booster</span></label><label><input type="checkbox" name="pg-package" value="Pro"/><span>Pro</span></label><label><input type="checkbox" name="pg-package" value="Elite"/><span>Elite</span></label><label><input type="checkbox" name="pg-package" value="Custom"/><span>Custom</span></label></div></div>
-                <div class="form-field full"><label class="form-label" for="pg-price">Presyo at payment terms <span class="opt">(optional)</span></label><input class="form-input" id="pg-price" placeholder="e.g. ₱8,697, 50% downpayment"/></div>
-                <div class="form-field full"><label class="form-label" for="pg-services">Ibibigay nating service <span class="opt">(optional)</span></label><textarea class="form-textarea" id="pg-services" placeholder="e.g. 3 video ads, ads setup, 1 month management" style="min-height:64px"></textarea></div>
-                <div class="form-field full"><label class="form-label" for="pg-help">Paano natin matutulungan ang brand niya <span class="opt">(optional)</span></label><textarea class="form-textarea" id="pg-help" placeholder="Paano maaabot ang goal niya gamit ang service natin" style="min-height:64px"></textarea></div>
-                <div class="form-field"><label class="form-label" for="pg-output">Gagawin ni ChatGPT</label><select class="form-select" id="pg-output"><option>Caption na pang-send sa chat</option><option>Buong proposal</option><option>Caption at buong proposal</option></select></div>
-                <div class="form-field"><label class="form-label" for="pg-lang">Language</label><select class="form-select" id="pg-lang"><option>Taglish</option><option>Tagalog</option><option>English</option></select></div>
+                <div class="form-field"><label class="form-label" for="gptp-client">Pangalan ng client</label><input class="form-input" id="gptp-client" placeholder="e.g. Maria Santos"/></div>
+                <div class="form-field"><label class="form-label" for="gptp-brand">Brand / business <span class="opt">(optional)</span></label><input class="form-input" id="gptp-brand" placeholder="e.g. Santos Skin Clinic"/></div>
+                <div class="form-field full"><label class="form-label" for="gptp-offer">Ano ang binebenta nila <span class="opt">(optional)</span></label><textarea class="form-textarea" id="gptp-offer" placeholder="Product o service, presyo, target customer" style="min-height:64px"></textarea></div>
+                <div class="form-field full"><label class="form-label" for="gptp-goal">Goal ng client</label><textarea class="form-textarea" id="gptp-goal" placeholder="e.g. 30 bookings kada buwan" style="min-height:64px"></textarea></div>
+                <div class="form-field full"><label class="form-label" for="gptp-discussed">Ano ang napag-usapan <span class="opt">(optional)</span></label><textarea class="form-textarea" id="gptp-discussed" placeholder="Mga detalye mula sa chat o call" style="min-height:64px"></textarea></div>
+                <div class="form-field full"><label class="form-label" for="gptp-wants">Ano ang gusto niya <span class="opt">(optional)</span></label><textarea class="form-textarea" id="gptp-wants" placeholder="Style, dami ng video, deadline, budget" style="min-height:64px"></textarea></div>
+                <div class="form-field full"><label class="form-label" for="gptp-objection">Objection ng client <span class="opt">(optional)</span></label><textarea class="form-textarea" id="gptp-objection" placeholder="e.g. Mahal, natatakot na walang benta, magtatanong pa sa asawa" style="min-height:64px"></textarea></div>
+                <div class="form-field full"><div class="form-label">Package na kailangan</div><div class="gptp-chips"><label><input type="checkbox" name="gptp-package" value="Trial"/><span>Trial</span></label><label><input type="checkbox" name="gptp-package" value="Starter"/><span>Starter</span></label><label><input type="checkbox" name="gptp-package" value="Booster"/><span>Booster</span></label><label><input type="checkbox" name="gptp-package" value="Pro"/><span>Pro</span></label><label><input type="checkbox" name="gptp-package" value="Elite"/><span>Elite</span></label><label><input type="checkbox" name="gptp-package" value="Custom"/><span>Custom</span></label></div></div>
+                <div class="form-field full"><label class="form-label" for="gptp-price">Presyo at payment terms <span class="opt">(optional)</span></label><input class="form-input" id="gptp-price" placeholder="e.g. ₱8,697, 50% downpayment"/></div>
+                <div class="form-field full"><label class="form-label" for="gptp-services">Ibibigay nating service <span class="opt">(optional)</span></label><textarea class="form-textarea" id="gptp-services" placeholder="e.g. 3 video ads, ads setup, 1 month management" style="min-height:64px"></textarea></div>
+                <div class="form-field full"><label class="form-label" for="gptp-help">Paano natin matutulungan ang brand niya <span class="opt">(optional)</span></label><textarea class="form-textarea" id="gptp-help" placeholder="Paano maaabot ang goal niya gamit ang service natin" style="min-height:64px"></textarea></div>
+                <div class="form-field"><label class="form-label" for="gptp-output">Gagawin ni ChatGPT</label><select class="form-select" id="gptp-output"><option>Caption na pang-send sa chat</option><option>Buong proposal</option><option>Caption at buong proposal</option></select></div>
+                <div class="form-field"><label class="form-label" for="gptp-lang">Language</label><select class="form-select" id="gptp-lang"><option>Taglish</option><option>Tagalog</option><option>English</option></select></div>
               </div>
             </form>
             <div class="form-card">
               <div class="form-card-title">Prompt para kay ChatGPT</div>
-              <pre id="pg-preview" tabindex="0"></pre>
-              <button class="yellow-btn" style="width:100%" onclick="pgSend(true)">Copy at buksan ang ChatGPT</button>
+              <pre id="gptp-preview" tabindex="0"></pre>
+              <button class="yellow-btn" style="width:100%" onclick="gptpSend(true)">Copy at buksan ang ChatGPT</button>
               <div style="display:flex;gap:8px;margin-top:8px">
-                <button class="ghost-btn" style="flex:1" onclick="pgSend(false)">Copy lang</button>
-                <button class="ghost-btn" style="flex:1" onclick="pgClear()">Bagong client</button>
+                <button class="ghost-btn" style="flex:1" onclick="gptpSend(false)">Copy lang</button>
+                <button class="ghost-btn" style="flex:1" onclick="gptpClear()">Bagong client</button>
               </div>
             </div>
           </div>
