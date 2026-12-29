@@ -1,7 +1,7 @@
 -- Client video tracking. Run once in Supabase > SQL Editor. Safe to run again.
 -- The table is closed to the public. Clients only reach get_video_tracking(token),
 -- which returns the few fields the tracking page shows, for one link at a time.
--- Also here: what a sale passes on to the tracker, the freebies row and the invoice.
+-- Also here: what a sale passes on to the tracker, the freebies row.
 
 do $$
 declare id_type text; sale_type text;
@@ -81,13 +81,11 @@ create policy "team manages tracking" on public.video_tracking
   for all to authenticated
   using ((select public.is_tracking_team())) with check ((select public.is_tracking_team()));
 
--- One input: the sale also carries its kind, rush and invoice number, the tracker knows
+-- One input: the sale also carries its kind and rush, the tracker knows
 -- if it is rush, and the image creator's freebies row knows which sale it belongs to.
 alter table public.sales_orders
   add column if not exists order_types text[],                       -- null = saved before this existed
-  add column if not exists rush boolean not null default false,
-  add column if not exists invoice_no int unique,                    -- only sales where Generate was pressed
-  add column if not exists invoiced_at timestamptz;
+  add column if not exists rush boolean not null default false;
 alter table public.sales_orders drop constraint if exists sales_orders_order_types_ok;
 alter table public.sales_orders add constraint sales_orders_order_types_ok
   check (order_types is null or (cardinality(order_types) > 0 and order_types <@ array['Video','Image','Website']));
@@ -102,33 +100,6 @@ begin
     add column if not exists sale_id %s unique references public.sales_orders(id) on delete cascade,
     add column if not exists details text check (char_length(details) <= 500),
     add column if not exists rush boolean not null default false', sale_type);
-end $$;
-
--- Invoice numbers: 1, 2, 3 in the order Generate was pressed. The counter is kept apart from the
--- sales, so deleting a sale never frees its number for someone else.
-create table if not exists public.invoice_counter (
-  id int primary key default 1 check (id = 1),
-  last_no int not null default 0
-);
-insert into public.invoice_counter default values on conflict do nothing;
-alter table public.invoice_counter enable row level security;
-revoke all on public.invoice_counter from anon, authenticated;
-
-create or replace function public.give_invoice_no(p_sale text) returns int
-language plpgsql security definer set search_path = '' as $$
-declare n int; last int;
-begin
-  if not exists (select 1 from public.profiles where id = auth.uid() and role::text = 'admin') then
-    raise exception 'Admin only' using errcode = '42501';
-  end if;
-  select last_no into last from public.invoice_counter where id = 1 for update; -- one at a time
-  select invoice_no into n from public.sales_orders where id::text = p_sale;
-  if not found then raise exception 'Sale not found'; end if;
-  if n is not null then return n; end if; -- opened again: same number
-  n := last + 1;
-  update public.invoice_counter set last_no = n where id = 1;
-  update public.sales_orders set invoice_no = n, invoiced_at = now() where id::text = p_sale;
-  return n;
 end $$;
 
 -- The only door for clients. The editor is a name only, never an email or an id.
@@ -152,8 +123,6 @@ language sql stable security definer set search_path = '' as $$
   where t.token = p_token
 $$;
 
-revoke all on function public.give_invoice_no(text) from public, anon;
-grant execute on function public.give_invoice_no(text) to authenticated;
 revoke all on function public.is_tracking_team() from public, anon;
 grant execute on function public.is_tracking_team() to authenticated;
 revoke all on function public.get_video_tracking(text) from public;
