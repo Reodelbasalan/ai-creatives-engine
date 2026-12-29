@@ -257,6 +257,21 @@ body{background:var(--bg);color:var(--text);font-family:'Inter',sans-serif;font-
 #fin-card-paid{--ic-on:74,222,128} #fin-card-balance{--ic-on:245,158,11}
 .fin-click.on .fin-sub::after{content:" · naka-filter";color:var(--yellow);font-weight:650}
 .ct-wrap{max-width:1500px}
+.ls-intro{font-size:12px;color:var(--text2);margin:0 0 12px}
+.ls-bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
+.ls-bar .form-input{flex:1 1 220px;max-width:320px}
+.ls-tabs{display:flex;gap:6px;flex-wrap:wrap}
+.ls-tabs button{background:var(--bg2);border:0.5px solid var(--border);color:var(--text2);border-radius:20px;padding:8px 12px;font-size:12px;font-weight:600;font-family:inherit;cursor:pointer}
+.ls-tabs button.active{border-color:rgba(var(--r-facc15),.6);color:var(--text);background:rgba(var(--r-facc15),.12)}
+.ls-tabs b{margin-left:4px;color:var(--text)}
+.ls-row{display:grid;grid-template-columns:1.2fr 1fr 1.1fr auto;gap:14px;align-items:center;padding:13px 16px;border-bottom:0.5px solid var(--border)}
+.ls-row:last-child{border-bottom:none}.ls-row>div{min-width:0;overflow-wrap:anywhere}
+.ls-phone{color:var(--text);font-size:13px;font-weight:600;text-decoration:none}.ls-phone:hover{text-decoration:underline}
+.ls-act{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end;align-items:center}
+.ls-act .form-select{width:auto;max-width:170px}.ls-act button:disabled{opacity:.5;cursor:default}
+.ls-tag{font-size:10px;font-weight:700;padding:2px 7px;border-radius:10px;background:rgba(var(--r-facc15),.15);color:var(--text)}
+.ls-tag.qualified{background:rgba(var(--r-4ade80),.18)}.ls-tag.not_qualified{background:rgba(var(--r-ffffff),.08)}
+@media(max-width:900px){.ls-row{grid-template-columns:1fr 1fr}.ls-row>div:nth-child(3),.ls-act{grid-column:1/-1}.ls-act{justify-content:flex-start}.ls-act button,.ls-act .form-select,.ls-tabs button{min-height:40px}.ls-act .form-select{flex:1 1 100%;max-width:none}.ls-bar .form-input{max-width:none;flex-basis:60%}}
 .ct-split{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(320px,1fr);gap:14px;align-items:start;margin-bottom:16px}
 @media(max-width:1100px){.ct-split{grid-template-columns:1fr}}
 .ct-form{margin:0}
@@ -1912,6 +1927,11 @@ body {
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
         Social Posting
       </div>
+      <div class="nav-item" onclick="showPage('leads-signup')" id="nav-leads-signup">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M19 8v6M22 11h-6"/></svg>
+        Leads Sign Up
+        <span class="nav-badge" id="ls-badge" style="display:none">0</span>
+      </div>
       <div class="nav-item" onclick="showPage('call-tracker')" id="nav-call-tracker">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.9.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
         Call Tracker
@@ -3566,6 +3586,24 @@ Model: Women, 25, white Pinay, professional..." style="min-height:280px;font-siz
             </div>
           </div>
 
+        </div>
+      </div>
+
+      <!-- LEADS SIGN UP PAGE (leads.js) -->
+      <div class="page" id="page-leads-signup">
+        <div class="ct-wrap">
+          <p class="ls-intro">Mga nag-fill out ng form sa landing page. Kapag pinindot ang Qualified, papasok sila sa Call Tracker.</p>
+          <div class="ls-bar">
+            <div class="ls-tabs" id="ls-tabs">
+              <button type="button" data-tab="new" class="active" onclick="lsSetTab('new')">Bago <b>0</b></button>
+              <button type="button" data-tab="qualified" onclick="lsSetTab('qualified')">Qualified <b>0</b></button>
+              <button type="button" data-tab="not_qualified" onclick="lsSetTab('not_qualified')">Hindi qualified <b>0</b></button>
+              <button type="button" data-tab="all" onclick="lsSetTab('all')">Lahat <b>0</b></button>
+            </div>
+            <input class="form-input" id="ls-search" type="search" placeholder="Hanapin ang pangalan, negosyo o number" aria-label="Hanapin ang lead" oninput="renderLeads()">
+            <button type="button" class="ghost-btn" onclick="loadLeads()">Refresh</button>
+          </div>
+          <div class="data-table" id="ls-body"></div>
         </div>
       </div>
 
@@ -7631,6 +7669,7 @@ Model: Women, 25, white Pinay, professional..." style="min-height:280px;font-siz
 
 <div class="notif" id="notif"></div>
 
+<script src="leads.js"></script>
 <script src="app.js"></script>
 <script src="tracking.js"></script>
 <script src="proposal-gpt.js"></script>

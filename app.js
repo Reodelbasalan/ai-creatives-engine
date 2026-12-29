@@ -517,7 +517,7 @@ function applyRoleUI(){
     // Caller (VA) — Call Tracker (own calls) + Sales & Expenses kung naka-whitelist
     document.querySelectorAll('.nav-item').forEach(function(el){el.style.display='none';});
     document.querySelectorAll('.admin-only').forEach(function(el){el.style.display='none';});
-    var callerNavs=['nav-call-tracker','nav-profile'];
+    var callerNavs=['nav-call-tracker','nav-leads-signup','nav-profile'];
     if(canAccessFinance()) callerNavs.push('nav-finance','nav-yearly-data','nav-proposal-gpt');
     callerNavs.forEach(function(id){
       var el=document.getElementById(id);
@@ -536,6 +536,7 @@ function applyRoleUI(){
     });
     goLastPageOrDefault(navIdsToPages(advNavs),'advertiser-tasks');
   }
+  lsBadge();
 }
 
 async function doLogout(){
@@ -566,7 +567,7 @@ function showPage(page){
   const pg=document.getElementById('page-'+page);if(pg)pg.classList.add('active');
   const nv=document.getElementById('nav-'+page);if(nv)nv.classList.add('active');
   try{ localStorage.setItem('ace_last_page',page); }catch(e){}
-  const titles={'for-upload':'Client Freebies Upload',dashboard:'Dashboard','new-project':'New project','all-projects':'All projects','editor-portal':'My tasks',users:'Team members',analytics:'Analytics',finance:'Sales & Expenses','yearly-data':'Yearly Data',submission:'Client form',settings:'Settings',chat:'Team chat',profile:'My profile',clients:'Clients','client-dashboard':'My dashboard',activity:'Activity log',attendance:'Attendance',worklog:'Work log',automation:'Automation Pipeline','image-creatives':'⚡ Image Creatives',extensions:'Extensions',social:'Social Posting',brand:'Own Brand Creatives','client-brand':'Client Brand Creatives','call-tracker':'Call Tracker','advertiser-tasks':'Advertiser Tasks','sales-tracker':'Sales & Ads Tracker','creatives-tracking':'Creatives Tracking','client-onboarding':'Client Onboarding','client-creatives':'My Creatives','client-materials':'My Materials','proposal-builder':'Proposal Builder','proposal-gpt':'ChatGPT Proposal','task-scheduler':'Task Scheduler','client-tracking':'Client Tracking'};
+  const titles={'for-upload':'Client Freebies Upload',dashboard:'Dashboard','new-project':'New project','all-projects':'All projects','editor-portal':'My tasks',users:'Team members',analytics:'Analytics',finance:'Sales & Expenses','yearly-data':'Yearly Data',submission:'Client form',settings:'Settings',chat:'Team chat',profile:'My profile',clients:'Clients','client-dashboard':'My dashboard',activity:'Activity log',attendance:'Attendance',worklog:'Work log',automation:'Automation Pipeline','image-creatives':'⚡ Image Creatives',extensions:'Extensions',social:'Social Posting',brand:'Own Brand Creatives','client-brand':'Client Brand Creatives','call-tracker':'Call Tracker','leads-signup':'Leads Sign Up','advertiser-tasks':'Advertiser Tasks','sales-tracker':'Sales & Ads Tracker','creatives-tracking':'Creatives Tracking','client-onboarding':'Client Onboarding','client-creatives':'My Creatives','client-materials':'My Materials','proposal-builder':'Proposal Builder','proposal-gpt':'ChatGPT Proposal','task-scheduler':'Task Scheduler','client-tracking':'Client Tracking'};
   document.getElementById('topbar-title').textContent=titles[page]||page;
   var tbCenter=document.getElementById('topbar-center');
   if(tbCenter) tbCenter.style.display = (page==='image-creatives') ? 'flex' : 'none';
@@ -592,6 +593,7 @@ function showPage(page){
   if(page==='brand'){loadBrandCreatives();}
   if(page==='client-brand'){loadClientBrandCreatives();}
   if(page==='call-tracker'){loadCallTracker();}
+  if(page==='leads-signup'){loadLeads();}
   if(page==='advertiser-tasks'){loadAdvertiserTasks();}
   if(page==='sales-tracker'){loadSalesTracker();}
   if(page==='creatives-tracking'){loadCreativeTrack();}
