@@ -2412,11 +2412,18 @@ async function freebiesQuickSubmit(id,inputId){
     var was=(await sb.from('creatives_upload').select('*').eq('id',id).maybeSingle()).data;
     var up=await sb.from('creatives_upload').update({file_link:link,status:'Done'}).eq('id',id).select().maybeSingle();
     if(up.error||!up.data) throw new Error(up.error?up.error.message:'no access');
-    var task=up.data;
+    var task=up.data, noLink=false;
     try{
-      if(!task.project_id&&task.sale_id){ // the order's video may already be in All projects
-        var tr=(await sb.from('video_tracking').select('project_id').eq('sale_id',task.sale_id).maybeSingle()).data;
-        if(tr&&tr.project_id){ task.project_id=tr.project_id; await sb.from('creatives_upload').update({project_id:tr.project_id}).eq('id',id); }
+      if(task.sale_id){
+        var tr=await sb.from('video_tracking').select('project_id').eq('sale_id',task.sale_id).maybeSingle(); if(tr.error) throw new Error(tr.error.message);
+        tr=tr.data; noLink=!tr;
+        var pid=tr&&tr.project_id, types=String(task.details||'').split(' · ').pop().split(' + '); // the order's video may already be in All projects
+        if(!task.project_id&&!tr&&types.indexOf('Image')>=0&&types.indexOf('Video')<0){ // an image order has no video that would bring it there
+          var np=await sb.from('projects').insert({client_name:task.client_name,status:types.indexOf('Website')<0?'Approved / Done':'In Production',assigned_to:task.owner_id||currentUser.id}).select().maybeSingle();
+          if(np.error||!np.data) throw new Error(np.error?np.error.message:'no access');
+          pid=np.data.id;
+        }
+        if(!task.project_id&&pid){ task.project_id=pid; await sb.from('creatives_upload').update({project_id:pid}).eq('id',id); }
       }
       await fbToOutputs(task,was&&was.file_link);
     }catch(e){ console.error('freebies output',e); }
@@ -2431,7 +2438,7 @@ async function freebiesQuickSubmit(id,inputId){
         is_read:false
       });
     }catch(e){}
-    showNotif('Done na! ✓ Makikita na ito ng client.','success');
+    showNotif(noLink?'Done na! ✓ I-send ang link sa client, wala siyang tracking page.':'Done na! ✓ Makikita na ito ng client.','success');
     loadEditorFreebiesTasks();
     if(document.getElementById('page-for-upload')?.classList.contains('active')) loadForUpload();
   }catch(err){ showNotif('Error: '+(err?.message||err),'error'); }
