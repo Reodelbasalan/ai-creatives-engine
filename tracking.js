@@ -7,7 +7,7 @@ var VT_STAGES=[
 // The one big button on each card: what the editor does next.
 var VT_NEXT={received:'Start creating',production:'Start editing',editing:'Send for client review',review:'Mark as delivered'};
 var VT_STALE_DAYS=2, VT_PAGE=30;
-var vtRows=[], vtNames={}, vtTeam=[], vtTab='active', vtFocus=null, vtShown=VT_PAGE, vtBusy=false, vtLoadNo=0, vtMovedAt=0;
+var vtRows=[], vtNames={}, vtTeam=[], vtTab='active', vtWho='', vtFocus=null, vtShown=VT_PAGE, vtBusy=false, vtLoadNo=0, vtMovedAt=0;
 
 function vtEsc(s){ return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];}); }
 function vtIndex(stage){ return VT_STAGES.findIndex(function(s){return s[0]===stage;}); }
@@ -54,32 +54,41 @@ async function loadClientTracking(){
     return {project:p,track:t};
   }).filter(function(r){return !mine||r.project.assigned_to===currentUser.id;});
   free.forEach(function(p){ vtRows.push({project:p,track:null}); });
+  vtRows.sort(function(a,b){ return vtRush(b)-vtRush(a); }); // rush first, the rest stay as they were
   var inReview=vtRows.filter(function(r){return r.track&&r.track.stage==='review'&&r.track.project_id;});
   if(inReview.length){
     var outs=await sb.from('project_outputs').select('project_id').in('project_id',inReview.map(function(r){return r.track.project_id;}));
     if(no!==vtLoadNo) return;
     inReview.forEach(function(r){ r.counted=outs.error?1:(outs.data||[]).filter(function(o){return o.project_id===r.track.project_id;}).length; });
   }
-  vtRender(); vtDash(); vtLoadDash();
+  vtEditorFilter(); vtRender(); vtDash(); vtLoadDash();
 }
 
 function vtSame(a,b){ function n(s){return String(s||'').trim().replace(/\s+/g,' ').toLowerCase();} return !!n(a)&&n(a)===n(b); }
+function vtRush(r){ return r.track&&r.track.rush&&r.track.stage!=='delivered'?1:0; }
+// Admin only: editors already see just their own clients.
+function vtByEditor(r){ return !vtWho||(r.project.assigned_to||'none')===vtWho; }
+function vtEditorFilter(){
+  var s=document.getElementById('vt-editor'); s.hidden=currentUserRole!=='admin'; if(s.hidden) return vtWho='';
+  s.innerHTML='<option value="">All editors</option>'+vtTeam.map(function(p){return '<option value="'+vtEsc(p.id)+'">'+vtEsc(p.name||p.email)+'</option>';}).join('')+'<option value="none">Walang editor</option>';
+  s.value=vtWho; if(s.selectedIndex<0) s.value=vtWho='';
+}
 function vtBucket(r){ return !r.track?'none':r.track.stage==='delivered'?'delivered':'active'; }
 
 function vtRender(){
   var q=(document.getElementById('vt-search').value||'').trim().toLowerCase();
-  var count={active:0,none:0,delivered:0}; vtRows.forEach(function(r){count[vtBucket(r)]++;});
+  var count={active:0,none:0,delivered:0}; vtRows.filter(vtByEditor).forEach(function(r){count[vtBucket(r)]++;});
   document.getElementById('vt-tabs').innerHTML=[['active','In progress'],['none','No link yet'],['delivered','Delivered']].map(function(t){
     var on=!vtFocus&&vtTab===t[0];
     return '<button type="button" class="proj-preset-pill'+(on?' active':'')+'" aria-pressed="'+on+'" data-vt="tab" data-v="'+t[0]+'">'+t[1]+' ('+count[t[0]]+')</button>';
   }).join('')+(vtFocus?'<button type="button" class="ghost-btn" data-vt="unfocus">Show all projects</button>':'');
   var rows=vtRows.filter(function(r){
     if(vtFocus) return String(r.project.id)===vtFocus;
-    return vtBucket(r)===vtTab&&(!q||(r.project.client_name||'').toLowerCase().indexOf(q)>=0);
+    return vtBucket(r)===vtTab&&vtByEditor(r)&&(!q||(r.project.client_name||'').toLowerCase().indexOf(q)>=0);
   });
   var box=document.getElementById('vt-list');
   if(!rows.length){
-    var msg=vtFocus?'This project is not in your list.':q?'No client matches your search.':{active:'No videos being tracked yet. Save a sale in Sales & Expenses, or open "No link yet".',none:'Every active project already has a tracking link.',delivered:'Nothing delivered yet.'}[vtTab];
+    var msg=vtFocus?'This project is not in your list.':q?'No client matches your search.':vtWho?'Walang client dito ang editor na ito.':{active:'No videos being tracked yet. Save a sale in Sales & Expenses, or open "No link yet".',none:'Every active project already has a tracking link.',delivered:'Nothing delivered yet.'}[vtTab];
     box.innerHTML='<div class="table-empty">'+vtEsc(msg)+'</div>'; return;
   }
   box.innerHTML=rows.slice(0,vtShown).map(vtCard).join('')
@@ -167,6 +176,8 @@ function vtTag(id){
   return '<span class="vt-tag" title="Editor: '+vtEsc(n)+'"><i aria-hidden="true">'+vtEsc(Array.from(n.trim())[0]||'?')+'</i>'+vtEsc(n)+'</span>';
 }
 
+// Rush: a row of flames on top of the card. Drawn once, moved by theme.css only.
+var VT_FIRE='<div class="vt-fire" aria-hidden="true">'+Array(14).join('<svg viewBox="0 0 24 30"><path fill="#ff5a1f" d="M12 0c1 6 9 9 9 18a9 9 0 0 1-18 3C2 14 8 12 7 5c3 1 5 4 5 7 2-3 1-8 0-12z"/><path fill="#ffc527" d="M12 13c1 4 5 5 5 10a5 5 0 0 1-10 0c0-4 4-5 5-10z"/></svg>')+'</div><div class="vt-rush-tag">RUSH</div>';
 function vtCard(r){
   var p=r.project,t=r.track,pid=vtEsc(p.id);
   if(!t) return '<div class="editor-card vt-card vt-flat" data-pid="'+pid+'"><div><div class="editor-card-name">'+vtEsc(p.client_name)+'</div><div class="vt-meta vt-who-line">'+vtTag(p.assigned_to)+vtEsc(p.status)+'</div></div>'
@@ -179,7 +190,7 @@ function vtCard(r){
   function sel(label,name,opts){ var id='vt-'+name+'-'+pid; return '<div class="form-field"><label class="form-label" for="'+id+'">'+label+'</label><select class="form-select" id="'+id+'" data-f="'+name+'">'
     +opts.map(function(o){return '<option value="'+o[0]+'"'+(t[name]===o[0]?' selected':'')+'>'+o[1]+'</option>';}).join('')+'</select></div>'; }
   var linkField=f(t.stage==='editing'?'Finished video link':'Video link','video_url','type="url" inputmode="url" placeholder="Paste the Google Drive link"',t.video_url), atEdit=t.stage==='editing';
-  return '<div class="editor-card vt-card" data-pid="'+pid+'">'
+  return '<div class="editor-card vt-card'+(vtRush(r)?' vt-rush':'')+'" data-pid="'+pid+'">'+(vtRush(r)?VT_FIRE:'')
     +'<div class="editor-card-name">'+vtEsc(p.client_name)+'</div>'
     +'<div class="vt-meta">Updated '+vtEsc(new Date(t.updated_at).toLocaleString('en-PH',{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}))+(vtNames[t.updated_by]?' by '+vtEsc(vtNames[t.updated_by]):'')+(t.revision?' · Revision '+t.revision:'')+'</div>'
     +'<div class="vt-bar5" aria-hidden="true">'+VT_STAGES.map(function(s,n){return '<i class="'+(n<=i?'on':'')+'"></i>';}).join('')+'</div>'
@@ -298,8 +309,18 @@ async function vtToProjects(r){
     var done=vtMust(await sb.from('projects').update({status:status,assigned_to:editor,updated_at:new Date().toISOString()}).eq('id',p.id).select().maybeSingle());
     if(!done) throw new Error('no access');
     r.project.status=status; r.counted=want+typed;
+    await vtFreebiesToProject(t.sale_id,p.id);
     showNotif('Nasa All projects na: '+vtCount(t.videos_total)+' para kay '+(vtNames[editor]||'editor')+'. ✓','success');
   }catch(e){ r.counted=0; if(r.project.status==='Approved / Done') r.project.status=''; showNotif('Hindi naidagdag sa All projects: '+(e&&e.message||e)+'. Pindutin ang "Idagdag sa All projects" sa card.','error'); }
+}
+// The order's freebies go under the same project as its videos.
+async function vtFreebiesToProject(saleId,projectId){
+  if(!saleId) return;
+  try{
+    var f=(await sb.from('creatives_upload').select('*').eq('sale_id',saleId).maybeSingle()).data; if(!f||f.project_id) return;
+    f=vtMust(await sb.from('creatives_upload').update({project_id:projectId}).eq('id',f.id).select().maybeSingle());
+    if(f&&(f.status==='Done'||f.status==='Published')) await fbToOutputs(f);
+  }catch(e){ console.error('freebies to project',e); }
 }
 function vtCount(n){ return n+(n>1?' videos':' video'); }
 // The client asked for changes after delivery, or it was a wrong tap: the project is open again.
@@ -363,8 +384,11 @@ async function vtFillSaleEditors(){
   var s=document.getElementById('fin-sale-editor'); if(!s||s.options.length>1) return;
   var res=await sb.from('profiles').select('id,name,email,role'); if(res.error) return;
   vtTeam=(res.data||[]).filter(function(p){return p.role!=='client';}); s.innerHTML=vtEditorOptions('');
+  var c=document.getElementById('fin-sale-creator'),d=fbDefaultCreator(vtTeam); c.innerHTML=vtEditorOptions(d&&d.id).replace('Choose an editor','Choose an image creator');
 }
-function vtSaleFields(sale){ return {client_name:sale.client_name.slice(0,200),title:(sale.video_type||'').slice(0,120)||null,videos_total:Math.min(500,Math.max(1,sale.video_count||1))}; }
+function vtSaleFields(sale){ return {client_name:sale.client_name.slice(0,200),title:(sale.video_type||'').slice(0,120)||null,videos_total:Math.min(500,Math.max(1,sale.video_count||1)),rush:!!sale.rush}; }
+// What the image creator needs to know. Never the amount or the contact: only admins see those.
+function vtSaleDetails(sale){ return [sale.business,sale.video_type,(sale.order_types||[]).join(' + ')].filter(Boolean).join(' · ').slice(0,500)||null; }
 async function vtFromSale(saleId,sale,editorId){
   try{
     var res=await sb.from('video_tracking').insert(Object.assign(vtSaleFields(sale),{sale_id:saleId,assigned_to:editorId||null})).select().maybeSingle();
@@ -377,7 +401,14 @@ async function vtFromSale(saleId,sale,editorId){
   }
 }
 async function vtSyncSale(saleId,sale){ // a corrected name or count reaches the client page too
-  var res=await sb.from('video_tracking').select('id,videos_done').eq('sale_id',saleId).maybeSingle(); if(res.error||!res.data) return;
+  var f=await sb.from('creatives_upload').select('id,freebies_count').eq('sale_id',saleId).maybeSingle();
+  if(f.data) await sb.from('creatives_upload').update({client_name:sale.client_name,project_name:sale.client_name+' — '+(f.data.freebies_count||0)+' freebies',details:vtSaleDetails(sale),rush:!!sale.rush}).eq('id',f.data.id);
+  var res=await sb.from('video_tracking').select('id,videos_done,project_id').eq('sale_id',saleId).maybeSingle(); if(res.error||!res.data) return;
+  if(sale.order_types&&sale.order_types.indexOf('Video')<0){ // not a video order after all
+    if(res.data.project_id) return showNotif('Nabilang na ang video ng order na ito sa All projects. Doon ito tanggalin kung mali.','error');
+    if(await uiConfirm('Tanggalin sa Client Tracking?','Hindi na Video ang order na ito. Hindi na bubukas ang tracking link ng client.','Tanggalin')) await sb.from('video_tracking').delete().eq('id',res.data.id);
+    return;
+  }
   var v=vtSaleFields(sale); v.videos_total=Math.max(v.videos_total,res.data.videos_done); if(!v.title) delete v.title;
   var up=await sb.from('video_tracking').update(v).eq('id',res.data.id).select('*,projects(id,client_name,status,assigned_to)').maybeSingle(), t=up.data;
   if(t&&t.projects&&vtSent(t.stage)){ var p=t.projects; delete t.projects; await vtToProjects({project:p,track:t}); } // a corrected video count is counted right too
@@ -390,6 +421,7 @@ function vtCopy(text,ok){
 document.addEventListener('DOMContentLoaded',function(){
   var page=document.getElementById('page-client-tracking'); if(!page) return;
   document.getElementById('vt-search').addEventListener('input',function(){ vtFocus=null; vtShown=VT_PAGE; vtRender(); });
+  document.getElementById('vt-editor').addEventListener('change',function(){ vtWho=this.value; vtFocus=null; vtShown=VT_PAGE; vtRender(); });
   page.addEventListener('change',async function(e){
     if(!e.target.matches('[data-vt-who]')) return;
     var r=vtRow(e.target.closest('.vt-card').dataset.pid),id=e.target.value||null;

@@ -566,7 +566,7 @@ function showPage(page){
   const pg=document.getElementById('page-'+page);if(pg)pg.classList.add('active');
   const nv=document.getElementById('nav-'+page);if(nv)nv.classList.add('active');
   try{ localStorage.setItem('ace_last_page',page); }catch(e){}
-  const titles={dashboard:'Dashboard','new-project':'New project','all-projects':'All projects','editor-portal':'My tasks',users:'Team members',analytics:'Analytics',finance:'Sales & Expenses','yearly-data':'Yearly Data',submission:'Client form',settings:'Settings',chat:'Team chat',profile:'My profile',clients:'Clients','client-dashboard':'My dashboard',activity:'Activity log',attendance:'Attendance',worklog:'Work log',automation:'Automation Pipeline','image-creatives':'⚡ Image Creatives',extensions:'Extensions',social:'Social Posting',brand:'Own Brand Creatives','client-brand':'Client Brand Creatives','call-tracker':'Call Tracker','advertiser-tasks':'Advertiser Tasks','sales-tracker':'Sales & Ads Tracker','creatives-tracking':'Creatives Tracking','client-onboarding':'Client Onboarding','client-creatives':'My Creatives','client-materials':'My Materials','proposal-builder':'Proposal Builder','task-scheduler':'Task Scheduler','client-tracking':'Client Tracking'};
+  const titles={dashboard:'Dashboard','new-project':'New project','all-projects':'All projects','editor-portal':'My tasks',users:'Team members',analytics:'Analytics',finance:'Sales & Expenses','yearly-data':'Yearly Data',submission:'Client form',settings:'Settings',chat:'Team chat',profile:'My profile',clients:'Clients','client-dashboard':'My dashboard',activity:'Activity log',attendance:'Attendance',worklog:'Work log',automation:'Automation Pipeline','image-creatives':'⚡ Image Creatives',extensions:'Extensions',social:'Social Posting',brand:'Own Brand Creatives','client-brand':'Client Brand Creatives','call-tracker':'Call Tracker','advertiser-tasks':'Advertiser Tasks','sales-tracker':'Sales & Ads Tracker','creatives-tracking':'Creatives Tracking','client-onboarding':'Client Onboarding','client-creatives':'My Creatives','client-materials':'My Materials','proposal-builder':'Proposal Builder','task-scheduler':'Task Scheduler','client-tracking':'Client Tracking','for-upload':'Client Freebies Upload'};
   document.getElementById('topbar-title').textContent=titles[page]||page;
   var tbCenter=document.getElementById('topbar-center');
   if(tbCenter) tbCenter.style.display = (page==='image-creatives') ? 'flex' : 'none';
@@ -1139,6 +1139,10 @@ function fbPickEditor(id, name, el){
   fbSyncSummary();
 }
 
+function fbDefaultCreator(list){
+  return (list||[]).find(function(e){ return (e.name||e.email||'').toLowerCase().indexOf('romulo')>=0; });
+}
+
 async function fbLoadEditors(){
   var menu = document.getElementById('fb-editor-menu');
   if (!menu) return;
@@ -1159,10 +1163,7 @@ async function fbLoadEditors(){
   var hEd = document.getElementById('f-freebies-editor');
   var cnt = document.getElementById('f-freebies-count');
   if (hEd && !hEd.value){
-    var romulo = fbEditors.find(function(e){
-      var nm = (e.name || e.email || '').toLowerCase();
-      return nm.indexOf('romulo') >= 0;
-    });
+    var romulo = fbDefaultCreator(fbEditors);
     if (romulo){
       var nm = romulo.name || romulo.email;
       var lbl = document.getElementById('fb-editor-label');
@@ -1225,7 +1226,7 @@ function fbSyncSummary(){
 
   if (n <= 0){
     box.classList.remove('fb-on');
-    txt.textContent = 'Set ka ng bilang para makagawa ng freebies row sa For Upload.';
+    txt.textContent = 'Set ka ng bilang para makagawa ng freebies row sa Client Freebies Upload.';
     return;
   }
   var ed = fbEditors.find(function(e){ return e.id === editorId; });
@@ -1243,70 +1244,61 @@ async function fbCreateForUploadRow(projectId, clientName){
   // FALLBACK: kung walang Image creator na naka-set, i-default kay Romulo
   // (para laging may makakakita ng freebies task, hindi mawawala)
   if (!editorId && Array.isArray(fbEditors) && fbEditors.length){
-    var rom = fbEditors.find(function(e){
-      var nm=(e.name||e.email||'').toLowerCase(); return nm.indexOf('romulo')>=0;
-    });
+    var rom = fbDefaultCreator(fbEditors);
     if (rom) editorId = rom.id;
   }
   // Kung may Image creator pero walang bilang, i-default sa 30 (para may task talaga)
   if (editorId && n <= 0) n = 30;
   if (n <= 0) return;
   var dest = document.getElementById('f-freebies-dest')?.value || 'Viral clients freebies images';
-  var label = (clientName || 'Freebies') + ' — ' + n + ' freebies';
+  var r = await fbSaveRow({ n:n, editorId:editorId, dest:dest, clientName:clientName, projectId:projectId });
+  showNotif(r.error ? 'Hindi nagawa ang freebies row: ' + r.error : n + ' freebies naipasa kay ' + r.ownerName, r.error ? 'error' : 'success');
+}
 
-  // Kunin ang pangalan ng napiling editor (owner_name ang gamit ng table)
-  var ed = fbEditors.find(function(e){ return e.id === editorId; });
-  var ownerId = editorId || currentUser?.id || null;
+/* The one place that writes a freebies row, for New project and for a new sale (o.saleId).
+   When the same client is entered on both, the row that is already waiting is used, not doubled. */
+async function fbSaveRow(o){
+  var dest = o.dest || 'Viral clients freebies images';
+  var ed = fbEditors.concat(vtTeam).find(function(e){ return e.id === o.editorId; });
+  var ownerId = o.editorId || currentUser?.id || null;
   var ownerName = ed ? (ed.name || ed.email) : (currentUser?.email || 'Unknown');
-  if (!ed && currentUser?.id){
-    try {
+  try {
+    if (!ed && currentUser?.id){
       var pr = await sb.from('profiles').select('name').eq('id', currentUser.id).maybeSingle();
       if (pr?.data?.name) ownerName = pr.data.name;
-    } catch(e){}
-  }
-
-  var payload = {
-    owner_id: ownerId,
-    owner_name: ownerName,
-    project_name: label,
-    client_name: clientName || null,
-    gender: 'All',
-    content_type: 'VIRAL UGC',
-    category: dest,
-    freebies_count: n,
-    is_freebies: true,
-    is_direct_client: false,
-    project_id: projectId || null,
-    status: 'Unpublished'
-  };
-
-  try {
-    console.log('[FREEBIES CREATE] editorId=',editorId,'ownerId=',ownerId,'ownerName=',ownerName,'count=',n,'projectId=',projectId);
+    }
+    var payload = {
+      owner_id: ownerId, owner_name: ownerName,
+      project_name: (o.clientName || 'Freebies') + ' — ' + o.n + ' freebies', client_name: o.clientName || null,
+      gender: 'All', content_type: 'VIRAL UGC', category: dest,
+      freebies_count: o.n, is_freebies: true, is_direct_client: false, status: 'Unpublished'
+    };
+    if (o.projectId) payload.project_id = o.projectId;
+    if (o.saleId){ payload.sale_id = o.saleId; payload.details = o.details || null; payload.rush = !!o.rush; }
     var existing = null;
-    if (projectId){
-      var q = await sb.from('creatives_upload').select('id').eq('project_id', projectId).eq('is_freebies', true).limit(1);
+    if (o.projectId){
+      var q = await sb.from('creatives_upload').select('id').eq('project_id', o.projectId).eq('is_freebies', true).limit(1);
       existing = (q.data || [])[0] || null;
     }
-    var res;
-    if (existing){
-      res = await sb.from('creatives_upload').update(payload).eq('id', existing.id);
-    } else {
-      res = await sb.from('creatives_upload').insert(payload);
+    if (!existing){
+      var since = new Date(Date.now() - 14*864e5).toISOString();
+      var w = await sb.from('creatives_upload').select('*').eq('is_freebies', true).eq('status', 'Unpublished').gte('created_at', since).order('created_at', { ascending:false }).limit(500);
+      existing = (w.data || []).find(function(c){ return !c.file_link && vtSame(c.client_name, o.clientName) && (o.saleId ? !c.sale_id : c.sale_id && !c.project_id); }) || null;
     }
-    if (res && res.error) throw res.error;
-    console.log('[FREEBIES CREATE] SUCCESS — saved owner_id=',ownerId);
-    showNotif(n + ' freebies naipasa kay ' + ownerName, 'success');
+    var res = existing ? await sb.from('creatives_upload').update(payload).eq('id', existing.id) : await sb.from('creatives_upload').insert(payload);
+    if (res.error) throw res.error;
     if (ownerId){
       await sb.from('notifications').insert({
         user_id: ownerId,
-        message: 'You\'ve been assigned '+n+' freebies for "'+(clientName||'a client')+'" — check For Upload ('+dest+')!',
+        message: 'You\'ve been assigned '+o.n+' freebies for "'+(o.clientName||'a client')+'"'+(o.rush?' (RUSH)':'')+' — check Client Freebies Upload ('+dest+')!',
         type: 'assignment',
         is_read: false
       }).then(function(){},function(){});
     }
+    return { ownerName: ownerName };
   } catch(err){
     console.error('freebies row error', err);
-    showNotif('Hindi nagawa ang freebies row: ' + (err.message || err.hint || err), 'error');
+    return { error: String(err.message || err.hint || err) };
   }
 }
 
@@ -2391,7 +2383,7 @@ async function loadEditorFreebiesTasks(){
     var clientLabel=c.client_name||c.project_name||'—';
     var dateStr=isDone?fmtDate(c.created_at):'—';
     var linkCell=isDone
-      ? '<a href="'+(c.file_link||'#')+'" target="_blank" style="font-size:11px;color:var(--yellow);word-break:break-all">'+(c.file_link?'Open':'—')+'</a>'
+      ? '<a href="'+ctHref(c.file_link||'#')+'" target="_blank" style="font-size:11px;color:var(--yellow);word-break:break-all">'+(c.file_link?'Open':'—')+'</a>'
       : '<div style="display:flex;gap:6px;align-items:center">'
         + '<input class="form-input" id="fbtask-link-'+c.id+'" placeholder="Paste file link..." value="'+(c.file_link?escapeHtml(c.file_link):'')+'" style="font-size:11px;padding:6px 8px"/>'
         + '</div>';
@@ -2401,7 +2393,7 @@ async function loadEditorFreebiesTasks(){
         + '<span style="display:block;margin-top:4px;background:rgba(var(--r-facc15),0.14);color:var(--h-facc15);font-size:9px;font-weight:650;padding:2px 8px;border-radius:20px;text-align:center">Pending</span>';
     return '<div class="table-row" style="grid-template-columns:0.4fr 1.6fr 1.6fr 2fr 1fr 1.2fr;align-items:center">'
       +'<div style="color:var(--text3);font-size:11px">'+rowNum+'</div>'
-      +'<div><div class="row-name">'+escapeHtml(clientLabel)+'</div><div class="row-sub">'+(c.freebies_count||0)+' freebies</div></div>'
+      +'<div><div class="row-name">'+escapeHtml(clientLabel)+'</div><div class="row-sub">'+(c.freebies_count||0)+' freebies'+(c.details?' · '+escapeHtml(c.details):'')+(c.rush?'<span class="fin-ctag rush">Rush</span>':'')+'</div></div>'
       +'<div>'+(fbPage?'<a href="'+ctHref(fbPage)+'" target="_blank" style="font-size:11px;color:var(--yellow);word-break:break-all">'+ctEsc(fbPage)+'</a>':'<span style="color:var(--text3);font-size:11px">—</span>')+'</div>'
       +'<div>'+linkCell+'</div>'
       +'<div class="row-date">'+dateStr+'</div>'
@@ -2410,27 +2402,23 @@ async function loadEditorFreebiesTasks(){
   }).join('');
 }
 
-async function freebiesQuickSubmit(id){
-  var input=document.getElementById('fbtask-link-'+id);
+async function freebiesQuickSubmit(id,inputId){
+  var input=document.getElementById(inputId||'fbtask-link-'+id);
   var link=input?input.value.trim():'';
-  if(!link){ showNotif('Paste the file link first','error'); return; }
+  if(!link){ showNotif('Paste the file link first','error'); if(input) input.focus(); return; }
+  if(!/^https?:\/\//i.test(link)){ showNotif('Ang link ay dapat nagsisimula sa https://','error'); input.focus(); return; }
   try{
-    var{data:task}=await sb.from('creatives_upload').select('*').eq('id',id).maybeSingle();
-    await sb.from('creatives_upload').update({file_link:link,status:'Done'}).eq('id',id);
-    // Also record this as a done output so it flows into Done Output Submissions,
-    // the admin Output tracker, and per-editor stats — same as regular Submit Output
-    if(task?.project_id){
-      try{
-        await sb.from('project_outputs').insert({
-          project_id:task.project_id,
-          user_id:currentUser.id,
-          url:link,
-          type:'image',
-          label:'🎁 Freebies — '+(task.client_name||task.project_name||'')
-        });
-        await sb.from('projects').update({updated_at:new Date().toISOString()}).eq('id',task.project_id);
-      }catch(e){}
-    }
+    var was=(await sb.from('creatives_upload').select('*').eq('id',id).maybeSingle()).data;
+    var up=await sb.from('creatives_upload').update({file_link:link,status:'Done'}).eq('id',id).select().maybeSingle();
+    if(up.error||!up.data) throw new Error(up.error?up.error.message:'no access');
+    var task=up.data;
+    try{
+      if(!task.project_id&&task.sale_id){ // the order's video may already be in All projects
+        var tr=(await sb.from('video_tracking').select('project_id').eq('sale_id',task.sale_id).maybeSingle()).data;
+        if(tr&&tr.project_id){ task.project_id=tr.project_id; await sb.from('creatives_upload').update({project_id:tr.project_id}).eq('id',id); }
+      }
+      await fbToOutputs(task,was&&was.file_link);
+    }catch(e){ console.error('freebies output',e); }
     // Notify admin
     try{
       var editorLabel=(await sb.from('profiles').select('name,email').eq('id',currentUser.id).maybeSingle()).data;
@@ -2442,9 +2430,23 @@ async function freebiesQuickSubmit(id){
         is_read:false
       });
     }catch(e){}
-    showNotif('Marked as Done! ✓','success');
+    showNotif('Done na! ✓ Makikita na ito ng client.','success');
     loadEditorFreebiesTasks();
+    if(document.getElementById('page-for-upload')?.classList.contains('active')) loadForUpload();
   }catch(err){ showNotif('Error: '+(err?.message||err),'error'); }
+}
+
+// Finished freebies count as one image output of the image creator, once per project.
+async function fbToOutputs(task,oldLink){
+  if(!task.project_id||!task.file_link) return;
+  var res=await sb.from('project_outputs').select('id,url,type').eq('project_id',task.project_id); if(res.error) throw new Error(res.error.message);
+  var had=(res.data||[]).find(function(o){ return o.type==='image'&&(o.url===task.file_link||(oldLink&&o.url===oldLink)); });
+  if(had){ if(had.url!==task.file_link) await sb.from('project_outputs').update({url:task.file_link}).eq('id',had.id); return; }
+  await sb.from('project_outputs').insert({
+    project_id:task.project_id, user_id:task.owner_id||currentUser.id, url:task.file_link, type:'image',
+    label:'🎁 Freebies — '+(task.client_name||task.project_name||'')
+  });
+  await sb.from('projects').update({updated_at:new Date().toISOString()}).eq('id',task.project_id);
 }
 
 async function markInProduction(id){
@@ -5799,7 +5801,7 @@ async function openUserStatsModal(userId){
   var totalProjects=new Set(outputs.map(function(o){return o.project_id;}).concat(delivered.map(function(u){return u.project_id;}))).size;
   var grandTotal=outputs.length+delivered.length;
   document.getElementById('us-stats-cards').innerHTML=
-    '<div class="stat-card c-yellow"><div class="stat-label">Total outputs</div><div class="stat-val" title="'+outputs.length+' via Submit output + '+delivered.length+' via For Upload">'+grandTotal+'</div></div>'
+    '<div class="stat-card c-yellow"><div class="stat-label">Total outputs</div><div class="stat-val" title="'+outputs.length+' via Submit output + '+delivered.length+' via Client Freebies Upload">'+grandTotal+'</div></div>'
     +'<div class="stat-card c-purple"><div class="stat-label">Videos</div><div class="stat-val" style="color:var(--purple)">'+totalVideo+'</div></div>'
     +'<div class="stat-card c-green"><div class="stat-label">Images'+(freebies.length?' / Freebies':'')+'</div><div class="stat-val" style="color:var(--green)">'+totalImage+'</div>'
     +(pendingFreebies?'<div style="font-size:9px;color:var(--text3);margin-top:2px">+'+pendingFreebies+' freebies task'+(pendingFreebies===1?'':'s')+' pending</div>':'')+'</div>'
@@ -5951,7 +5953,16 @@ async function deleteOutputRow(id){
 // ═══════════════════════════════════════
 // SALES & EXPENSES (FINANCE) — admin-only
 // ═══════════════════════════════════════
-var finActiveTab='sales';
+var finActiveTab='sales', finTag='';
+var FIN_TAGS=[['','All'],['new','New client'],['repeat','Repeat'],['Website','Website'],['Image','Image'],['invoice','May invoice']];
+function finHasType(o,t){ return Array.isArray(o.order_types)&&o.order_types.indexOf(t)>=0; }
+function finHasTag(o,t){ return !t||(t==='new'?o.customer_type==='New':t==='repeat'?o.customer_type==='Repeat':t==='invoice'?!!o.invoice_no:finHasType(o,t)); }
+function finPickTag(t){ finTag=t; finFilterSales(); }
+function finRenderTags(){
+  var box=document.getElementById('fin-sales-tags'),all=window._finSalesCache||[]; if(!box) return;
+  box.innerHTML=FIN_TAGS.map(function(t){ var on=finTag===t[0]; return '<button type="button" class="proj-preset-pill'+(on?' active':'')+'" aria-pressed="'+on+'" onclick="finPickTag(\''+t[0]+'\')">'+t[1]+' ('+all.filter(function(o){return finHasTag(o,t[0]);}).length+')</button>'; }).join('');
+}
+function finInvNo(n){ return String(n).padStart(4,'0'); }
 var finPHP=function(n){ return '₱'+Number(n||0).toLocaleString('en-PH',{maximumFractionDigits:2}); };
 
 function finApplySalesSearch(salesArr){
@@ -5960,6 +5971,7 @@ function finApplySalesSearch(salesArr){
   var sourceFilter=document.getElementById('fin-sales-source-filter')?.value||'';
   var out=salesArr;
   if(statusFilter){ out=out.filter(function(o){ return statusFilter==='Balance'?finBalAmt(o)>0:statusFilter==='Paid'?(o.paid_status!=='Refunded'&&finBalAmt(o)===0&&(Number(o.sales_amount)||0)>0):(o.paid_status||'Balance')===statusFilter; }); }
+  if(finTag) out=out.filter(function(o){ return finHasTag(o,finTag); });
   if(sourceFilter){ out=out.filter(function(o){ return (o.sale_source||'VA Sale')===sourceFilter; }); }
   if(q){
     out=out.filter(function(o){
@@ -5999,7 +6011,8 @@ function renderFinBalanceChip(sales){
 }
 
 // Payment helpers (amount_paid column; fallback sa paid_status para sa lumang records)
-function finVideos(o){ var v=parseInt(o.video_count,10); return v>0?v:1; }
+// Only a Video order counts as videos. Old sales have no type saved yet, so they count as before.
+function finVideos(o){ if(Array.isArray(o.order_types)&&!finHasType(o,'Video')) return 0; var v=parseInt(o.video_count,10); return v>0?v:1; }
 function finVideosCount(rows){ return (rows||[]).reduce(function(t,o){ return t+finVideos(o); },0); }
 function finOrdersCount(rows){ return (rows||[]).length; }
 function finSetCtype(v){
@@ -6041,12 +6054,12 @@ function finSalePayFull(){ var t=document.getElementById('fin-sale-amount')?.val
 async function finSaleWrite(fn,payload){
   var r=await fn(payload);
   var tries=0;
-  while(r.error && tries<3){
-    var col=['amount_paid','video_count','customer_type'].find(function(c){ return new RegExp(c,'i').test(r.error.message||'') && (c in payload); });
+  while(r.error && tries<5){
+    var col=['amount_paid','video_count','customer_type','order_types','rush'].find(function(c){ return new RegExp(c,'i').test(r.error.message||'') && (c in payload); });
     if(!col) break;
     payload=Object.assign({},payload); delete payload[col]; tries++;
     r=await fn(payload);
-    if(!r.error) showNotif('Na-save, pero i-run muna ang SQL para ma-save ang '+(col==='video_count'?'no. of videos':col==='customer_type'?'customer type':'amount paid'),'error');
+    if(!r.error) showNotif('Na-save, pero i-run muna ang SQL para ma-save ang '+(col==='video_count'?'no. of videos':col==='customer_type'?'customer type':col==='order_types'?'klase ng order':col==='rush'?'rush':'amount paid'),'error');
   }
   return r;
 }
@@ -6334,6 +6347,7 @@ function finStatusSelect(o,sc){
 }
 
 function renderFinSalesTable(sales){
+  finRenderTags();
   var salesBody=document.getElementById('fin-sales-body');
   if(!salesBody) return;
   salesBody.innerHTML=sales.length?sales.map(function(o,i){
@@ -6347,9 +6361,9 @@ function renderFinSalesTable(sales){
     return '<div class="table-row" style="grid-template-columns:0.4fr 0.9fr 1.6fr 0.9fr 0.6fr 1.25fr 1fr 1fr 32px 32px 32px;cursor:pointer" onclick="editSale(\''+o.id+'\')" title="Click to view / edit">'
       +'<div style="color:var(--text3);font-size:11px">'+(sales.length-i)+'</div>'
       +'<div class="row-date">'+fmtDate(o.order_date)+'</div>'
-      +'<div><div class="row-name">'+ctEsc(o.client_name||'—')+(o.customer_type==='Repeat'?'<span class="fin-ctag rep">Repeat</span>':o.customer_type==='New'?'<span class="fin-ctag new">New</span>':'')+'</div><div class="row-sub">'+ctEsc(subParts.join(' · '))+'</div></div>'
+      +'<div><div class="row-name">'+ctEsc(o.client_name||'—')+(o.customer_type==='Repeat'?'<span class="fin-ctag rep">Repeat</span>':o.customer_type==='New'?'<span class="fin-ctag new">New</span>':'')+(o.rush?'<span class="fin-ctag rush">Rush</span>':'')+(finHasType(o,'Website')?'<span class="fin-ctag web">Website</span>':'')+(finHasType(o,'Image')?'<span class="fin-ctag img">Image</span>':'')+(o.invoice_no?'<span class="fin-ctag inv">Invoice '+finInvNo(o.invoice_no)+'</span>':'')+'</div><div class="row-sub">'+ctEsc(subParts.join(' · '))+'</div></div>'
       +'<div style="font-size:11px;color:var(--text2)">'+ctEsc(o.order_package||'—')+'</div>'
-      +'<div style="font-size:13px;font-weight:700;color:'+(finVideos(o)>1?'var(--yellow)':'var(--text2)')+'">'+finVideos(o)+'</div>'
+      +'<div style="font-size:13px;font-weight:700;color:'+(finVideos(o)>1?'var(--yellow)':'var(--text2)')+'">'+(finVideos(o)||'—')+'</div>'
       +'<div>'+amtCell+'</div>'
       +'<div style="font-size:11px;color:var(--text2)">'+ctEsc(o.va_name||'—')+(o.sale_source==='Organic'?' <span style="font-size:9px;font-weight:700;color:var(--h-4ade80);border:1px solid rgba(var(--r-4ade80),0.35);border-radius:8px;padding:1px 6px;margin-left:3px">'+gIcon('sprout','var(--h-4ade80)',11)+' Organic</span>':'')+'</div>'
       +'<div onclick="event.stopPropagation()">'+finStatusSelect(o,sc)+'</div>'
@@ -6357,7 +6371,7 @@ function renderFinSalesTable(sales){
       +'<div class="proj-row-del" title="Generate Invoice" onclick="event.stopPropagation();openInvoiceModal(\''+o.id+'\')" style="color:var(--yellow)"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="9" y1="13" x2="15" y2="13"/><line x1="9" y1="17" x2="15" y2="17"/></svg></div>'
       +'<div class="proj-row-del" title="Delete" onclick="event.stopPropagation();deleteSale(\''+o.id+'\')"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 01-2 2H7a2 2 0 01-2-2V6M8 6V4a2 2 0 012-2h4a2 2 0 012 2v2"/></svg></div>'
       +'</div>';
-  }).join(''):'<div class="table-empty"><div class="table-empty-icon">'+gIcon('hand-coins','var(--h-4ade80)',30)+'</div>No sales match'+(document.getElementById('fin-sales-search')?.value?' your search.':' in this period yet.')+'</div>';
+  }).join(''):'<div class="table-empty"><div class="table-empty-icon">'+gIcon('hand-coins','var(--h-4ade80)',30)+'</div>No sales match'+(finTag||document.getElementById('fin-sales-search')?.value?' your search or filter.':' in this period yet.')+'</div>';
 }
 
 async function promptFinTarget(){
@@ -6556,6 +6570,22 @@ function finAutofillClient(){
   showNotif('Filled in from a previous sale for '+name,'success');
 }
 
+// Klase ng order: decides which boxes the sale form shows.
+function finTypes(){ return [].map.call(document.querySelectorAll('#fin-sale-types button.on'),function(b){ return b.dataset.v; }); }
+function finSetTypes(list){
+  document.querySelectorAll('#fin-sale-types button').forEach(function(b){ var on=list.indexOf(b.dataset.v)>=0; b.classList.toggle('on',on); b.setAttribute('aria-pressed',on); });
+  var video=list.indexOf('Video')>=0, editing=!!document.getElementById('fin-sale-edit-id').value;
+  function show(id,yes){ document.getElementById(id).style.display=yes?'':'none'; }
+  show('fin-sale-videos-wrap',video); show('fin-sale-editor-wrap',video&&!editing); show('fin-sale-freebies-wrap',!editing);
+  show('fin-sale-track-wrap',video&&!editing); // when editing, the tracker already exists
+  var n=document.getElementById('fin-sale-freebies'); if(!n.dataset.typed) n.value=video||list.indexOf('Image')>=0?30:0;
+}
+function finToggleType(b){
+  var t=finTypes(), i=t.indexOf(b.dataset.v); if(i>=0) t.splice(i,1); else t.push(b.dataset.v);
+  if(!t.length){ showNotif('Pumili ng kahit isang klase ng order','error'); return; }
+  finSetTypes(t);
+}
+
 async function submitSale(){
   var btn=document.getElementById('fin-sale-submit-btn');
   if(btn&&btn.disabled) return;
@@ -6567,7 +6597,9 @@ async function submitSale(){
     email:document.getElementById('fin-sale-email')?.value?.trim()||null,
     order_package:document.getElementById('fin-sale-package')?.value||null,
     video_type:document.getElementById('fin-sale-videotype')?.value?.trim()||null,
-    video_count:parseInt(document.getElementById('fin-sale-videos')?.value,10)||1,
+    order_types:finTypes(),
+    rush:!!document.getElementById('fin-sale-rush')?.checked,
+    video_count:finTypes().indexOf('Video')>=0?(parseInt(document.getElementById('fin-sale-videos')?.value,10)||1):null,
     customer_type:document.getElementById('fin-sale-ctype')?.value||'New',
     sales_amount:parseFloat(document.getElementById('fin-sale-amount')?.value)||0,
     va_name:document.getElementById('fin-sale-va')?.value?.trim()||null,
@@ -6580,7 +6612,9 @@ async function submitSale(){
   if(payload.amount_paid>payload.sales_amount && payload.sales_amount>0){ showNotif('Mas malaki ang binayad kaysa total amount — pakicheck','error'); return; }
   payload.paid_status=finAutoStatus(payload.sales_amount,payload.amount_paid,payload.paid_status);
   var editId=document.getElementById('fin-sale-edit-id')?.value||'';
-  var track=!editId&&document.getElementById('fin-sale-track')?.checked,editorId=document.getElementById('fin-sale-editor')?.value||'';
+  var isVideo=payload.order_types.indexOf('Video')>=0;
+  var track=!editId&&isVideo&&document.getElementById('fin-sale-track')?.checked,editorId=isVideo&&document.getElementById('fin-sale-editor')?.value||'';
+  var freebies=editId?0:Math.max(0,Math.min(99,parseInt(document.getElementById('fin-sale-freebies')?.value,10)||0)),creatorId=document.getElementById('fin-sale-creator')?.value||'';
   var origHtml=btn?btn.innerHTML:'';
   if(btn){ btn.disabled=true; btn.innerHTML='<span class="spinner"></span> Saving...'; }
   try{
@@ -6593,8 +6627,9 @@ async function submitSale(){
       ({error,data}=await finSaleWrite(function(p){ return sb.from('sales_orders').insert(p).select('id').maybeSingle(); },payload));
     }
     if(error){ showNotif('Error: '+error.message,'error'); return; }
+    var fr=freebies&&data?await fbSaveRow({n:freebies,editorId:creatorId,clientName:payload.client_name,saleId:data.id,details:vtSaleDetails(payload),rush:payload.rush}):null;
     if(track&&data) await vtFromSale(data.id,payload,editorId); else showNotif(editId?'Sale updated! ✓':'Sale saved! ✓','success');
-    var edSel=document.getElementById('fin-sale-editor'); if(edSel) edSel.value='';
+    if(fr&&fr.error) showNotif('Sale saved, pero hindi nagawa ang freebies row: '+fr.error,'error');
     ['fin-sale-client','fin-sale-contact','fin-sale-business','fin-sale-email','fin-sale-videotype','fin-sale-videos','fin-sale-amount','fin-sale-amount-paid','fin-sale-va','fin-sale-notes'].forEach(function(id){
       var el=document.getElementById(id); if(el)el.value='';
     });
@@ -6616,7 +6651,8 @@ function editSale(id){
     wrap.style.maxHeight='2000px'; wrap.style.opacity='1'; wrap.style.marginBottom='16px';
   }
   document.getElementById('fin-sale-edit-id').value=id;
-  document.getElementById('fin-sale-track-wrap').style.display='none'; // the tracker already exists
+  finSetTypes(Array.isArray(sale.order_types)&&sale.order_types.length?sale.order_types:['Video']);
+  document.getElementById('fin-sale-rush').checked=!!sale.rush;
   document.getElementById('fin-sale-date').value=sale.order_date?String(sale.order_date).slice(0,10):'';
   document.getElementById('fin-sale-client').value=sale.client_name||'';
   document.getElementById('fin-sale-contact').value=sale.contact||'';
@@ -6643,9 +6679,11 @@ function editSale(id){
 }
 
 function cancelSaleEdit(){
-  document.getElementById('fin-sale-track-wrap').style.display='';
   document.getElementById('fin-sale-track').checked=true; // every new sale starts with a tracking link
   document.getElementById('fin-sale-edit-id').value='';
+  delete document.getElementById('fin-sale-freebies').dataset.typed; finSetTypes(['Video']);
+  document.getElementById('fin-sale-rush').checked=false; document.getElementById('fin-sale-editor').value='';
+  var cr=document.getElementById('fin-sale-creator'),cd=fbDefaultCreator(vtTeam); cr.value=cd?cd.id:'';
   var titleEl=document.getElementById('fin-sale-form-title');
   if(titleEl){ titleEl.textContent=''; titleEl.style.display='none'; }
   var submitBtn=document.getElementById('fin-sale-submit-btn');
@@ -7359,9 +7397,7 @@ async function openInvoiceModal(saleId){
   var{data:sale}=await sb.from('sales_orders').select('*').eq('id',saleId).maybeSingle();
   if(!sale){ showNotif('Could not load this sale','error'); return; }
   _invCurrentSale=sale;
-  var{count}=await sb.from('sales_orders').select('id',{count:'exact',head:true});
-  var suggestedNum=String((count||1)).padStart(4,'0');
-  document.getElementById('inv-number').value=suggestedNum;
+  document.getElementById('inv-number').value=sale.invoice_no?finInvNo(sale.invoice_no):''; // empty = given when Generate is pressed
   document.getElementById('inv-sale-type').value=sale.paid_status==='Paid'?'Cash Sales':'Charge Sales';
   document.getElementById('inv-client-name').value=sale.client_name||'';
   document.getElementById('inv-tin').value='';
@@ -7371,7 +7407,7 @@ async function openInvoiceModal(saleId){
   document.getElementById('inv-unit-price').value=sale.sales_amount||0;
   document.getElementById('inv-discount').value=0;
   document.getElementById('inv-wtax').value=0;
-  document.getElementById('inv-preview-summary').innerHTML='<strong style="color:var(--yellow)">'+ctEsc(sale.client_name||'—')+'</strong> · '+fmtDate(sale.order_date)+' · '+finPHP(sale.sales_amount)+'<br>Review the details below, then generate the PDF.';
+  document.getElementById('inv-preview-summary').innerHTML='<strong style="color:var(--yellow)">'+ctEsc(sale.client_name||'—')+'</strong> · '+fmtDate(sale.order_date)+' · '+finPHP(sale.sales_amount)+'<br>'+(sale.invoice_no?'May invoice na ito. Pareho pa rin ang number kahit i-download ulit.':'Kapag pinindot ang Generate, kusang ibibigay ang susunod na invoice number.');
   document.getElementById('invoice-modal').classList.add('open');
 }
 
@@ -7379,8 +7415,21 @@ function closeInvoiceModal(){
   document.getElementById('invoice-modal').classList.remove('open');
 }
 
-function generateInvoicePDF(){
+async function generateInvoicePDF(){
   if(typeof window.jspdf==='undefined'){ showNotif('PDF library failed to load — check your connection and try again.','error'); return; }
+  var sale=_invCurrentSale,btn=document.getElementById('inv-generate-btn'); if(!sale||btn.disabled) return;
+  btn.disabled=true;
+  try{
+    var got=await sb.rpc('give_invoice_no',{p_sale:String(sale.id)}); // the database gives the number, so two people never get the same one
+    if(got.error||!got.data){ showNotif('Walang nagawang invoice: '+(got.error?got.error.message:'walang number'),'error'); return; }
+    sale.invoice_no=got.data; document.getElementById('inv-number').value=finInvNo(got.data);
+    var row=(window._finSalesCache||[]).find(function(o){ return o.id===sale.id; }); if(row) row.invoice_no=got.data;
+    finFilterSales();
+    drawInvoicePDF();
+  }catch(e){ showNotif('Invoice error: '+(e&&e.message||e),'error'); }
+  finally{ btn.disabled=false; }
+}
+function drawInvoicePDF(){
   var{jsPDF}=window.jspdf;
   var doc=new jsPDF({unit:'pt',format:[420,720]});
   var pw=doc.internal.pageSize.getWidth();
@@ -8725,7 +8774,7 @@ function renderForUpload(){
   if (!body) return;
   var head = document.getElementById('fu-table-head');
   if (head){
-    head.style.gridTemplateColumns = '1fr 1.5fr 1fr 0.9fr 0.9fr 0.6fr 0.65fr 1.1fr 1fr 1.1fr';
+    head.style.gridTemplateColumns = '0.9fr 2.2fr 1fr 0.9fr 0.8fr 0.55fr 0.6fr 0.8fr 0.9fr 1.1fr';
     head.innerHTML = '<span>Staff</span><span>Project name</span><span>New client</span><span>Page</span><span>Tags</span><span>Ad copy</span><span>File link</span><span>Headline</span><span>Date uploaded</span><span>Status</span>';
   }
 
@@ -8745,7 +8794,7 @@ function renderForUpload(){
     var adCopy = c.ad_copy
       ? '<button class="fu-adcopy-btn" data-id="'+c.id+'" style="cursor:pointer;color:var(--yellow);background:none;border:none;font-size:11px;font-weight:600;display:inline-flex;align-items:center;gap:4px;padding:0"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>View</button>'
       : '<span style="color:var(--h-8a8a95)">—</span>';
-    var fileLink = c.file_link ? '<a href="'+c.file_link+'" target="_blank" style="color:var(--yellow);font-size:11px;font-weight:600;display:inline-flex;align-items:center;gap:4px"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10 13a5 5 0 007 0l3-3a5 5 0 00-7-7l-1 1"/><path d="M14 11a5 5 0 00-7 0l-3 3a5 5 0 007 7l1-1"/></svg>Open</a>' : '<span style="color:var(--h-8a8a95)">—</span>';
+    var fileLink = c.file_link ? '<a href="'+ctHref(c.file_link)+'" target="_blank" rel="noopener" style="color:var(--yellow);font-size:11px;font-weight:600;display:inline-flex;align-items:center;gap:4px"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10 13a5 5 0 007 0l3-3a5 5 0 00-7-7l-1 1"/><path d="M14 11a5 5 0 00-7 0l-3 3a5 5 0 007 7l1-1"/></svg>Open</a>' : '<span style="color:var(--h-8a8a95)">—</span>';
     var headline = c.headline
       ? '<button class="fu-headline-btn" data-headline="'+escapeHtml(c.headline)+'" title="Click to copy" style="cursor:pointer;background:none;border:none;color:var(--h-d4d4dc);font-size:11px;text-align:left;padding:0;display:inline-flex;align-items:center;gap:5px">'+escapeHtml(c.headline.substring(0,26))+(c.headline.length>26?'…':'')+'<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="var(--h-8a8a95)" stroke-width="2" style="flex-shrink:0"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg></button>'
       : '<span style="color:var(--h-8a8a95)">—</span>';
@@ -8770,7 +8819,9 @@ function renderForUpload(){
       + (isPublished ? fuCountdown(c.expires_at) : '')
       + '</div>';
 
-    var namingTag = '';
+    var namingTag = (c.rush?'<span class="fin-ctag rush">Rush</span>':'')+(c.details?'<div class="row-sub">'+escapeHtml(c.details)+'</div>':'');
+    var giveLink = c.is_freebies && c.status === 'Unpublished'
+      ? '<div class="fu-give"><input class="form-input" id="fu-link-'+c.id+'" type="url" placeholder="Drive link ng freebies" aria-label="Link ng freebies" value="'+ctEsc(c.file_link)+'"/><button type="button" class="yellow-btn" onclick="freebiesQuickSubmit(\''+c.id+'\',\'fu-link-'+c.id+'\')">Done</button></div>' : '';
     var newClientCell = c.client_name
       ? '<div class="fu-newclient">'
         + '<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>'
@@ -8781,9 +8832,9 @@ function renderForUpload(){
     if (c.is_direct_client) tagsCell += '<span class="fu-row-tag" style="background:rgba(var(--r-60a5fa),0.14);color:var(--h-7db4fb);border:0.5px solid rgba(var(--r-60a5fa),0.3)">Direct client</span>';
     if (!tagsCell) tagsCell = '<span style="color:var(--h-7a7a85);font-size:11px">—</span>';
 
-    return '<div class="table-row fu-row" style="grid-template-columns:1fr 1.5fr 1fr 0.9fr 0.9fr 0.6fr 0.65fr 1.1fr 1fr 1.1fr;align-items:center">'
+    return '<div class="table-row fu-row'+(c.is_freebies?' fu-gift':'')+'" style="grid-template-columns:0.9fr 2.2fr 1fr 0.9fr 0.8fr 0.55fr 0.6fr 0.8fr 0.9fr 1.1fr;align-items:center">'
       + '<div>'+fuStaffChip(c.owner_name)+'</div>'
-      + '<div><div class="row-name" style="font-weight:600;color:var(--h-f4f4f7)">'+escapeHtml(c.project_name||'—')+'</div>'+namingTag+fuFreebiesTag(c)+'</div>'
+      + '<div><div class="row-name" style="font-weight:600;color:var(--h-f4f4f7)">'+escapeHtml(c.project_name||'—')+'</div>'+namingTag+fuFreebiesTag(c)+giveLink+'</div>'
       + '<div>'+newClientCell+'</div>'
       + '<div>'+fuPageBadge(c.content_type)+'</div>'
       + '<div style="display:flex;flex-wrap:wrap;gap:3px">'+tagsCell+'</div>'
@@ -8826,6 +8877,11 @@ async function fuStatusPick(id, status){
 async function fuSetStatus(id, status){
   // ── OPTIMISTIC UPDATE: agad baguhin sa UI bago pa mag-database ──
   var item = forUploadState.items.find(function(x){ return x.id === id; });
+  if (item && item.is_freebies && status === 'Done' && !item.file_link){
+    showNotif('I-paste muna ang link ng freebies, tapos pindutin ang Done.', 'error');
+    var li = document.getElementById('fu-link-'+id); if (li) li.focus();
+    return;
+  }
   var prevSnapshot = item ? { status:item.status, published_at:item.published_at, expires_at:item.expires_at } : null;
 
   var update = { status: status };
@@ -8870,7 +8926,7 @@ async function fuSetStatus(id, status){
     showNotif('Error: '+error.message, 'error');
     return;
   }
-  showNotif(status === 'Published' ? 'Published! Auto-removes in 48h ✓' : 'Set to Unpublished ✓', 'success');
+  showNotif(status === 'Published' ? 'Published! Auto-removes in 48h ✓' : 'Set to '+status+' ✓', 'success');
   if (typeof logActivity === 'function') logActivity('CREATIVE_'+status.toUpperCase(), id);
   // Log sa History (same as Own Brand Creatives)
   if (typeof fuLogHistory === 'function') fuLogHistory(item, status.toLowerCase());
@@ -8931,7 +8987,7 @@ async function fuAddCreative(){
     client_name: document.getElementById('fu-client-name')?.value?.trim() || null,
     project_id: fuResolvedProjectId || null,
     category: (typeof fuActiveCat !== 'undefined' && fuActiveCat) ? fuActiveCat : (document.getElementById('fu-category')?.value || null),
-    is_freebies: fuTags.freebies,
+    is_freebies: fuTags.freebies || fuActiveCat === FU_CATS[1],
     is_direct_client: fuTags.direct,
     file_link: document.getElementById('fu-file-link')?.value?.trim() || null,
     headline: document.getElementById('fu-headline')?.value?.trim() || null,
@@ -9021,7 +9077,7 @@ var FU_CATS = [
   'Viral direct video',
   "Dell's direct client outputs"
 ];
-var fuActiveCat = FU_CATS[0];
+var fuActiveCat = FU_CATS[1]; // freebies first
 
 // Pindutin ang tab — pumapalit ng view AT ng auto-category ng upload form
 function fuCatTab(cat){

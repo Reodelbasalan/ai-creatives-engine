@@ -7,7 +7,7 @@
 <meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#120629">
 <meta property="og:title" content="Track your video">
-<meta property="og:description" content="See which step your video is on right now.">
+<meta property="og:description" content="See your video, your freebies and which step we are on.">
 <title>Track your video</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -112,8 +112,27 @@ a:focus-visible,button:focus-visible{outline:3px solid var(--ink);outline-offset
 .facts{display:flex;flex-wrap:wrap;gap:20px 48px;margin:32px 0 0}
 .facts dt{color:var(--soft);font-size:14px}
 .facts dd{margin:0;font-size:19px;font-weight:650}
-.note{margin-top:32px;background:var(--track);border-radius:10px;padding:16px 20px;white-space:pre-line;overflow-wrap:anywhere;max-width:62ch}
-.note b{display:block;font-size:14px;color:var(--soft);font-weight:500}
+/* Genie talks: a message for the client at every step, or the note the team typed */
+.say{display:flex;align-items:flex-end;gap:14px;margin-top:30px}
+.say svg{flex:none;width:76px;height:76px;overflow:visible;animation:bob 2.2s ease-in-out infinite}
+.bubble{position:relative;background:#fffdf7;color:#1c0a42;border-radius:18px 18px 18px 4px;padding:14px 20px 16px;max-width:52ch;font-size:18px;line-height:1.45;overflow-wrap:anywhere;white-space:pre-line;box-shadow:0 14px 34px rgba(10,2,30,.28);transform-origin:0 100%}
+.bubble b{display:block;font-size:14px;color:#602e9f;font-weight:700}
+.bubble.new{animation:sayin .5s cubic-bezier(.2,1.3,.4,1) both}
+.bubble.new i{animation:word .35s ease-out both}
+.bubble i{font-style:normal;display:inline-block;white-space:pre-wrap}
+@keyframes sayin{from{transform:scale(.5);opacity:0}}
+@keyframes word{from{transform:translateY(8px);opacity:0}}
+/* the finished video and the freebies */
+.player{display:block;width:100%;height:min(74vh,600px);border:0;border-radius:20px;background:#0b0318;margin-top:24px}
+.gift{margin-top:14px;animation:sayin .6s cubic-bezier(.2,1.1,.4,1) both;transform-origin:50% 100%}
+.gift iframe{display:block;width:100%;height:min(66vh,480px);border:0;border-radius:20px;background:#fff}
+.gift img{display:block;max-width:100%;max-height:70vh;border-radius:20px}
+.gift .watch{margin-top:14px}
+#freebies p{color:var(--soft)}
+.confetti{position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:9}
+.confetti i{position:absolute;top:-20px;width:9px;height:15px;border-radius:2px;background:var(--gold);animation:fall 3.4s cubic-bezier(.3,.2,.6,1) both}
+.confetti i:nth-child(3n){background:#9b63e8}.confetti i:nth-child(3n+1){background:#ff8f5a}
+@keyframes fall{to{transform:translate(var(--x),105vh) rotate(var(--r))}}
 h2{font-size:20px;font-weight:700;margin:52px 0 8px}
 ol{list-style:none;padding:0}
 li{display:flex;justify-content:space-between;gap:16px;padding:13px 0;border-top:1px solid var(--line);color:var(--soft)}
@@ -122,8 +141,8 @@ li.done{color:var(--ink)}li.now{color:var(--gold);font-weight:700}
 li time,li span+span{font-variant-numeric:tabular-nums;font-weight:400;font-size:15px;text-align:right;flex-shrink:0}
 .live{color:var(--soft);font-size:14px;margin-top:28px}
 [hidden]{display:none!important}
-@media(min-width:700px){.scene{aspect-ratio:auto;height:340px}.rider{width:112px;margin-left:-56px}.road{height:146px}.names{font-size:15px}header{margin-bottom:44px}}
-@media(prefers-reduced-motion:reduce){.scene *,.road *{animation:none!important;transition:none!important}}
+@media(min-width:700px){.scene{aspect-ratio:auto;height:340px}.rider{width:112px;margin-left:-56px}.road{height:146px}.names{font-size:15px}header{margin-bottom:44px}.say svg{width:96px;height:96px}.bubble{font-size:20px}}
+@media(prefers-reduced-motion:reduce){.scene *,.road *,.say *,.say svg,.bubble,.gift{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
@@ -136,11 +155,13 @@ li time,li span+span{font-variant-numeric:tabular-nums;font-weight:400;font-size
     <div aria-live="polite"><h1 id="title">Finding your video...</h1><p class="lead" id="lead"></p></div>
     <a class="watch" id="watch" target="_blank" rel="noopener noreferrer" hidden>Watch your video</a>
     <div id="body" hidden>
+      <div id="player"></div>
+      <section id="freebies" hidden><h2 id="gifts"></h2><p id="giftnote"></p><div id="giftlist"></div></section>
+      <div class="say"><svg viewBox="-54 -54 108 108" aria-hidden="true" id="face"></svg><div class="bubble" id="bubble"><b></b><span></span></div></div>
       <div class="stage"><div class="scene" id="scene" aria-hidden="true"></div><p class="tag" id="tag"></p></div>
       <div class="road" id="road" aria-hidden="true"><div class="lane" id="lane"></div><div class="names" id="names"></div><div class="rider" id="rider"></div></div>
       <p class="count" id="count"></p>
       <dl class="facts" id="facts"></dl>
-      <div class="note" id="note" hidden><b>From the team</b><span></span></div>
       <h2 id="every">Every step</h2>
       <ol id="steps"></ol>
       <p class="live" id="live"></p>
@@ -159,9 +180,11 @@ var TEXT={
   review:['Review','Your video is ready for you','The final check is done. You can watch it here.'],
   delivered:['Delivered','Your video is delivered','All done. Thank you for trusting us with your project.'],
   doing:{received:'Genie is checking your order',production:'Genie is filming your scenes',editing:'Genie is editing your video',review:'Genie has your video ready',delivered:'Genie delivered your video'},
+  says:{received:'Hi! I’m Genie. We have your order, and I’ll keep you posted right here.',production:'We’re making your scenes and voice now. This is the fun part!',editing:'Your video is coming together. I’m watching over every cut.',review:'It’s ready! Watch it, then tell us in our chat what you think.',delivered:'It’s all yours. Enjoy, and see you on the next one!',revising:'Got your changes! We’re on it now.'},
+  editor:'Your editor',freebies:'Your freebies',gift:'A little extra from us. Save them and use them anytime.',open:'Open all freebies',see:'Open',
   revising:['We’re working on your changes','We are updating your video. The new version will show up here.'],
   watch:'Watch your video',step:'Step {a} of {b}: ',all:'All {b} steps finished',target:'Target date',videos:'Videos finished',of:' of ',round:'Revision round',last:'Last update',
-  team:'From the team',every:'Every step',now:'Now, since ',done:'Done',live:'This page updates by itself. No need to refresh.',off:'You seem to be offline. This shows the last update we received.'},
+  team:'Genie, from the team',every:'Every step',now:'Now, since ',done:'Done',live:'This page updates by itself. No need to refresh.',off:'You seem to be offline. This shows the last update we received.'},
  tl:{
   received:['Order','Natanggap na namin ang order mo','Nakapila na ang project mo. Chine-check na namin ang details at materials mo.'],
   production:['Ginagawa','Ginagawa na ang video mo','Sinusulat ang script, tapos ginagawa ang mga scene at ang voice.'],
@@ -169,9 +192,11 @@ var TEXT={
   review:['Review','Ready na ang video mo','Tapos na ang final check. Pwede mo na itong panoorin dito.'],
   delivered:['Delivered','Delivered na ang video mo','Tapos na! Salamat sa tiwala mo sa amin.'],
   doing:{received:'Chine-check ni Genie ang order mo',production:'Kinukunan ni Genie ang mga scene mo',editing:'Ine-edit ni Genie ang video mo',review:'Ready na kay Genie ang video mo',delivered:'Na-deliver na ni Genie ang video mo'},
+  says:{received:'Hi! Ako si Genie. Nasa amin na ang order mo, at dito kita ia-update.',production:'Ginagawa na namin ang mga scene at boses ng video mo. Exciting ’to!',editing:'Nabubuo na ang video mo. Binabantayan ko ang bawat cut.',review:'Ready na! Panoorin mo, tapos sabihin mo sa chat natin ang masasabi mo.',delivered:'Sa ’yo na ’to. Enjoy, at kita-kits sa susunod!',revising:'Nakuha ko ang mga pinabago mo! Ginagawa na namin.'},
+  editor:'Editor mo',freebies:'Mga freebies mo',gift:'May pahabol kami para sa ’yo. I-save mo at gamitin kahit kailan.',open:'Buksan ang mga freebies',see:'Buksan',
   revising:['Inaayos na ang mga pinabago mo','Ina-update na namin ang video mo. Dito rin lalabas ang bagong version.'],
   watch:'Panoorin ang video',step:'Step {a} ng {b}: ',all:'Tapos na ang lahat ng {b} steps',target:'Target date',videos:'Mga natapos',of:' sa ',round:'Revision round',last:'Huling update',
-  team:'Mula sa team',every:'Lahat ng steps',now:'Ngayon, simula ',done:'Tapos na',live:'Kusang nag-a-update ang page na ito. Hindi na kailangang i-refresh.',off:'Mukhang offline ka. Ito ang huling update na natanggap namin.'}
+  team:'Genie, mula sa team',every:'Lahat ng steps',now:'Ngayon, simula ',done:'Tapos na',live:'Kusang nag-a-update ang page na ito. Hindi na kailangang i-refresh.',off:'Mukhang offline ka. Ito ang huling update na natanggap namin.'}
 };
 var t=TEXT.en;
 var API='https://csyrwvimhvhqurqlrkkw.supabase.co/rest/v1/rpc/get_video_tracking';
@@ -204,9 +229,48 @@ function confetti(){
 }
 function message(title,lead){$('title').textContent=title;$('lead').textContent=lead;$('body').hidden=true;$('watch').hidden=true;}
 
+// Genie's bubble. Words come in one by one; plain text for screen readers.
+var said='',seen='',given='';
+function say(who,text){
+  if(said===who+text)return; said=who+text;
+  if(!$('face').innerHTML)$('face').innerHTML=head([0,0],true);
+  var b=$('bubble'),s=b.lastElementChild; b.firstElementChild.textContent=who; s.innerHTML='';
+  text.split(/(\s+)/).forEach(function(w,n){ if(/\S/.test(w)){var x=el('i','',w);x.style.animationDelay=Math.min(.25+n*.035,2.2)+'s';s.append(x);}else s.append(w); });
+  b.classList.remove('new'); void b.offsetWidth; b.classList.add('new');
+}
+// What can be shown right on the page. Anything else gets only its button.
+function drive(u){
+  if(u.hostname!=='drive.google.com')return null;
+  var f=/\/folders\/([\w-]+)/.exec(u.pathname),m=/\/file\/(?:u\/\d+\/)?d\/([\w-]+)/.exec(u.pathname)||/^([\w-]+)$/.exec(u.searchParams.get('id')||'');
+  return f?{folder:f[1]}:m?{file:m[1]}:null;
+}
+function frame(src,title){var f=el('iframe');f.src=src;f.title=title;f.loading='lazy';f.allow='fullscreen; encrypted-media';f.allowFullscreen=true;return f;}
+function parse(s){try{var u=new URL(s);return /^https?:$/.test(u.protocol)?u:null;}catch(e){return null;}}
+function showVideo(link){
+  if(link===seen)return; seen=link; var box=$('player'),u=parse(link),g,v; box.innerHTML=''; if(!u)return;
+  if((g=drive(u)))v=frame(g.folder?'https://drive.google.com/embeddedfolderview?id='+g.folder+'#grid':'https://drive.google.com/file/d/'+g.file+'/preview',t.watch);
+  else if(/(^|\.)youtube\.com$|^youtu\.be$/.test(u.hostname)){
+    g=/^([\w-]{6,20})$/.exec(u.hostname==='youtu.be'?u.pathname.slice(1):u.searchParams.get('v')||u.pathname.replace(/^\/(shorts|embed|live)\//,'')); if(g)v=frame('https://www.youtube-nocookie.com/embed/'+g[1],t.watch);
+  }else if(/\.(mp4|webm|mov|m4v)$/i.test(u.pathname)){v=el('video');v.src=u.href;v.controls=true;v.playsInline=true;v.preload='none';}
+  if(v){v.classList.add('player');box.append(v);}
+}
+function showGifts(list){
+  list=list.filter(function(f){return parse(f.url);}); var key=JSON.stringify([list,t.open]); if(key===given)return; given=key;
+  $('freebies').hidden=!list.length; $('giftlist').innerHTML=''; if(!list.length)return;
+  var n=list.reduce(function(a,f){return a+(f.count||0);},0); $('gifts').textContent=t.freebies+(n?' ('+n+')':''); $('giftnote').textContent=t.gift;
+  list.forEach(function(f){
+    var u=parse(f.url),g=drive(u),box=el('div','gift'),a=el('a','watch',list.length>1?t.see:t.open),src='';
+    if(g&&g.folder)box.append(frame('https://drive.google.com/embeddedfolderview?id='+g.folder+'#grid',t.freebies));
+    else if(g)src='https://drive.google.com/thumbnail?id='+g.file+'&sz=w1200';
+    else if(/\.(png|jpe?g|webp|gif)$/i.test(u.pathname))src=u.href;
+    if(src){var im=el('img');im.alt=t.freebies;im.loading='lazy';im.onerror=function(){im.remove();};im.src=src;box.append(im);}
+    a.href=u.href;a.target='_blank';a.rel='noopener noreferrer'; box.append(a); $('giftlist').append(box);
+  });
+}
+
 function render(d){
   t=TEXT[d.lang]||TEXT.en; paint(d); document.documentElement.lang=d.lang==='tl'?'fil':'en';
-  $('watch').textContent=t.watch; $('every').textContent=t.every; $('note').firstElementChild.textContent=t.team;
+  $('watch').textContent=t.watch; $('every').textContent=t.every;
   var i=STAGES.findIndex(function(s){return s===d.stage;}),s=t[d.stage],over=d.stage==='delivered';
   var revising=d.revision>0&&d.stage==='editing';
   $('client').textContent=d.client||''; $('what').textContent=d.title||'';
@@ -231,15 +295,18 @@ function render(d){
   STAGES.forEach(function(st,n){$('names').append(el('span',n===i?'on':'',t[st][0]));});
   $('count').textContent=over?t.all.replace('{b}',STAGES.length):t.step.replace('{a}',i+1).replace('{b}',STAGES.length)+s[0];
 
+  say(d.note?t.team:'Genie',d.note||(revising?t.says.revising:t.says[d.stage]));
+  showVideo($('watch').hidden?'':d.video_url); showGifts(d.freebies||[]);
+
   $('facts').innerHTML='';
   function fact(k,v){var w=el('div');w.append(el('dt','',k),el('dd','',v));$('facts').append(w);}
   var now=new Date(),today=now.getFullYear()+'-'+String(now.getMonth()+1).padStart(2,'0')+'-'+String(now.getDate()).padStart(2,'0');
+  if(d.editor)fact(t.editor,d.editor);
   if(d.eta&&!over&&d.eta>=today)fact(t.target,new Date(d.eta+'T00:00').toLocaleDateString('en-PH',{weekday:'short',month:'long',day:'numeric'}));
   if(d.videos_total>1)fact(t.videos,d.videos_done+t.of+d.videos_total);
   if(d.revision>0)fact(t.round,d.revision);
   fact(t.last,when(d.updated_at));
 
-  $('note').hidden=!d.note; $('note').lastElementChild.textContent=d.note||'';
 
   var at={}; (d.history||[]).forEach(function(h){at[h.stage]=h.at;});
   $('steps').innerHTML='';

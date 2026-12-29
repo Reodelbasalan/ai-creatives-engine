@@ -415,5 +415,30 @@ svg.tip-on rect[data-tip]:not(:hover) { fill-opacity: .35; }
   .vt-flat .yellow-btn { width: 100%; min-height: 48px; justify-content: center; }
 }
 
+/* rush: fire on top of the card */
+#vt-editor { width: auto; max-width: 190px; }
+.vt-card.vt-rush { position: relative; margin-top: 34px; border-color: #ff6a2b; box-shadow: 0 0 0 1px #ff6a2b, 0 -6px 26px rgba(255, 100, 30, .35); }
+.vt-fire { position: absolute; left: 10px; right: 10px; bottom: calc(100% - 3px); height: 30px; display: flex; justify-content: space-between; align-items: flex-end; overflow: hidden; pointer-events: none; }
+.vt-fire svg { flex: 1 1 0; min-width: 0; height: 28px; transform-origin: 50% 100%; animation: vtFlame .7s ease-in-out infinite alternate; }
+.vt-fire svg:nth-child(3n) { height: 21px; animation-duration: .55s; animation-delay: -.3s; }
+.vt-fire svg:nth-child(3n+1) { height: 25px; animation-duration: .85s; animation-delay: -.5s; }
+.vt-fire svg:nth-child(4n) { animation-delay: -.65s; }
+@keyframes vtFlame { from { transform: scaleY(.62) rotate(-4deg); opacity: .85; } to { transform: scaleY(1.06) rotate(4deg); opacity: 1; } }
+.vt-rush-tag { float: right; margin-left: 10px; padding: 4px 12px; border-radius: 99px; background: #ff5a1f; color: #1c0800; font-size: 12px; font-weight: 800; letter-spacing: .06em; }
+@media (prefers-reduced-motion: reduce) { .vt-fire svg { animation: none; } }
+.fu-give { display: flex; gap: 6px; margin-top: 8px; }
+.fu-give input { flex: 1; min-width: 90px; padding: 7px 9px; font-size: 12px; }
+.fu-give button { padding: 7px 14px; font-size: 12px; }
+
 /* AI tools are switched off: hide their menu items and buttons */
 .ai-off{display:none!important}
+@media (max-width: 720px) {
+  #page-for-upload #fu-table-head { display: none; }
+  #page-for-upload .fu-hero { flex-wrap: wrap; }
+  #page-for-upload .fu-hero > div:nth-child(2) { flex: 1 1 200px !important; }
+  #page-for-upload .fu-row { display: flex !important; flex-wrap: wrap; gap: 8px 12px; padding: 14px; }
+  #page-for-upload .fu-row > div:nth-child(2) { flex: 1 0 100%; order: -1; }
+  #page-for-upload .fu-gift > div:nth-child(n+4):nth-child(-n+6), #page-for-upload .fu-gift > div:nth-child(8) { display: none !important; }
+  .fu-give input { padding: 11px 12px; font-size: 16px; }
+  .fu-give button { padding: 11px 18px; font-size: 14px; }
+}

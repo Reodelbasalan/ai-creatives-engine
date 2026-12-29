@@ -461,6 +461,14 @@ body{background:var(--bg);color:var(--text);font-family:'Inter',sans-serif;font-
 .fin-ret-leg b{color:var(--text);font-weight:700}
 .fin-ctag{display:inline-block;font-size:9px;font-weight:750;letter-spacing:.05em;text-transform:uppercase;padding:1px 6px;border-radius:20px;margin-left:6px;vertical-align:1px}
 .fin-ctag.rep{color:var(--h-a78bfa);background:rgba(var(--r-a78bfa),.14)}
+.fin-ctag.rush{color:#ff8a3d;background:rgba(255,110,40,.14)}
+.fin-ctag.web{color:var(--h-60a5fa);background:rgba(var(--r-60a5fa),.14)}
+.fin-ctag.img{color:var(--h-4ade80);background:rgba(var(--r-4ade80),.14)}
+.fin-ctag.inv{color:var(--text2);background:var(--bg4)}
+#fin-sale-types button.on{background:rgba(var(--r-facc15),.14);color:var(--yellow)}
+.fin-rush{justify-content:flex-end}
+.fin-freebies{display:grid;grid-template-columns:1fr 84px;gap:8px}
+.fin-tags{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
 .fin-ctag.new{color:var(--yellow);background:rgba(var(--r-facc15),.1)}
 .fin-sub{font-size:10.5px;color:var(--text3);margin-top:6px;line-height:1.35;position:relative}
 .fin-sub b{color:var(--text2);font-weight:650}
@@ -1804,7 +1812,7 @@ body {
 </div>
       <div class="nav-item" onclick="showPage('for-upload')" id="nav-for-upload">
   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
-  For Upload
+  Client Freebies Upload
   <span class="nav-badge" id="fu-nav-badge" style="display:none">0</span>
 </div>
       <div class="nav-item" onclick="showPage('clients')" id="nav-clients">
@@ -2197,7 +2205,7 @@ Model: Women, 25, white Pinay, professional..." style="min-height:280px;font-siz
           <div class="form-card-title" style="display:flex;align-items:center;gap:8px">
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 12 20 22 4 22 4 12"/><rect x="2" y="7" width="20" height="5"/><line x1="12" y1="22" x2="12" y2="7"/><path d="M12 7H7.5a2.5 2.5 0 010-5C11 2 12 7 12 7z"/><path d="M12 7h4.5a2.5 2.5 0 000-5C13 2 12 7 12 7z"/></svg>
             <span>Freebies assignment</span>
-            <span style="font-size:10px;color:var(--text3);font-weight:400;text-transform:none;letter-spacing:0">(optional — goes into For Upload)</span>
+            <span style="font-size:10px;color:var(--text3);font-weight:400;text-transform:none;letter-spacing:0">(optional — goes into Client Freebies Upload)</span>
           </div>
 
           <div class="fb-grid">
@@ -2265,7 +2273,7 @@ Model: Women, 25, white Pinay, professional..." style="min-height:280px;font-siz
 
           <div class="fb-summary" id="fb-summary">
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
-            <span id="fb-summary-text">Set ka ng bilang para makagawa ng freebies row sa For Upload.</span>
+            <span id="fb-summary-text">Set ka ng bilang para makagawa ng freebies row sa Client Freebies Upload.</span>
           </div>
         </div>
 
@@ -2568,6 +2576,7 @@ Model: Women, 25, white Pinay, professional..." style="min-height:280px;font-siz
       <div class="page" id="page-client-tracking">
         <div class="vt-bar">
           <input class="form-input" id="vt-search" type="search" placeholder="Search client..." aria-label="Search client"/>
+          <select class="form-select" id="vt-editor" aria-label="Filter by editor" hidden></select>
           <div class="vt-tabs" id="vt-tabs"></div>
           <button type="button" class="ghost-btn" data-vt="refresh">Refresh</button>
         </div>
@@ -2576,11 +2585,13 @@ Model: Women, 25, white Pinay, professional..." style="min-height:280px;font-siz
           <summary>Paano gamitin ito: panoorin ang tutorial (2 min)</summary>
           <video class="vt-video" controls playsinline preload="none" poster="/tutorial/client-tracking.jpg?v=4" src="/tutorial/client-tracking.mp4?v=4" aria-label="Tutorial: paano gamitin ang Client Tracking"></video>
           <ol>
-            <li><b>Bagong order (admin):</b> i-save ang sale sa Sales &amp; Expenses at pumili ng editor. Kusang gagawa ng link at makokopya ang message, i-paste na lang sa chat ng client.</li>
+            <li><b>Bagong order (admin):</b> i-save ang sale sa Sales &amp; Expenses at pumili ng editor at image creator. Kusang papasok ang client dito at sa Client Freebies Upload. Makokopya ang message, i-paste na lang sa chat ng client.</li>
+            <li><b>Rush:</b> i-check ang Rush sa sale. Mag-aapoy ang card at mauuna sa listahan.</li>
             <li><b>Editor, tuwing may natapos:</b> pindutin ang malaking button. Iyon lang, makikita na agad ng client.</li>
             <li><b>Kapag tapos na ang video:</b> i-paste ang Google Drive link bago pindutin ang Send for client review. Dapat "Anyone with the link" ang naka-set sa Drive.</li>
             <li><b>Pag-send for client review:</b> kusa nang papasok ang video sa All projects at Output tracker, kasama ang pangalan ng editor at ang link. Bawat video sa order ay isang bilang. Kung marami, link ng Drive folder ang i-paste. Huwag nang i-input ulit.</li>
             <li><b>May ipinabago o okay na ang client?</b> Hindi madodoble ang bilang. Pindutin ang Mark as delivered kapag okay na.</li>
+            <li><b>Freebies:</b> kapag nilagyan ng link at ginawang Done ng image creator, kusang lalabas sa page ng client.</li>
             <li><b>Namali ng pindot?</b> Pindutin ang Undo.</li>
           </ol>
           <p>Nasa More options ang target date, note sa client, at itsura ng page. Hindi kailangang lagyan.</p>
@@ -5049,6 +5060,7 @@ Model: Women, 25, white Pinay, professional..." style="min-height:280px;font-siz
             </div>
             <button class="yellow-btn" id="fin-sales-toggle-btn" onclick="finNewSale()" style="font-size:12px"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:-2px;margin-right:2px"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg> Add sale</button>
           </div>
+          <div class="fin-tags" id="fin-sales-tags"></div>
           <div id="fin-sales-form-wrap" style="max-height:0;opacity:0;overflow:hidden;transition:all .3s ease;margin-bottom:0">
             <div class="form-card" style="margin-bottom:16px;position:relative">
               <button onclick="finCloseSaleForm()" class="modal-close" style="position:absolute;top:14px;right:14px" title="Close">✕</button>
@@ -5061,6 +5073,20 @@ Model: Women, 25, white Pinay, professional..." style="min-height:280px;font-siz
                   <input class="form-input" id="fin-sale-client" list="fin-client-datalist" placeholder="e.g. Juan Dela Cruz" oninput="finAutofillClient()" autocomplete="off"/>
                   <datalist id="fin-client-datalist"></datalist>
                 </div>
+                <div class="form-field"><span class="form-label">Klase ng order <span class="opt">(pwedeng higit sa isa)</span></span>
+                  <div class="fin-ctype" id="fin-sale-types" role="group" aria-label="Klase ng order">
+                    <button type="button" data-v="Video" class="on" aria-pressed="true" onclick="finToggleType(this)">Video</button>
+                    <button type="button" data-v="Image" aria-pressed="false" onclick="finToggleType(this)">Image</button>
+                    <button type="button" data-v="Website" aria-pressed="false" onclick="finToggleType(this)">Website</button>
+                  </div>
+                </div>
+                <div class="form-field fin-rush"><label class="vt-check"><input type="checkbox" id="fin-sale-rush"/> Rush <span class="opt">(uunahin sa listahan ng editor)</span></label></div>
+                <div class="form-field" id="fin-sale-editor-wrap"><label class="form-label" for="fin-sale-editor">Editor na gagawa ng video</label>
+                  <select class="form-select" id="fin-sale-editor"><option value="">Choose an editor</option></select>
+                </div>
+                <div class="form-field" id="fin-sale-freebies-wrap"><label class="form-label" for="fin-sale-creator">Image creator at ilang freebies <span class="opt">(0 kung wala)</span></label>
+                  <div class="fin-freebies"><select class="form-select" id="fin-sale-creator"><option value="">Choose an image creator</option></select><input type="number" min="0" max="99" step="1" class="form-input" id="fin-sale-freebies" value="30" aria-label="Ilang freebies" oninput="this.dataset.typed='1'"/></div>
+                </div>
                 <div class="form-field"><label class="form-label">Contact <span class="opt">(optional)</span></label><input class="form-input" id="fin-sale-contact" placeholder="Phone / FB"/></div>
                 <div class="form-field"><label class="form-label">Business <span class="opt">(optional)</span></label><input class="form-input" id="fin-sale-business" placeholder="Business name"/></div>
                 <div class="form-field"><label class="form-label">Email <span class="opt">(optional)</span></label><input class="form-input" id="fin-sale-email" placeholder="Gmail"/></div>
@@ -5070,7 +5096,7 @@ Model: Women, 25, white Pinay, professional..." style="min-height:280px;font-siz
                   </select>
                 </div>
                 <div class="form-field"><label class="form-label">Video type <span class="opt">(optional)</span></label><input class="form-input" id="fin-sale-videotype" placeholder="e.g. UGC / Static"/></div>
-                <div class="form-field"><label class="form-label">No. of videos <span class="opt">(ilang video ang binayaran — papasok sa Total Orders)</span></label><input type="number" min="1" step="1" class="form-input" id="fin-sale-videos" placeholder="1"/></div>
+                <div class="form-field" id="fin-sale-videos-wrap"><label class="form-label">No. of videos <span class="opt">(ilang video ang binayaran — papasok sa Total Orders)</span></label><input type="number" min="1" step="1" class="form-input" id="fin-sale-videos" placeholder="1"/></div>
                 <div class="form-field full fin-pay">
                   <div class="fin-pay-h"><span data-gi="credit-card" data-c="var(--h-4ade80)" data-s="13"></span> Payment</div>
                   <div class="fin-pay-grid">
@@ -5096,8 +5122,6 @@ Model: Women, 25, white Pinay, professional..." style="min-height:280px;font-siz
                 <div class="form-field full"><label class="form-label">Notes <span class="opt">(optional)</span></label><input class="form-input" id="fin-sale-notes" placeholder="Any extra remarks about this sale..."/></div>
                 <div class="form-field full vt-sale" id="fin-sale-track-wrap">
                   <label class="vt-check"><input type="checkbox" id="fin-sale-track" checked/> Gumawa ng tracking link para sa client</label>
-                  <label class="form-label" for="fin-sale-editor">Editor na gagawa ng video</label>
-                  <select class="form-select" id="fin-sale-editor"><option value="">Choose an editor</option></select>
                 </div>
               </div>
               <button class="yellow-btn" id="fin-sale-submit-btn" onclick="submitSale()" style="margin-top:14px"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:-2px;margin-right:2px"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg> Save sale</button>
@@ -6408,13 +6432,13 @@ Model: Women, 25, white Pinay, professional..." style="min-height:280px;font-siz
     <!-- HEADER -->
     <div style="background:linear-gradient(135deg,rgba(var(--r-facc15),0.06),rgba(var(--r-a78bfa),0.045));border:0.5px solid rgba(var(--r-facc15),0.14);border-radius:18px;padding:1.5rem 1.75rem;margin-bottom:22px;position:relative;overflow:hidden">
       <div style="position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,rgba(var(--r-facc15),0.35),transparent)"></div>
-      <div style="display:flex;align-items:center;gap:15px">
+      <div class="fu-hero" style="display:flex;align-items:center;gap:15px">
         <div style="width:46px;height:46px;border-radius:14px;background:var(--yellow);display:flex;align-items:center;justify-content:center;box-shadow:0 8px 24px rgba(var(--r-facc15),0.3);flex-shrink:0">
           <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="var(--h-111111)" stroke-width="2.4"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
         </div>
         <div style="flex:1">
-          <div style="font-size:21px;font-weight:750;color:var(--h-f4f4f7);letter-spacing:-0.5px">Creatives Upload</div>
-          <div style="font-size:12px;color:var(--h-9a9aa5);margin-top:3px">Approved creatives ready for publishing</div>
+          <div style="font-size:21px;font-weight:750;color:var(--h-f4f4f7);letter-spacing:-0.5px">Client Freebies Upload</div>
+          <div style="font-size:12px;color:var(--h-9a9aa5);margin-top:3px">Dito inilalagay ang freebies ng bawat client. Kapag Done na, lalabas ito sa page ng client.</div>
         </div>
         <div class="ob-tabs" style="margin-right:14px">
           <button type="button" class="ob-tab active" id="fu-tab-list" onclick="fuSwitchView('list')">
@@ -6541,9 +6565,9 @@ Model: Women, 25, white Pinay, professional..." style="min-height:280px;font-siz
         <label style="display:block;font-size:11px;font-weight:600;color:var(--h-9a9aa5);margin-bottom:7px;letter-spacing:0.02em">Section <span style="color:var(--h-8a8a95);font-weight:400">(auto — base sa tab)</span></label>
         <div class="fu-cat-lock" id="fu-formcat-lock" style="width:100%;box-sizing:border-box">
           <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0110 0v4"/></svg>
-          <span id="fu-formcat-label" style="flex:1">Video editor team</span>
+          <span id="fu-formcat-label" style="flex:1">Viral clients freebies images</span>
         </div>
-        <input type="hidden" id="fu-category" value="Video editor team"/>
+        <input type="hidden" id="fu-category" value="Viral clients freebies images"/>
       </div>
       <div style="grid-column:1 / -1">
         <label style="display:block;font-size:11px;font-weight:600;color:var(--h-9a9aa5);margin-bottom:7px;letter-spacing:0.02em">Ad copy <span style="color:var(--h-8a8a95);font-weight:400">(optional)</span></label>
@@ -6559,13 +6583,13 @@ Model: Women, 25, white Pinay, professional..." style="min-height:280px;font-siz
 
     <!-- CATEGORY TABS (5 sections) -->
     <div class="fu-cat-tabs" id="fu-cat-tabs">
-      <button type="button" class="fu-cat-tab active" data-cat="Video editor team" onclick="fuCatTab('Video editor team')">
-        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="23 7 16 12 23 17 23 7"/><rect x="1" y="5" width="15" height="14" rx="2"/></svg>
-        Video editor team<span class="fu-cat-count" id="fu-cnt-0">0</span>
-      </button>
-      <button type="button" class="fu-cat-tab" data-cat="Viral clients freebies images" onclick="fuCatTab('Viral clients freebies images')">
+      <button type="button" class="fu-cat-tab active" data-cat="Viral clients freebies images" onclick="fuCatTab('Viral clients freebies images')">
         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 12 20 22 4 22 4 12"/><rect x="2" y="7" width="20" height="5"/><line x1="12" y1="22" x2="12" y2="7"/><path d="M12 7H7.5a2.5 2.5 0 010-5C11 2 12 7 12 7z"/><path d="M12 7h4.5a2.5 2.5 0 000-5C13 2 12 7 12 7z"/></svg>
         Viral clients freebies images<span class="fu-cat-count" id="fu-cnt-1">0</span>
+      </button>
+      <button type="button" class="fu-cat-tab" data-cat="Video editor team" onclick="fuCatTab('Video editor team')">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="23 7 16 12 23 17 23 7"/><rect x="1" y="5" width="15" height="14" rx="2"/></svg>
+        Video editor team<span class="fu-cat-count" id="fu-cnt-0">0</span>
       </button>
       <button type="button" class="fu-cat-tab" data-cat="Viral direct video" onclick="fuCatTab('Viral direct video')">
         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polygon points="10 8 16 12 10 16 10 8"/></svg>
@@ -6620,7 +6644,7 @@ Model: Women, 25, white Pinay, professional..." style="min-height:280px;font-siz
           <div class="fu-dd-item" data-val="Published" onclick="fuDdPick('fu-dd-status','fu-status-filter','Published',this,'Published')"><span class="fu-dd-dot" style="background:var(--h-22c55e)"></span>Published</div>
         </div>
       </div>
-      <input type="hidden" id="fu-cat-filter" value="Video editor team"/>
+      <input type="hidden" id="fu-cat-filter" value="Viral clients freebies images"/>
       <button class="admin-only" id="fu-archive-btn" onclick="fuToggleArchive()" style="background:var(--bg2,var(--h-17171b));border:0.5px solid rgba(var(--r-ffffff),0.09);color:var(--text2,var(--h-c8c8d0));font-size:12.5px;font-weight:550;padding:9px 14px;border-radius:11px;cursor:pointer;transition:all .18s"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" style="vertical-align:-2px;margin-right:6px"><rect x="2" y="4" width="20" height="5" rx="1"/><path d="M4 9v9a2 2 0 002 2h12a2 2 0 002-2V9"/><line x1="10" y1="13" x2="14" y2="13"/></svg>Archive (tracking)</button>
     </div>
 
@@ -6632,7 +6656,7 @@ Model: Women, 25, white Pinay, professional..." style="min-height:280px;font-siz
     <!-- LIST VIEW -->
     <div id="fu-view-list">
     <div class="data-table" style="border:0.5px solid rgba(var(--r-ffffff),0.06);border-radius:14px;overflow:visible">
-      <div class="table-head" id="fu-table-head" style="grid-template-columns:1fr 1.5fr 1fr 0.9fr 0.9fr 0.6fr 0.65fr 1.1fr 1fr 1.1fr;font-size:10px;letter-spacing:0.06em;color:var(--h-8a8a95)">
+      <div class="table-head" id="fu-table-head" style="grid-template-columns:0.9fr 2.2fr 1fr 0.9fr 0.8fr 0.55fr 0.6fr 0.8fr 0.9fr 1.1fr;font-size:10px;letter-spacing:0.06em;color:var(--h-8a8a95)">
         <span>Staff</span><span>Project name</span><span>New client</span><span>Page</span><span>Tags</span>
         <span>Ad copy</span><span>File link</span><span>Headline</span><span>Date uploaded</span><span>Status</span>
       </div>
@@ -7360,7 +7384,7 @@ Model: Women, 25, white Pinay, professional..." style="min-height:280px;font-siz
     </div>
     <div style="background:var(--bg4);border:0.5px solid var(--border2);border-radius:var(--radius);padding:10px 12px;margin-bottom:14px;font-size:11.5px;color:var(--text2);line-height:1.7" id="inv-preview-summary"></div>
     <div class="form-grid">
-      <div class="form-field"><label class="form-label">Invoice No.</label><input class="form-input" id="inv-number" placeholder="0001"/></div>
+      <div class="form-field"><label class="form-label">Invoice No.</label><input class="form-input" id="inv-number" placeholder="Automatic" readonly/></div>
       <div class="form-field"><label class="form-label">Sale type</label>
         <select class="form-select" id="inv-sale-type"><option>Cash Sales</option><option>Charge Sales</option></select>
       </div>
@@ -7373,7 +7397,7 @@ Model: Women, 25, white Pinay, professional..." style="min-height:280px;font-siz
       <div class="form-field"><label class="form-label">Less Discount (₱) <span class="opt">(optional)</span></label><input type="number" class="form-input" id="inv-discount" value="0"/></div>
       <div class="form-field"><label class="form-label">Less Withholding Tax (₱) <span class="opt">(optional)</span></label><input type="number" class="form-input" id="inv-wtax" value="0"/></div>
     </div>
-    <button class="yellow-btn" onclick="generateInvoicePDF()" style="margin-top:14px;width:100%"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:-2px;margin-right:2px"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg> Download Invoice PDF</button>
+    <button class="yellow-btn" id="inv-generate-btn" onclick="generateInvoicePDF()" style="margin-top:14px;width:100%"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:-2px;margin-right:2px"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg> Generate invoice</button>
   </div>
 </div>
 
